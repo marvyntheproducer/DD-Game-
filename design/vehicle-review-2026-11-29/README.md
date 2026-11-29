@@ -1,13 +1,42 @@
-# RX-7 FD and Skyline R32 GT-R — approval pending
+# RX-7 FD / Skyline R32 GT-R — approval study 01
 
-These models were generated and rendered from the owner's supplied blueprints. Neither is integrated into the game. Each requires the owner's explicit approval before integration.
+**Awaiting Marvyn's explicit approval. These models are not integrated into the game.**
 
-The workspace disconnected while uploading the review package and then failed to restart. The model package, generator source and approval sheets have not been confirmed uploaded. This branch records public project status and exact model checksums only; it does not yet contain downloadable models.
+The owner's first drawing is the Mazda RX-7 FD. The second is the Nissan Skyline
+R32 GT-R. The existing game's R34 remains unchanged pending approval of the R32.
+The four-view drawings have no dimensions: metre scale is inferred, not a claim
+of engineering scan accuracy. Surface details unseen in the drawings are modeled
+interpretations. The supplied drawings remain the approval reference.
 
-RX-7 FD: 202,200 triangles, 42 mesh groups, four separately tagged tyre assemblies. Skyline R32 GT-R: 196,802 triangles, 42 mesh groups. These are detailed approval meshes; laptop/split-screen LODs follow approval. The playable Skyline remains the existing R34.
+The approval viewer and model ZIP are delivered separately to the owner. Generated outputs are excluded from this source branch.
 
-Local checks passed for finite geometry, bounds, four circular tyres and SHA256 hashes. The offline viewer loaded both GLBs and passed view, wireframe and blueprint switching. Approval sheets contain six actual model renders per car.
+After downloading or rebuilding, open `output/JDM_Model_Approval.html` in a desktop browser: it works offline,
+orbits the actual GLBs, switches orthographic views, displays each original
+blueprint and downloads either model. The approval PNG sheets are renders of
+the same mesh geometry, with no generated-image substitutions.
 
-Next: restore the existing coding workspace, verify the files against approval-manifest.json, deliver the actual review package and receive approval before adding either model to the game. Do not substitute generated pictures or silently regenerate different geometry for approval.
+Both GLBs preserve independent wheel/caliper assemblies, real wheel-well
+openings, body paint/glass/lamp materials and interiors. These are detailed
+approval meshes, not the final laptop/split-screen LODs. Optimisation and game
+adapters follow approval and must retain the accepted proportions.
 
-Controller and native game identity changes are separate in PR #21.
+Rebuild with Blender 4.3 or compatible:
+
+```
+blender -b --python build_models.py -- fd
+blender -b --python build_models.py -- r32
+python3 package_review.py
+```
+
+Pillow is needed for sheets. The viewer bundles Three.js r160 and its GLTF,
+orbit/environment helpers under the included MIT licence. Blender studio
+lighting/cameras/floor are excluded from exported GLBs. The review GLB hashes
+are recorded in `approval-manifest.json` and each model's `model-info.json`.
+
+Do not modify runtime car IDs/models or include these review assets in an
+installer before Marvyn approves them. Engine Simulator, V4 cameras and the
+previously approved Silvia are outside this review's scope.
+
+The downloadable review ZIP includes GLBs, the offline HTML viewer, source scripts
+and blueprints. Approval PNG sheets are separate downloads. Rebuilding in Blender
+regenerates editable .blend files; those are omitted from the ZIP to keep it small.
