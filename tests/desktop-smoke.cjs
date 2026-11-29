@@ -24,7 +24,7 @@ let win;
     console.log('Testing packaged ASAR:',appRoot);
   }else{game=await prepareDesktop();html=await fs.readFile(path.join(root,'Drift Drive/index.html'),'utf8');}
 
-  html=html.replace('\n</script>\n</body>',`\nwindow.__DD_SMOKE={startMode,setSplit,setSoloGraphics,openMainMenu,createAnalyser:(slot=0)=>{const a=AC.createAnalyser();a.fftSize=2048;cars[slot].au.engBus.connect(a);window.__DD_ANALYSER=a;},measure:()=>{const a=window.__DD_ANALYSER;if(!a)return 0;const d=new Float32Array(a.fftSize);a.getFloatTimeDomainData(d);return Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length);},snapshot:()=>({focused:document.hasFocus(),hidden:document.hidden,menuPage,controllers:controllerHub.frames.map(f=>f&&({index:f.index,armed:f.armed})),ready:window.gameReady,started,split,live:liveEngine&&{ready:liveEngine.ready,failed:liveEngine.failed,phase:liveEngine.phase,quality:liveEngine.quality,error:liveEngine.error,stats:liveEngine.stats},context:AC?.state,sampleRate:AC?.sampleRate,cars:cars.map(c=>({model:c.root.userData.model,detail:c.root.userData.detail,slot:c.playerSlot,throttle:c.inp.thr,steer:c.rawSteer,audio:!!c.au,recordedLayers:c.au?.layers??null,wheels:c.wheels.length})),modelTriangles:renderer.info.render.triangles,draws:renderer.info.render.calls})};\n</script>\n</body>`);
+  html=html.replace('\n</script>\n</body>',`\nwindow.__DD_SMOKE={startMode,setSplit,setSoloGraphics,openMainMenu,createAnalyser:(slot=0)=>{const a=AC.createAnalyser();a.fftSize=2048;cars[slot].au.engBus.connect(a);window.__DD_ANALYSER=a;},measure:()=>{const a=window.__DD_ANALYSER;if(!a)return 0;const d=new Float32Array(a.fftSize);a.getFloatTimeDomainData(d);return Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length);},snapshot:()=>({focused:document.hasFocus(),hidden:document.hidden,menuPage,controllers:controllerHub.frames.map(f=>f&&({index:f.index,armed:f.armed,held:f.held})),ready:window.gameReady,started,split,live:liveEngine&&{ready:liveEngine.ready,failed:liveEngine.failed,phase:liveEngine.phase,quality:liveEngine.quality,error:liveEngine.error,stats:liveEngine.stats},context:AC?.state,sampleRate:AC?.sampleRate,cars:cars.map(c=>({model:c.root.userData.model,detail:c.root.userData.detail,slot:c.playerSlot,throttle:c.inp.thr,steer:c.rawSteer,audio:!!c.au,recordedLayers:c.au?.layers??null,wheels:c.wheels.length})),modelTriangles:renderer.info.render.triangles,draws:renderer.info.render.calls})};\n</script>\n</body>`);
   const bytes=Buffer.from(makeDesktopHTML(html));
   protocol.handle('drift',request=>new URL(request.url).pathname==='/index.html'?new Response(bytes,{headers:{'Content-Type':'text/html; charset=utf-8'}}):assetResponse(game,request));
   // CI has a software GPU. Bound its pixel/CPU budget so graphics emulation does
@@ -60,14 +60,15 @@ let win;
   // Hardware/driver compatibility still needs a connected physical pad.
   win.focus();win.webContents.focus();
   await evaluate(`window.__DD_PADS=[];Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>window.__DD_PADS});window.__DD_PAD={index:3,id:'Smoke standard controller',mapping:'standard',connected:true,axes:[0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))};window.__DD_PADS[3]=window.__DD_PAD;void 0;`);
-  const waitController=async(check,label)=>{const end=Date.now()+10000;while(true){const value=await evaluate('window.__DD_SMOKE.snapshot()');if(check(value))return value;if(Date.now()>end)throw new Error(label+': '+JSON.stringify(value));await delay(200);}};
+  const waitController=async(check,label)=>{const end=Date.now()+20000;while(true){const value=await evaluate('window.__DD_SMOKE.snapshot()');if(check(value))return value;if(Date.now()>end)throw new Error(label+': '+JSON.stringify(value));await delay(200);}};
   await waitController(s=>s.controllers[0]?.armed,'Controller did not arm at neutral');
   await evaluate(`window.__DD_PAD.axes[0]=.5;window.__DD_PAD.buttons[7]={value:.8,pressed:true};void 0;`);await delay(600);
   let driven=await waitController(s=>s.cars[0].throttle>.7&&s.cars[0].steer<-.4,'Analog controls did not reach the car');console.log('CONTROLLER ANALOG',JSON.stringify(driven));
-  win.focus();win.webContents.focus();
-  await evaluate(`window.__DD_PADS=[];void 0;`);await delay(500);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).cars[0].throttle,0);
-  await evaluate(`window.__DD_PAD.axes[0]=0;window.__DD_PAD.buttons[7]={value:0,pressed:false};window.__DD_PADS[3]=window.__DD_PAD;void 0;`);await delay(300);
-  const padButton=async(i)=>{await evaluate(`window.__DD_PAD.buttons[${i}]={value:1,pressed:true};void 0;`);await delay(350);await evaluate(`window.__DD_PAD.buttons[${i}]={value:0,pressed:false};void 0;`);await delay(250);};
+  await evaluate(`window.__DD_PADS=[];void 0;`);
+  await waitController(s=>s.controllers[0]===null&&s.cars[0].throttle===0,'Disconnected pad did not release on the next input update');
+  await evaluate(`window.__DD_PAD.axes[0]=0;window.__DD_PAD.buttons[7]={value:0,pressed:false};window.__DD_PADS[3]=window.__DD_PAD;void 0;`);
+  await waitController(s=>s.controllers[0]?.armed,'Reconnected controller did not arm at neutral');
+  const padButton=async(i)=>{await evaluate(`window.__DD_PAD.buttons[${i}]={value:1,pressed:true};void 0;`);await waitController(s=>s.controllers[0]?.held[i]===true,'Button press was not polled');await evaluate(`window.__DD_PAD.buttons[${i}]={value:0,pressed:false};void 0;`);await waitController(s=>s.controllers[0]?.held[i]===false,'Button release was not polled');};
   await padButton(9);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).started,false);
   await evaluate(`document.getElementById('menu-solo').focus();void 0;`);await padButton(0);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).menuPage,'setup');
   await evaluate(`document.querySelector('[data-lobby=launch]').focus();void 0;`);await padButton(0);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).started,true);
