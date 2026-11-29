@@ -1,3 +1,26 @@
+# Latest handover — V6.5.2 / 29 November 2026
+
+Controller integration lives in `Drift Drive/controller-input.js` (canonical,
+bundled via `npm run game:bundle`) and the controller UI/readInput/frame hooks in
+index.html. Preserve stable slot assignment by hardware index and neutral gates
+after menu/focus/reconnect. Standard-mapped devices are supported; no raw HID
+button guessing. Input/menu unit tests and packaged virtual-pad smoke cover the
+actual car inputs, disconnect and menu launch. Physical pads still need a hardware
+compatibility check. User instructions are in docs/CONTROLLERS_AND_GAME_IDENTITY.md.
+
+Mac Racing Games + LSSupportsGameMode metadata are verified from built Info.plist.
+Windows keeps the existing app/save identity and adds a Games shortcut category.
+Do not claim this forces Windows Game Mode recognition.
+
+The new RX-7 FD and Skyline R32 from the user's 29 November blueprints require
+explicit approval before integration. Review work is on `design/rx7-r32-approval`,
+under design/vehicle-review-2026-11-29. The second blueprint is R32, while the
+current game's Skyline is R34: do not replace or rename the playable slot before
+approval. Preview GLBs/renders must match their recorded hashes. Engine Simulator,
+Silvia and V4 cameras are unchanged in this update. Merging is left to Marvyn.
+
+---
+
 # DD Game V6.5.1 development handover
 
 Owner: Marvyn De Sousa. Updated 27 November 2026.

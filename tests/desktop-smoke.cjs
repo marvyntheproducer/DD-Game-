@@ -24,7 +24,7 @@ let win;
     console.log('Testing packaged ASAR:',appRoot);
   }else{game=await prepareDesktop();html=await fs.readFile(path.join(root,'Drift Drive/index.html'),'utf8');}
 
-  html=html.replace('\n</script>\n</body>',`\nwindow.__DD_SMOKE={startMode,setSplit,setSoloGraphics,openMainMenu,createAnalyser:(slot=0)=>{const a=AC.createAnalyser();a.fftSize=2048;cars[slot].au.engBus.connect(a);window.__DD_ANALYSER=a;},measure:()=>{const a=window.__DD_ANALYSER;if(!a)return 0;const d=new Float32Array(a.fftSize);a.getFloatTimeDomainData(d);return Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length);},snapshot:()=>({ready:window.gameReady,started,split,live:liveEngine&&{ready:liveEngine.ready,failed:liveEngine.failed,phase:liveEngine.phase,quality:liveEngine.quality,error:liveEngine.error,stats:liveEngine.stats},context:AC?.state,sampleRate:AC?.sampleRate,cars:cars.map(c=>({model:c.root.userData.model,detail:c.root.userData.detail,slot:c.playerSlot,audio:!!c.au,recordedLayers:c.au?.layers??null,wheels:c.wheels.length})),modelTriangles:renderer.info.render.triangles,draws:renderer.info.render.calls})};\n</script>\n</body>`);
+  html=html.replace('\n</script>\n</body>',`\nwindow.__DD_SMOKE={startMode,setSplit,setSoloGraphics,openMainMenu,createAnalyser:(slot=0)=>{const a=AC.createAnalyser();a.fftSize=2048;cars[slot].au.engBus.connect(a);window.__DD_ANALYSER=a;},measure:()=>{const a=window.__DD_ANALYSER;if(!a)return 0;const d=new Float32Array(a.fftSize);a.getFloatTimeDomainData(d);return Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length);},snapshot:()=>({focused:document.hasFocus(),hidden:document.hidden,menuPage,controllers:controllerHub.frames.map(f=>f&&({index:f.index,armed:f.armed,held:f.held})),ready:window.gameReady,started,split,live:liveEngine&&{ready:liveEngine.ready,failed:liveEngine.failed,phase:liveEngine.phase,quality:liveEngine.quality,error:liveEngine.error,stats:liveEngine.stats},context:AC?.state,sampleRate:AC?.sampleRate,cars:cars.map(c=>({model:c.root.userData.model,detail:c.root.userData.detail,slot:c.playerSlot,throttle:c.inp.thr,steer:c.rawSteer,audio:!!c.au,recordedLayers:c.au?.layers??null,wheels:c.wheels.length})),modelTriangles:renderer.info.render.triangles,draws:renderer.info.render.calls})};\n</script>\n</body>`);
   const bytes=Buffer.from(makeDesktopHTML(html));
   protocol.handle('drift',request=>new URL(request.url).pathname==='/index.html'?new Response(bytes,{headers:{'Content-Type':'text/html; charset=utf-8'}}):assetResponse(game,request));
   // CI has a software GPU. Bound its pixel/CPU budget so graphics emulation does
@@ -38,7 +38,7 @@ let win;
   await win.loadURL('drift://game/index.html');
   const deadline=Date.now()+240000;
   while(!(await evaluate('window.gameReady===true'))){if(Date.now()>deadline)throw new Error('Game startup timed out');await delay(1000);}
-  if(process.env.DD_SMOKE_LOW_POWER==='1')await evaluate(`Object.defineProperty(navigator,'hardwareConcurrency',{value:4,configurable:true});void 0;`);
+  if(process.env.DD_SMOKE_LOW_POWER==='1')await evaluate(`Object.defineProperty(navigator,'hardwareConcurrency',{value:4,configurable:true});window.__DD_SMOKE.setSoloGraphics('laptop');void 0;`);
   if(process.env.DD_SMOKE_RETRY==='1')await evaluate(`window.__DD_FAIL_COUNT=0;const NativeWorker=window.Worker;window.Worker=class{constructor(...args){if(window.__DD_FAIL_COUNT++===0)throw new Error('Simulated worker startup interruption');return new NativeWorker(...args);}};void 0;`);
   await evaluate('window.__DD_SMOKE.startMode(false);window.__DD_SMOKE.createAnalyser();');
   const audioDeadline=Date.now()+25000;while(!(await evaluate('window.__DD_SMOKE.snapshot().live?.ready'))){if(Date.now()>audioDeadline)throw new Error('Live engine did not recover: '+JSON.stringify(await evaluate('window.__DD_SMOKE.snapshot()')));await delay(250);}
@@ -56,5 +56,22 @@ let win;
   await audible(1);
   await evaluate('window.__DD_SMOKE.openMainMenu()');await delay(300);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).context,'suspended');
   await evaluate('window.__DD_SMOKE.startMode(false)');await delay(1500);const resumed=await evaluate('window.__DD_SMOKE.snapshot()');assert.equal(resumed.live.ready,true);assert.equal(resumed.live.failed,false);assert.equal(resumed.cars.length,1);
+  // Exercise the real DOM and game loop with standard-layout virtual devices.
+  // Hardware/driver compatibility still needs a connected physical pad.
+  win.focus();win.webContents.focus();
+  await evaluate(`window.__DD_PADS=[];Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>window.__DD_PADS});window.__DD_PAD={index:3,id:'Smoke standard controller',mapping:'standard',connected:true,axes:[0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))};window.__DD_PADS[3]=window.__DD_PAD;void 0;`);
+  const waitController=async(check,label)=>{const end=Date.now()+20000;while(true){const value=await evaluate('window.__DD_SMOKE.snapshot()');if(check(value))return value;if(Date.now()>end)throw new Error(label+': '+JSON.stringify(value));await delay(200);}};
+  await waitController(s=>s.controllers[0]?.armed,'Controller did not arm at neutral');
+  await evaluate(`window.__DD_PAD.axes[0]=.5;window.__DD_PAD.buttons[7]={value:.8,pressed:true};void 0;`);await delay(600);
+  let driven=await waitController(s=>s.cars[0].throttle>.7&&s.cars[0].steer<-.4,'Analog controls did not reach the car');console.log('CONTROLLER ANALOG',JSON.stringify(driven));
+  await evaluate(`window.__DD_PADS=[];void 0;`);
+  await waitController(s=>s.controllers[0]===null&&s.cars[0].throttle===0,'Disconnected pad did not release on the next input update');
+  await evaluate(`window.__DD_PAD.axes[0]=0;window.__DD_PAD.buttons[7]={value:0,pressed:false};window.__DD_PADS[3]=window.__DD_PAD;void 0;`);
+  await waitController(s=>s.controllers[0]?.armed,'Reconnected controller did not arm at neutral');
+  const padButton=async(i)=>{await evaluate(`window.__DD_PAD.buttons[${i}]={value:1,pressed:true};void 0;`);await waitController(s=>s.controllers[0]?.held[i]===true,'Button press was not polled');await evaluate(`window.__DD_PAD.buttons[${i}]={value:0,pressed:false};void 0;`);await waitController(s=>s.controllers[0]?.held[i]===false,'Button release was not polled');};
+  await padButton(9);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).started,false);
+  await evaluate(`document.getElementById('menu-solo').focus();void 0;`);await padButton(0);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).menuPage,'setup');
+  await evaluate(`document.querySelector('[data-lobby=launch]').focus();void 0;`);await padButton(0);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).started,true);
+  console.log('PASS: standard controller analog input, disconnect safety, pause and menu launch.');
   assert.deepEqual(errors,[]);console.log('PASS: offline Electron model, live WASM, AudioWorklet, audible output and split-screen smoke test.');app.exit(0);
 })().catch(error=>{console.error(error);app.exit(1);});

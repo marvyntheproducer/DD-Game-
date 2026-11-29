@@ -12,6 +12,12 @@ const require=createRequire(import.meta.url);
 const {resolveAsset,assetResponse,safeBounds}=require('../desktop/assets.cjs');
 const game=await prepareDesktop();
 
+test('desktop packages declare racing-game identity without changing save identity',async()=>{
+ const config=await fs.readFile(path.join(root,'electron-builder.yml'),'utf8');
+ assert.match(config,/category: public.app-category.racing-games/);assert.match(config,/LSSupportsGameMode: true/);assert.match(config,/menuCategory: Games/);
+ const main=await fs.readFile(path.join(root,'desktop/main.cjs'),'utf8');assert.match(main,/setAppUserModelId\('com.marvyndesousa.driftdrive'\)/);
+});
+
 test('desktop bundle resolves Three.js and all runtime assets locally with exact hashes',async()=>{
  const html=await fs.readFile(path.join(game,'index.html'),'utf8');
  const imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;

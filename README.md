@@ -1,3 +1,19 @@
+# V6.5.2 — controller support and native game identity
+
+Standard Xbox/PlayStation controllers now support analog driving, menu navigation,
+tuning, pause/resume and stable per-player split-screen assignments. Unplugging a
+pad releases its driving controls; reconnects/focus changes require neutral.
+See [controls and platform details](docs/CONTROLLERS_AND_GAME_IDENTITY.md).
+
+Mac builds declare the Racing Games category and Game Mode support. Windows
+uses the existing app ID with a Games shortcut folder. Windows controls its own
+Game Mode/Game Bar detection; the shortcut category does not force activation.
+
+The RX-7 FD and Skyline R32 remakes are standalone blueprint approval assets on
+`design/rx7-r32-approval`. The playable cars remain unchanged until Marvyn approves
+the new meshes. The approved Silvia, simulator-only engine sound, BOV/backfire,
+V4 cameras and existing race/physics behavior are preserved.
+
 # Drift Drive V6.4 — Flow Driver
 
 A Three.js / Web Audio driving game with free roam, local split-screen, engine

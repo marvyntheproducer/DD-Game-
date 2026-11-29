@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drift Drive V6.5.1 — After Hours</title>
+<title>Drift Drive V6.5.2 — After Hours</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 #hud{position:fixed;right:28px;bottom:24px;color:#fff;text-align:right;text-shadow:0 2px 6px #000a;pointer-events:auto}
@@ -58,7 +58,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:syste
 <style>#bigmap{z-index:40!important;top:40%!important}#bpanel{z-index:41}#maptoolbar{z-index:42;max-height:27vh!important} @media(max-height:760px){#overlay{justify-content:flex-start!important;padding:24px 40px!important}#overlay .arcade-logo{font-size:48px!important}#overlay .arcade-mode{padding:9px 16px!important}} #career-map-info{flex-basis:100%;background:#101a17ed;border-top:1px solid #89985c;padding:10px 14px;font:12px/1.4 system-ui;color:#e6e9d8;text-align:left}#career-map-info label{display:inline-flex;gap:8px;margin:8px 16px}#career-map-info p{margin:5px 0}.map-legend{color:#bbc3a2;font:10px monospace;margin-left:12px}#maptoolbar{flex-wrap:wrap;max-height:35vh;overflow:auto}#maptoolbar select{max-width:60vw}</style></head>
 <body>
 <div id="overlay" role="dialog" aria-label="Drift Drive main menu">
-<div class="arcade-kicker">JDM NIGHTS / AFTER HOURS / V6.5.1</div><div class="arcade-logo">DRIFT <span>DRIVE</span></div><div class="arcade-tag">山道 — THE ROAD IS YOURS</div>
+<div class="arcade-kicker">JDM NIGHTS / AFTER HOURS / V6.5.2</div><div class="arcade-logo">DRIFT <span>DRIVE</span></div><div class="arcade-tag">山道 — THE ROAD IS YOURS</div>
 <div id="ovtext">WAKING THE VALLEY</div><small id="ovsub">Preparing your drive</small>
 <section id="load-panel" aria-label="Loading the game"><div class="load-road" aria-hidden="true"><i></i></div><div id="load-track" role="progressbar" aria-label="World preparation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="load-fill"></div></div><div class="load-meta"><span id="load-stage">WORLD PREPARATION</span><span id="load-percent">0%</span></div><p id="load-tip">Career: find a gold event on the map, drive to its start, stop and press F.</p><button id="load-retry" hidden>RETRY STARTUP</button></section>
 <div id="menu-controls"><div class="mode-grid">
@@ -71,7 +71,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:syste
 <section id="instructions" role="dialog" aria-modal="true" aria-labelledby="instructions-title" style="display:none">
 <div class="help-card"><header><h2 id="instructions-title">HOW TO PLAY</h2><button id="help-close" aria-label="Close instructions">✕</button></header>
 <p>Take your time. Pick Street Racing for grip or Drifting for slides in the garage.</p>
-<nav aria-label="Instruction topics"><button data-help="drive">Driving</button><button data-help="drift">Drifting</button><button data-help="race">Racing</button></nav>
+<nav aria-label="Instruction topics"><button data-help="drive">Driving</button><button data-help="controller">Controller</button><button data-help="drift">Drifting</button><button data-help="race">Racing</button></nav>
 <div id="help-content"></div><footer>H or Esc to return · Driving and the race timer pause while this guide is open.</footer></div></section>
 <div id="tune"><h3>GARAGE <button id="tclose" aria-label="Close tuning">✕</button></h3><p class="garage-intro">Pick a base setup, then fine-tune how it feels. Changes save automatically. All cars use the 2JZ. Choose a power build or adjust its tune below.</p><div class="setup-cards"><button id="setup-street">STREET RACING<small>Grip, stability & clean corner exits</small></button><button id="setup-drift">DRIFTING<small>Steering angle, slides & spin assistance</small></button></div>
 <div class="row"><div><span>Engine · 2JZ</span><select id="teng"></select></div></div>
@@ -7930,6 +7930,46 @@ function createLiveEngineAudio(context,{onReady=()=>{},onError=()=>{},onState=()
   start();return manager;
 }
 
+// Standard Gamepad API layouts: Xbox, DualShock/DualSense and compatible pads.
+// Poll once per rendered frame; device indices remain assigned to their players.
+function createControllerHub(getPads=()=>navigator.getGamepads?.()||[]){
+  const slots=[null,null],frames=[null,null];let suspended=false;
+  const clean=(v,min=-1,max=1)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):0;
+  const button=(pad,i)=>{const b=pad.buttons?.[i];return clean(typeof b==='number'?b:b?.value??(b?.pressed?1:0),0,1);};
+  const dead=(v,d=.12)=>Math.abs(v)<=d?0:Math.sign(v)*(Math.abs(v)-d)/(1-d);
+  return {
+    slots,frames,
+    suspend(on){suspended=!!on;for(const slot of slots)if(slot)slot.armed=false;},
+    release(){for(const slot of slots)if(slot)slot.armed=false;for(const f of frames)if(f){f.armed=false;f.throttle=f.brake=f.steer=0;f.handbrake=f.clutch=false;}},
+    poll(now=performance.now()){
+      let pads;try{pads=Array.from(getPads()||[]).filter(p=>p&&p.connected!==false);}catch{pads=[];}
+      for(let i=0;i<2;i++)if(slots[i]&&!pads.some(p=>p.index===slots[i].index&&p.id===slots[i].id))slots[i]=null;
+      for(const p of pads)if(!slots.some(s=>s?.index===p.index)&&slots.includes(null)){
+        slots[slots.indexOf(null)]={index:p.index,id:p.id,previous:Array.from({length:17},(_,i)=>button(p,i)>.5),repeat:{},armed:false};
+      }
+      for(let i=0;i<2;i++){
+        const slot=slots[i],p=slot&&pads.find(p=>p.index===slot.index);if(!p){frames[i]=null;continue;}
+        const supported=p.mapping==='standard',held=Array.from({length:17},(_,j)=>button(p,j)>.5);
+        const pressed=held.map((on,j)=>on&&!slot.previous[j]);slot.previous=held;
+        // Require neutral after connection, tab focus or a menu transition.
+        const axis=clean(p.axes?.[0]);if(!held.some(Boolean)&&Math.abs(axis)<.12&&button(p,6)<.05&&button(p,7)<.05)slot.armed=true;
+        const pulse=j=>{if(!held[j]){delete slot.repeat[j];return false;}if(pressed[j]){slot.repeat[j]=now+400;return true;}if(now>=(slot.repeat[j]??Infinity)){slot.repeat[j]=now+130;return true;}return false;};
+        const navX=clean(p.axes?.[0]),navY=clean(p.axes?.[1]);
+        // Stick navigation shares the same bounded repeat timing as the D-pad.
+        const stickPulse=(key,on)=>{if(!on){delete slot.repeat[key];return false;}if(slot.repeat[key]===undefined){slot.repeat[key]=now+400;return true;}if(now>=slot.repeat[key]){slot.repeat[key]=now+130;return true;}return false;};
+        const drive=supported&&!suspended&&slot.armed;
+        frames[i]={index:p.index,id:p.id,supported,armed:drive,held,pressed,
+          steer:drive?-dead(axis):0,throttle:drive?dead(button(p,7),.04):0,brake:drive?dead(button(p,6),.04):0,
+          handbrake:drive&&held[0],clutch:drive&&held[2],
+          up:supported&&(pulse(12)||stickPulse('up',navY<-.6)),down:supported&&(pulse(13)||stickPulse('down',navY>.6)),
+          left:supported&&(pulse(14)||stickPulse('left',navX<-.6)),right:supported&&(pulse(15)||stickPulse('right',navX>.6))};
+        if(!supported||suspended){frames[i].pressed=held.map(()=>false);frames[i].up=frames[i].down=frames[i].left=frames[i].right=false;}
+      }
+      return frames;
+    }
+  };
+}
+
 // END BUNDLED VEHICLE AUDIO MODULES
 const ClipperLib=window.ClipperLib;
 // BEGIN SIMULATION
@@ -9143,6 +9183,7 @@ const CTRL=[{thr:['KeyW'],brk:['KeyS'],left:['KeyA'],right:['KeyD'],hb:['Space']
 const isDown=l=>l.some(k=>keys[k]);
 const tuneEl=document.getElementById('tune');let showHelp=true,helpOpen=false,helpPauseAt=0;
 const HELP_TOPICS={
+ controller:`<h3>Connect & drive</h3><p>Connect a standard Xbox, PlayStation or compatible controller over USB or Bluetooth. Press a button to detect it, then release the controls. P1 and P2 stay assigned when another pad disconnects. A second pad controls P2 in split screen.</p><table><tr><th>Action</th><th>Xbox / PlayStation</th></tr><tr><td>Steer</td><td>Left stick</td></tr><tr><td>Accelerate / brake & reverse</td><td>RT / R2 · LT / L2</td></tr><tr><td>Handbrake / clutch</td><td>A / Cross · X / Square</td></tr><tr><td>Gear down / up</td><td>LB / L1 · RB / R1</td></tr><tr><td>Camera / recover car</td><td>B / Circle · Y / Triangle</td></tr><tr><td>Pause / return</td><td>Start / Options</td></tr><tr><td>Map</td><td>View / Share</td></tr><tr><td>Interact with career / cruise hub</td><td>D-pad Up / Down</td></tr><tr><td>Auto/manual / instructions</td><td>D-pad Left / Right</td></tr></table><h3>Menus & tuning</h3><p>D-pad or left stick moves focus. A / Cross selects; B / Circle goes back. Left/right changes selected lists and tuning sliders; on paint or smoke colour it cycles a palette. Release triggers and buttons before returning to driving. Driver-name typing and drawing custom race routes use keyboard/mouse.</p>`,
  drive:`<h3>Get moving</h3><table><tr><th>Action</th><th>Solo / Player 1</th><th>Player 2</th></tr><tr><td>Accelerate / brake / reverse</td><td>W / S</td><td>↑ / ↓</td></tr><tr><td>Steer</td><td>A / D</td><td>← / →</td></tr><tr><td>Handbrake</td><td>Space</td><td>Right Shift or Enter</td></tr><tr><td>Clutch</td><td>Left Shift</td><td>/</td></tr><tr><td>Shift down / up</td><td>Q / E</td><td>, / .</td></tr><tr><td>Reset / camera</td><td>R / C</td><td>Backslash / Apostrophe</td></tr></table><p>Solo also supports arrow keys. M switches automatic/manual gears. P opens tuning; Tab opens the map. J opens the cruise hub; O opens photo mode in solo. Esc returns to the menu.</p><p>In split screen, follow a moving car closely and smoothly for slipstreaming up to 60 metres back. It gradually targets up to 30 km/h above the leading car. Faint edge streaks and the target-speed readout show when it is working. In split-screen and solo rival races, the trailing car targets 140% of the leader’s speed until it catches up. Keep accelerating; braking or clutching pauses the assistance. Sideways slides keep the acceleration active while you travel along the route or stay in the wake. Scraping barriers costs speed.</p>`,
  drift:`<h3>Start with a gentle slide</h3><ol><li>Choose the Drifting setup in tuning (P). Leave assists on (T).</li><li>Enter a corner at moderate speed. Steer, then briefly tap the handbrake.</li><li>Countersteer and ease the throttle to hold the slide. Too much throttle or angle can spin you.</li></ol><h3>Clutch kick</h3><p>Hold the clutch, briefly raise revs, then release while accelerating. Use a short kick to break rear traction. Ease off to recover grip.</p><p>L toggles the suggested racing line. R returns you to the road.</p>`,
  race:`<h3>Start a career event</h3><ol><li>Press Tab to open the map. Gold diamonds are ready events; green are complete and grey are locked.</li><li>Click a diamond or choose an event from the list, then choose GPS to Event Start.</li><li>Follow the gold route, stop inside the start ring (below 11 km/h), then press F.</li></ol><p>You can also visit a garage career board.</p><h3>Solo career</h3><p>Choose Solo Career in the main menu. Drive to the marked hub, stop and press F for its career board. Set an event destination, then drive to its start and press F. Twelve events unlock three sponsor packages. Quick Race offers a matched-tune pro rival or personal-best ghost.</p><h3>Choose your route</h3><ol><li>Pick Quick Race in the main menu and select a preset, or open Build Route.</li><li>In the builder (B), click road points in travel order. Backspace removes the last point. Alt-click explicitly keeps a deliberate turnaround near a junction. Choose sprint or circuit and laps.</li><li>Press G to start. Wait for GO, then follow the arrow through each green checkpoint in order.</li></ol><p>All checkpoints stay visible. Cross each arch in the indicated direction; driving around it does not count. The amber arch marks the finish or lap line.</p><p>Missed a checkpoint? Turn back and cross it correctly, or reset (R for P1, Backslash for P2). Recovery adds 5 seconds. Esc exits the race; G restarts it.</p>`
@@ -9211,12 +9252,13 @@ function updateAutoShift(c){
 }
 function readInput(c,dt,gi){const k=c.ctrl,inp=c.inp;
   let thr=isDown(k.thr)?1:0,brk=isDown(k.brk)?1:0,st=(isDown(k.left)?1:0)-(isDown(k.right)?1:0),hb=isDown(k.hb),cl=isDown(k.cl),pad=false;
-  const gps=navigator.getGamepads?[...navigator.getGamepads()].filter(g=>g):[],gp=gps[gi];
-  if(gp){const ax=gp.axes[0]||0,bt=i=>gp.buttons[i]?gp.buttons[i].value:0;
-    if(Math.abs(ax)>0.08||bt(7)>0.05||bt(6)>0.05){pad=true;st=-Math.sign(ax)*Math.max(0,(Math.abs(ax)-0.08)/0.92);thr=Math.max(thr,bt(7));brk=Math.max(brk,bt(6));}
-    hb=hb||bt(0)>0.5||bt(1)>0.5;cl=cl||bt(2)>0.5;
-    if(bt(5)>0.5&&!c.padPrev[5])shift(c,1);if(bt(4)>0.5&&!c.padPrev[4])shift(c,-1);if(bt(3)>0.5&&!c.padPrev[3]){if(race.active)recoverRaceCar(c);else resetCar(c);}
-    c.padPrev=gp.buttons.map(b=>b.value>0.5);}
+  const gp=controllerHub.frames[gi],driving=gp?.armed&&!controllerPanel();
+  if(driving){pad=!!(gp.steer||gp.throttle||gp.brake);st=gp.steer||st;thr=Math.max(thr,gp.throttle);brk=Math.max(brk,gp.brake);hb=hb||gp.handbrake;cl=cl||gp.clutch;
+    if(gp.pressed[5])shift(c,1);if(gp.pressed[4])shift(c,-1);
+    if(gp.pressed[3]){if(race.active)recoverRaceCar(c);else resetCar(c);}
+    if(gp.pressed[1]){c.camMode=(c.camMode+1)%4;c.camSnap=true;}
+  }
+  if(c.hadController&&!driving){inp.thr=thr;inp.brk=brk;}c.hadController=!!driving;
   if(c.frozen){hb=true;brk=0;}
   if(AUTO){if(c.gear>=1&&brk>0.5&&c.vx<0.8&&thr<0.1)c.gear=-1;else if(c.gear===-1&&thr>0.5&&c.vx>-0.8)c.gear=1;}
   if(c.gear===-1){const t=thr;thr=brk;brk=t;}
@@ -10772,6 +10814,7 @@ function stepPlayers(h,sampleTime=performance.now()){
 
 function frame(){
   requestAnimationFrame(frame);
+  updateControllerInput();
   const rawDt=clock.getDelta(),dt=Math.min(rawDt,.05);if(document.hidden)return;updateTrafficBudget(rawDt);updateSoloBudget(rawDt);
   if(!started){updateSoloFX(0);updateSpeedTrails(0);updateSoloCareer(0);return;}
   if(soloCareer.panelOpen){updateDraftVisuals();updateSpeedTrails(0);return;}
@@ -10804,7 +10847,7 @@ function openMainMenu(){
   closeCareerBoard();  if(!window.gameReady)return;if(photo.active)leavePhoto(false);closeCruisePanel(false);pausePersonalMusic();saveCruiseProgress();started=false;if(race.active)endRace();if(mapOpen)closeMap();
   for(const key of Object.keys(keys))delete keys[key];
   for(const c of cars){Object.assign(c.inp,{thr:0,brk:0,hb:false,clutch:false});c.backfireUntil=0;}
-  physicsClock.accumulator=0;menuPage='home';tuneEl.style.display='none';overlay.style.display='flex';
+  controllerHub.release();physicsClock.accumulator=0;menuPage='home';tuneEl.style.display='none';overlay.style.display='flex';
   document.getElementById('menu-controls').style.display='block';
   document.getElementById('menu-resume').style.display=hasPlayed?'inline-block':'none';
   ovtext.textContent=hasPlayed?'RUN PAUSED':'SELECT YOUR RUN';ovsub.textContent='Fictional Japanese roads. Your engine. Your line.';
@@ -10813,7 +10856,7 @@ function openMainMenu(){
 function startMode(twoPlayers){
   if(!window.gameReady)return false;
   if(split!==twoPlayers)setSplit(twoPlayers);
-  initAudio();if(AC)AC.resume().catch(console.warn);
+  controllerHub.release();initAudio();if(AC)AC.resume().catch(console.warn);
   if(!radio.autoStarted){radio.autoStarted=true;if(!radio.userSelected)setRadioStation('lofi',true);}
   for(const key of Object.keys(keys))delete keys[key];
   if(photo.active)leavePhoto(false);started=true;hasPlayed=true;resumePersonalMusic();overlay.style.display='none';physicsClock.accumulator=0;clock.getDelta();
@@ -10822,6 +10865,54 @@ function startMode(twoPlayers){
 document.getElementById('menu-solo').onclick=()=>chooseLobbyMode('solo');
 document.getElementById('menu-split').onclick=()=>chooseLobbyMode('split');
 document.getElementById('menu-resume').onclick=()=>startMode(split);
+
+// ================= controller navigation and hot-plug =================
+const controllerHub=createControllerHub();let controllerStatusText='';
+const controllerStatus=document.createElement('div');controllerStatus.id='controller-status';controllerStatus.setAttribute('role','status');controllerStatus.setAttribute('aria-live','polite');document.body.appendChild(controllerStatus);
+const controllerCSS=document.createElement('style');controllerCSS.textContent=`#controller-status{position:fixed;bottom:7px;left:10px;max-width:90vw;z-index:160;font:11px/1.45 system-ui;color:#d9e7de;background:#10212be8;padding:4px 8px;border-radius:5px;pointer-events:none;display:none}.controller-focus{outline:3px solid #f3ce81!important;outline-offset:3px!important}#controller-status:empty{display:none}`;document.head.appendChild(controllerCSS);
+function controllerPanel(){
+ if(helpOpen)return document.getElementById('instructions');if(tuneEl.style.display==='block')return tuneEl;
+ if(photo.active)return null;if(soloCareer.panelOpen)return careerPanel;if(cruisePanelPaused)return cruisePanel;
+ if(mapOpen)return mapToolbar;if(!started)return overlay;return null;
+}
+function controllerBack(){
+ if(helpOpen){setHelpOpen(false);return;}if(tuneEl.style.display==='block'){document.getElementById('tclose').click();return;}
+ if(photo.active){leavePhoto(false);return;}if(soloCareer.panelOpen){closeCareerBoard();return;}if(cruisePanelPaused){closeCruisePanel();return;}
+ if(mapOpen){closeMap();return;}if(!started){if(menuPage==='home'&&hasPlayed)startMode(split);else showMenuPage('home');return;}openMainMenu();
+}
+function controllerMenu(frame,panel){
+ if(!(frame.up||frame.down||frame.left||frame.right||frame.pressed[0]))return;
+ const choices=[...(panel.querySelectorAll?.('button:not(:disabled),select:not(:disabled),input[type=range]:not(:disabled),input[type=checkbox]:not(:disabled),input[type=color]:not(:disabled),summary,a[href]')||[])].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+ if(!choices.length)return;
+ let index=choices.indexOf(document.activeElement);if(index<0)index=frame.up?0:frame.down?-1:0;
+ if(frame.up||frame.down)index=(index+(frame.down?1:-1)+choices.length)%choices.length;
+ const el=choices[index];for(const old of document.querySelectorAll('.controller-focus'))old.classList.remove('controller-focus');el.classList.add('controller-focus');el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});
+ const direction=frame.right?1:frame.left?-1:0,accept=frame.pressed[0];
+ if(el.tagName==='SELECT'&&(direction||accept)){el.selectedIndex=(el.selectedIndex+(direction||1)+el.options.length)%el.options.length;el.dispatchEvent(new Event('change',{bubbles:true}));}
+ else if(el.type==='range'&&direction){const step=Number(el.step)||1;el.value=String(Math.max(Number(el.min),Math.min(Number(el.max),Number(el.value)+direction*step)));el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
+ else if(el.type==='color'&&(direction||accept)){const palette=['#d2d5d6','#25282b','#9f151e','#c58124','#e2cd6d','#215b88','#317866','#654389','#ffffff'];const i=palette.indexOf(el.value);el.value=palette[(i+(direction||1)+palette.length)%palette.length];el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
+ else if(accept)el.click();
+ if(el.id&&(direction||accept)&&['SELECT','INPUT'].includes(el.tagName))document.getElementById(el.id)?.focus({preventScroll:true});
+}
+function updateControllerInput(now=performance.now()){
+ const frames=controllerHub.poll(now),available=frames.filter(Boolean);let text=available.map((f,i)=>'P'+(frames.indexOf(f)+1)+' · '+(f.supported?'Controller connected':'Use standard / XInput controller mode')).join('   |   ');
+ if(text)text+=' · RT/R2 gas · LT/L2 brake · Start menu';
+ if(text!==controllerStatusText){controllerStatus.textContent=text;controllerStatus.style.display=text?'block':'none';controllerStatusText=text;}
+ if(document.hidden||!window.gameReady)return;
+ for(const f of frames){if(!f?.supported)continue;
+  if(f.pressed[1]&&controllerPanel()||f.pressed[9]){controllerBack();controllerHub.release();return;}
+  const panel=controllerPanel();if(panel){controllerMenu(f,panel);continue;}
+  if(!started)continue;
+  if(f.pressed[8]){mapOpen?closeMap():openMap(false);controllerHub.release();return;}
+  if(f.pressed[12]){if(!interactCareer()&&nearbySite())openCruisePanel('stops');controllerHub.release();return;}
+  if(f.pressed[13]){openCruisePanel();controllerHub.release();return;}
+  if(f.pressed[14])AUTO=!AUTO;
+  if(f.pressed[15]){setHelpOpen(true);controllerHub.release();return;}
+ }
+}
+addEventListener('blur',()=>{controllerHub.suspend(true);for(const k of Object.keys(keys))delete keys[k];for(const c of cars)Object.assign(c.inp,{thr:0,brk:0,hb:false,clutch:false});});
+addEventListener('focus',()=>controllerHub.suspend(false));
+document.addEventListener('visibilitychange',()=>controllerHub.suspend(document.hidden));
 
 // ================= boot =================
 const startupStages=[
