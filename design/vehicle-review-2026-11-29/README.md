@@ -10,7 +10,7 @@ interpretations. The supplied drawings remain the approval reference.
 
 The approval viewer and model ZIP are delivered separately to the owner. Generated outputs are excluded from this source branch.
 
-After downloading or rebuilding, open `output/JDM_Model_Approval.html` in a desktop browser: it works offline,
+After downloading or rebuilding, open `output/JDM_Model_Approval_V2.html` in a desktop browser: it works offline,
 orbits the actual GLBs, switches orthographic views, displays each original
 blueprint and downloads either model. The approval PNG sheets are renders of
 the same mesh geometry, with no generated-image substitutions.
@@ -40,3 +40,10 @@ previously approved Silvia are outside this review's scope.
 The downloadable review ZIP includes GLBs, the offline HTML viewer, source scripts
 and blueprints. Approval PNG sheets are separate downloads. Rebuilding in Blender
 regenerates editable .blend files; those are omitted from the ZIP to keep it small.
+
+## Skyline revision 2
+
+The rear is rebuilt with a separate lamp fascia, inset unequal-size lenses, boot
+shut lines/lock/badges, a sculpted bumper with a true plate recess, plate lights,
+vertical tow-access covers, lower valance and a hollow single exhaust matching
+the supplied drawing. RX-7 geometry remains unchanged. Both await approval.

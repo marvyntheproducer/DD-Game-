@@ -6,7 +6,7 @@ import sys, os, json, hashlib
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from mesh_tools import *
 kind=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'fd'
-FD=kind=='fd';label='RX7_FD' if FD else 'Skyline_R32'
+FD=kind=='fd';label='RX7_FD' if FD else 'Skyline_R32_V2'
 OUT=os.path.join(OUT,label);os.makedirs(OUT,exist_ok=True)
 CAR.name=label+' — AWAITING APPROVAL'
 red.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.15,.002,.004,1)
@@ -224,16 +224,7 @@ else:
   grille('Lower duct',-2.332,side*.612,.27,.223,.104)
  cube('Front chin spoiler',(-2.27,0,.16),(.17,1.65,.034),paint,.007)
  cube('Front black lip',(-2.339,0,.181),(.015,1.62,.014),trim,.003)
- # The R32's defining four circular lamps are inset, with unequal diameters.
- for side in [-1,1]:
-  for y,r in [(.510,.100),(.715,.080)]:
-   cyl('Recessed tail-light gasket',(2.244,side*y,.719),r+.004,.004,trim,'X',64)
-   cyl('Inset red tail-light lens',(2.248,side*y,.719),r,.004,red,'X',64)
-   for rr in [r*.4,r*.69,r*.88]:tube('Tail lens concentric optic',[(2.251,side*y+rr*cos(2*pi*i/64),.719+rr*sin(2*pi*i/64)) for i in range(64)],.00065,red,True,1)
-  cube('Rear reverse light',(2.267,side*.405,.707),(.011,.039,.071),clear,.004)
-  cube('Rear bumper marker',(2.27,side*.67,.36),(.008,.13,.035),red,.006)
- hole(body,(2.19,-.57,.19),(.5,.24,.16),.025)
- tube('Rear bumper rub strip',[(2.247,-.78,.465),(2.249,0,.465),(2.247,.78,.465)],.005,trim)
+ exec(open(os.path.join(os.path.dirname(__file__),'r32_rear.py')).read(),globals())
  for side in [-1,1]:
   pts=[(1.83,side*.59,.852),(1.97,side*.60,.848),(2.07,side*.61,1.027),(1.95,side*.60,1.023)]
   o=mesh('Factory rear spoiler support',pts,[(0,1,2,3)],paint);m=o.modifiers.new('Support thickness','SOLIDIFY');m.thickness=.028;bevel(o,.008)
@@ -245,15 +236,26 @@ wingobj=surface('Blueprint rear spoiler airfoil',wing,20,40);m=wingobj.modifiers
 for side in [-1,1]:
  tube('Hood panel gap',[(x,side*(.52+.15*(x-front)/(xb-front)),height(x)+.007) for x in [front+.10+(xb-front-.12)*i/75 for i in range(76)]],.0018,trim)
  tube('Hood rear seam',[(xb-.03+.035*q*q,.68*q,zb-.003) for q in [i/35 for i in range(-35,36)]],.0018,trim)
- tube('Rear hatch seam' if FD else 'Boot side seam',[(rb,side*wr,zrear+.010),(rear-.14,side*.73,height(rear-.14)+.008)],.0017,trim)
+ if FD:tube('Rear hatch seam',[(rb,side*wr,zrear+.010),(rear-.14,side*.73,height(rear-.14)+.008)],.0017,trim)
 for sign in [-1,1]:
+ if not FD and sign>0:continue
  x=(front-.025 if sign<0 else rear+.031);z=.365 if FD else .405
  cube('Number plate plinth',(x,0,z),(.018,.322,.174),trim,.008)
  cube('Japanese number plate',(x+sign*.012,0,z),(.006,.292,.149),white,.003)
 cyl('Exhaust silencer',(rear-.10,-.58,.207),.083,.29,disc,'X')
-for y in [-.616,-.546]:
- cyl('Polished exhaust outlet',(rear+.010,y,.212),.033,.10,chrome,'X',48)
- cyl('Dark exhaust bore',(rear+.063,y,.212),.025,.004,black,'X',48)
+if FD:
+ for y in [-.616,-.546]:
+  cyl('Polished exhaust outlet',(rear+.010,y,.212),.033,.10,chrome,'X',48)
+  cyl('Dark exhaust bore',(rear+.063,y,.212),.025,.004,black,'X',48)
+else:
+ profile=[(2.215,.061),(2.310,.063),(2.321,.060),(2.321,.052),(2.240,.052)];n=80;vs=[];fs=[]
+ for x,r in profile:
+  for i in range(n):vs.append((x,-.58+r*cos(2*pi*i/n),.231+r*sin(2*pi*i/n)))
+ for j in range(len(profile)-1):
+  for i in range(n):a=j*n+i;b=j*n+(i+1)%n;fs.append((a,b,b+n,a+n))
+ mesh('Hollow rolled single exhaust outlet',vs,fs,chrome)
+ cyl('Deep exhaust interior',(2.238,-.58,.231),.052,.003,black,'X',80)
+
 
 # Concentric, separately tagged wheel assemblies; the calipers stay stationary.
 def lathe(name,cx,cy,cz,profile,material,segments=72):
@@ -311,11 +313,14 @@ def lettering(name,body,loc,size,sign,material=trim):
  cv=bpy.data.curves.new(name,'FONT');cv.body=body;cv.align_x='CENTER';cv.align_y='CENTER';cv.size=size;cv.extrude=.0002
  o=bpy.data.objects.new(name,cv);CAR.objects.link(o);o.location=loc;o.rotation_euler=(pi/2,0,sign*pi/2);o.data.materials.append(material)
 for sign in [-1,1]:
- x=(front-.043 if sign<0 else rear+.049);z=.365 if FD else .405
+ x=(front-.043 if sign<0 else (rear+.049 if FD else 2.222));z=.365 if FD else .403
  lettering('Plate main','07-07' if FD else '32-32',(x,0,z-.016),.043,sign)
  lettering('Plate header','RX-7' if FD else 'SKYLINE',(x,0,z+.039),.021,sign)
-lettering('Rear model wordmark','RX-7' if FD else 'S K Y L I N E',(rear+.040,0,.69 if FD else .70),.030 if FD else .025,1,chrome if FD else trim)
-if not FD:lettering('Rear GT-R emblem','GT-R',(rear+.043,.29,.79),.027,1,red)
+lettering('Rear model wordmark','RX-7' if FD else 'S K Y L I N E',(rear+.040 if FD else 2.250,0,.69 if FD else .594),.030 if FD else .037,1,chrome if FD else trim)
+if not FD:
+ lettering('Rear Nissan badge','NISSAN',(2.250,-.52,.797),.024,1,trim)
+ lettering('Rear GT badge','GT',(2.250,.294,.783),.032,1,chrome)
+ lettering('Rear R badge','R',(2.252,.335,.783),.036,1,red)
 
 # Bake exact approval geometry; no game import, startup or runtime changes here.
 bpy.ops.object.select_all(action='DESELECT')
