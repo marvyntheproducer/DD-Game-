@@ -16,7 +16,9 @@ files:
   - package.json
 artifactName: Drift-Drive-${version}-${os}-${arch}.${ext}
 mac:
-  category: public.app-category.games
+  category: public.app-category.racing-games
+  extendInfo:
+    LSSupportsGameMode: true
   icon: desktop/assets/icon.icns
   minimumSystemVersion: '12.0'
   identity: '-'
@@ -42,5 +44,6 @@ nsis:
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: Drift Drive
+  menuCategory: Games
   uninstallDisplayName: Drift Drive
   deleteAppDataOnUninstall: false

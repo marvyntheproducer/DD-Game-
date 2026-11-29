@@ -6,6 +6,8 @@ const {installGameSession}=require('./session.cjs');
 const GAME='drift://game/index.html';
 protocol.registerSchemesAsPrivileged([{scheme:'drift',privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true}}]);
 app.setName('Drift Drive');
+// Match the NSIS shortcut identity so Windows groups the game consistently.
+if(process.platform==='win32')app.setAppUserModelId('com.marvyndesousa.driftdrive');
 const profile=path.join(app.getPath('appData'),'Drift Drive');
 fs.mkdirSync(profile,{recursive:true});
 app.setPath('userData',profile);
@@ -13,7 +15,7 @@ let win;
 const stateFile=path.join(app.getPath('userData'),'window.json');
 function readState(){try{return safeBounds(JSON.parse(fs.readFileSync(stateFile,'utf8')));}catch{return safeBounds();}}
 function saveState(){if(!win||win.isDestroyed())return;const size=win.getNormalBounds();try{fs.mkdirSync(path.dirname(stateFile),{recursive:true});fs.writeFileSync(stateFile,JSON.stringify({...size,maximized:win.isMaximized()}));}catch(error){console.warn('Window size could not be saved:',error.message);}}
-function showControls(){dialog.showMessageBox(win,{type:'info',title:'Drift Drive · Controls',message:'Your engine. Your roads.',detail:'WASD: drive · Space: handbrake · Shift: clutch\nQ / E: gears · M: auto/manual · C: camera · R: reset\nStart menu: 1 Solo · 2 Split · 3 Quick Race · 4 Career · Enter to launch\nCareer: follow the marked hub, stop and press F. Press F again at event starts.\nOlder laptops: choose Laptop graphics in the start menu.\nJ: Cruise Life / custom build · P: tuning\nO: photo mode · Tab: map · B: race builder · G: race\nEsc: menu / leave race · 2: local split-screen\n\nPhoto mode: drag to orbit, WASD to pan, Q/E to lift, Space to save PNG.\n\nAll game files are bundled. Builds, tuning and postcards save automatically in this app.'});}
+function showControls(){dialog.showMessageBox(win,{type:'info',title:'Drift Drive · Controls',message:'Your engine. Your roads.',detail:'WASD: drive · Space: handbrake · Shift: clutch\nQ / E: gears · M: auto/manual · C: camera · R: reset\nController: RT/R2 gas · LT/L2 brake · stick steer\nA/Cross handbrake · X/Square clutch · LB/RB gears\nB/Circle camera · Y/Triangle reset · Start/Options pause\nMenus: D-pad navigate · A select · B back · Left/Right adjust\nStart menu: 1 Solo · 2 Split · 3 Quick Race · 4 Career · Enter to launch\nCareer: follow the marked hub, stop and press F. Press F again at event starts.\nOlder laptops: choose Laptop graphics in the start menu.\nJ: Cruise Life / custom build · P: tuning\nO: photo mode · Tab: map · B: race builder · G: race\nEsc: menu / leave race · 2: local split-screen\n\nPhoto mode: drag to orbit, WASD to pan, Q/E to lift, Space to save PNG.\n\nAll game files are bundled. Builds, tuning and postcards save automatically in this app.'});}
 function installMenu(){
  const view=[{role:'togglefullscreen',accelerator:process.platform==='darwin'?'Ctrl+Command+F':'F11'}];
  if(!app.isPackaged)view.push({role:'toggleDevTools'});
@@ -22,7 +24,7 @@ function installMenu(){
   {label:'Game',submenu:[{label:'Controls & shortcuts',click:showControls},{type:'separator'},...(process.platform==='darwin'?[]:[{role:'quit'}])]},
   {label:'Edit',submenu:[{role:'undo'},{role:'redo'},{type:'separator'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},
   {label:'View',submenu:view},{role:'windowMenu'},
-  {label:'Help',submenu:[{label:'Controls & shortcuts',click:showControls},{label:'Open saved-data folder',click:()=>shell.openPath(app.getPath('userData'))},{label:'About Drift Drive',click:()=>dialog.showMessageBox(win,{type:'info',title:'About Drift Drive',message:'Drift Drive',detail:'Desktop '+app.getVersion()+' · After Hours V6.5.1\nCreated by Marvyn De Sousa\nFictional Japanese roads. Approved Silvia blueprint model and original vehicle art.\nAudio and open-source credits are included with the game.'})}]}
+  {label:'Help',submenu:[{label:'Controls & shortcuts',click:showControls},{label:'Open saved-data folder',click:()=>shell.openPath(app.getPath('userData'))},{label:'About Drift Drive',click:()=>dialog.showMessageBox(win,{type:'info',title:'About Drift Drive',message:'Drift Drive',detail:'Desktop '+app.getVersion()+' · After Hours V6.5.2\nCreated by Marvyn De Sousa\nFictional Japanese roads. Approved Silvia blueprint model and original vehicle art.\nAudio and open-source credits are included with the game.'})}]}
  ];
  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }

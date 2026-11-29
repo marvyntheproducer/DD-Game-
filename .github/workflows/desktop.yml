@@ -66,6 +66,8 @@ jobs:
           DD_SMOKE_PACKAGED: '1'
           DD_SMOKE_RETRY: '1'
           DD_SMOKE_LOW_POWER: '1'
+      - name: Verify native game identity
+        run: node scripts/check-game-identity.mjs
       - name: Upload installers
         uses: actions/upload-artifact@v4
         with:
