@@ -1,0 +1,8 @@
+{
+  "approved": false,
+  "status": "Review package upload incomplete; not integrated into game",
+  "models": {
+    "RX7_FD.glb": "4cc0b28c7050d543ee7249b5cb9d2543fca138195b2ace36358479de8031f5a0",
+    "Skyline_R32.glb": "89b1d529905d40905dc903a405e3f5278bc96f8382fdc62928abf1eeae31ce62"
+  }
+}
