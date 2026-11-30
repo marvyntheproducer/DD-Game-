@@ -111,3 +111,9 @@ test('qualified whole-route controls survive generic turnaround geometry while d
  assert.ok(result);for(const config of result)for(const [name,value]of Object.entries(profile.settings))assert.equal(config[name],value);
  const changed=route.map(p=>({...p}));changed.at(-1).distance+=5;assert.equal(R.mapProfiles(changed,edges,rx,rz,tune),null);edges[0].length+=10;assert.equal(R.mapProfiles(route,edges,rx,rz,tune),null);
 });
+
+test('controller modes remain discrete when continuous road settings blend',()=>{
+ const line=[{x:0,z:0,distance:0,speed:20,curvature:0,tx:1,tz:0,config:{...R.settings,lateral:8,driveMode:0,speedFeed:0,gateFlow:false}},{x:10,z:0,distance:10,speed:20,curvature:0,tx:1,tz:0,config:{...R.settings,lateral:12,driveMode:2,speedFeed:2,gateFlow:true}}];
+ const a=R.sample(line,2.5).config,b=R.sample(line,7.5).config;
+ assert.equal(a.driveMode,0);assert.equal(b.driveMode,2);assert.equal(a.speedFeed,0);assert.equal(b.speedFeed,2);assert.equal(a.lateral,9);assert.equal(b.lateral,11);assert.equal(a.gateFlow,false);assert.equal(b.gateFlow,true);
+});
