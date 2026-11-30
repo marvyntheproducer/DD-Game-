@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drift Drive V6.5.2 — After Hours</title>
+<title>Drift Drive V6.5.3 — After Hours</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 #hud{position:fixed;right:28px;bottom:24px;color:#fff;text-align:right;text-shadow:0 2px 6px #000a;pointer-events:auto}
@@ -58,7 +58,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:syste
 <style>#bigmap{z-index:40!important;top:40%!important}#bpanel{z-index:41}#maptoolbar{z-index:42;max-height:27vh!important} @media(max-height:760px){#overlay{justify-content:flex-start!important;padding:24px 40px!important}#overlay .arcade-logo{font-size:48px!important}#overlay .arcade-mode{padding:9px 16px!important}} #career-map-info{flex-basis:100%;background:#101a17ed;border-top:1px solid #89985c;padding:10px 14px;font:12px/1.4 system-ui;color:#e6e9d8;text-align:left}#career-map-info label{display:inline-flex;gap:8px;margin:8px 16px}#career-map-info p{margin:5px 0}.map-legend{color:#bbc3a2;font:10px monospace;margin-left:12px}#maptoolbar{flex-wrap:wrap;max-height:35vh;overflow:auto}#maptoolbar select{max-width:60vw}</style></head>
 <body>
 <div id="overlay" role="dialog" aria-label="Drift Drive main menu">
-<div class="arcade-kicker">JDM NIGHTS / AFTER HOURS / V6.5.2</div><div class="arcade-logo">DRIFT <span>DRIVE</span></div><div class="arcade-tag">山道 — THE ROAD IS YOURS</div>
+<div class="arcade-kicker">JDM NIGHTS / AFTER HOURS / V6.5.3</div><div class="arcade-logo">DRIFT <span>DRIVE</span></div><div class="arcade-tag">山道 — THE ROAD IS YOURS</div>
 <div id="ovtext">WAKING THE VALLEY</div><small id="ovsub">Preparing your drive</small>
 <section id="load-panel" aria-label="Loading the game"><div class="load-road" aria-hidden="true"><i></i></div><div id="load-track" role="progressbar" aria-label="World preparation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="load-fill"></div></div><div class="load-meta"><span id="load-stage">WORLD PREPARATION</span><span id="load-percent">0%</span></div><p id="load-tip">Career: find a gold event on the map, drive to its start, stop and press F.</p><button id="load-retry" hidden>RETRY STARTUP</button></section>
 <div id="menu-controls"><div class="mode-grid">
@@ -74,7 +74,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:syste
 <nav aria-label="Instruction topics"><button data-help="drive">Driving</button><button data-help="controller">Controller</button><button data-help="drift">Drifting</button><button data-help="race">Racing</button></nav>
 <div id="help-content"></div><footer>H or Esc to return · Driving and the race timer pause while this guide is open.</footer></div></section>
 <div id="tune"><h3>GARAGE <button id="tclose" aria-label="Close tuning">✕</button></h3><p class="garage-intro">Pick a base setup, then fine-tune how it feels. Changes save automatically. All cars use the 2JZ. Choose a power build or adjust its tune below.</p><div class="setup-cards"><button id="setup-street">STREET RACING<small>Grip, stability & clean corner exits</small></button><button id="setup-drift">DRIFTING<small>Steering angle, slides & spin assistance</small></button></div>
-<div class="row"><div><span>Engine · 2JZ</span><select id="teng"></select></div></div>
+<div class="row"><div><label for="teng">Live engine</label><select id="teng" aria-label="Live engine"></select></div></div>
 <div class="row"><span>Base handling setup</span><select id="handling-mode"><option value="street">Street Racing · grip & stability</option><option value="drift">Drifting · angle & slide</option><option value="custom">Custom adjustments</option></select></div>
 <div class="row"><span>Engine power build</span><select id="engine-config"><option value="saved">Your saved tune</option><option value="factory">Factory-inspired baseline</option><option value="drift">Street drift build</option><option value="highway">Highway build</option></select></div><div class="row"><span>Traffic</span><select id="traffic-mode"><option value="1">Auto · light traffic</option><option value="0">Off</option></select></div><div class="row"><span>Solo micro effects</span><select id="solo-effects"><option value="1">Subtle driving effects</option><option value="0">Minimal motion</option></select></div><div id="tlist"></div><div id="tout"></div>
 <div class="row"><div><span>Paint colour</span><input type="color" id="tcolor"></div></div>
@@ -7743,53 +7743,67 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 // BEGIN BUNDLED VEHICLE AUDIO MODULES
 
-const templates=new Map(),derived=new Map();
-function installSilviaTemplates(detail,laptop){
-  derived.clear();
+const vehicleSpecs={
+  s14:{label:'Silvia approved blueprint coupe (S14 game slot)',front:1.30,rear:1.22,hub:.335,radius:.337,track:.79,length:4.66,width:1.79,height:1.26,file:'silvia'},
+  fd:{label:'RX-7 FD approved blueprint coupe',front:1.34,rear:1.095,hub:.321,radius:.323,track:.754,length:4.28,width:1.76,height:1.23,file:'fd'},
+  r34:{label:'Skyline R32 GT-R approved V2 blueprint coupe',front:1.34,rear:1.275,hub:.328,radius:.330,track:.755,length:4.54,width:1.755,height:1.34,file:'r32'}
+};
+const vehicleTemplates=new Map(),derived=new Map();
+function installBlueprintTemplates(vehicle,detail,laptop){
+  if(!Object.hasOwn(vehicleSpecs,vehicle))throw new Error('Unknown approved vehicle');
+  const templates=new Map();vehicleTemplates.set(vehicle,templates);derived.clear();
   for(const [level,scene] of [['detail',detail],['laptop',laptop]]){
     scene.updateMatrixWorld(true);const meshes=new Map();
     scene.traverse(o=>{if(o.isMesh)meshes.set(o.name,{geometry:o.geometry.clone().applyMatrix4(o.matrixWorld),material:o.material});});
     templates.set(level,meshes);
   }
 }
+function installSilviaTemplates(detail,laptop){installBlueprintTemplates('s14',detail,laptop);}
 async function preloadSilvia(){
-  if(templates.size)return;
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+  const missing=Object.keys(vehicleSpecs).filter(id=>!vehicleTemplates.has(id));if(!missing.length)return;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
   try{
     const loader=new GLTFLoader();
-    // Directly opened source-game folders cannot fetch local GLBs through CORS.
-    // A classic-script companion keeps that existing launch path usable.
+    const companion=async(name,property)=>{
+      if(!globalThis[property])await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');script.src=new URL('./models/'+name,document.baseURI).href;script.onload=resolve;script.onerror=()=>reject(new Error('Approved model companion is missing. Extract the complete game folder.'));document.head.appendChild(script);
+        controller.signal.addEventListener('abort',()=>reject(new Error('Approved model loading timed out.')),{once:true});
+      });return globalThis[property];
+    };
+    // Local-file launch uses the same approved laptop meshes, embedded verbatim.
     if(globalThis.location?.protocol==='file:'){
-      if(!globalThis.DD_SILVIA_FILE)await new Promise((resolve,reject)=>{
-        const script=document.createElement('script');script.src=new URL('./models/silvia-file.js',document.baseURI).href;script.onload=resolve;script.onerror=()=>reject(new Error('The Silvia companion file is missing. Extract the complete game folder.'));document.head.appendChild(script);
-        controller.signal.addEventListener('abort',()=>reject(new Error('Silvia model loading timed out.')),{once:true});
-      });
-      const raw=atob(globalThis.DD_SILVIA_FILE),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
-      const model=(await loader.parseAsync(bytes.buffer,'')).scene;installSilviaTemplates(model,model);return;
+      for(const id of missing){
+        const encoded=id==='s14'?await companion('silvia-file.js','DD_SILVIA_FILE'):(await companion('approved-jdm-file.js','DD_APPROVED_JDM_FILE'))[id];
+        const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)),model=(await loader.parseAsync(bytes.buffer,'')).scene;
+        installBlueprintTemplates(id,model,model);
+      }return;
     }
-    const scenes=await Promise.all(['detail','laptop'].map(async level=>{
-      const response=await fetch(new URL('./models/silvia-'+level+'.glb',document.baseURI),{signal:controller.signal});
-      if(!response.ok)throw new Error('Silvia model could not load ('+response.status+').');
-      return (await loader.parseAsync(await response.arrayBuffer(),'')).scene;
-    }));installSilviaTemplates(...scenes);
+    await Promise.all(missing.map(async id=>{
+      const scenes=await Promise.all(['detail','laptop'].map(async level=>{
+        const response=await fetch(new URL('./models/'+vehicleSpecs[id].file+'-'+level+'.glb',document.baseURI),{signal:controller.signal});
+        if(!response.ok)throw new Error('Approved '+id+' model could not load ('+response.status+').');
+        return (await loader.parseAsync(await response.arrayBuffer(),'')).scene;
+      }));installBlueprintTemplates(id,...scenes);
+    }));
   }finally{clearTimeout(timer);}
 }
 
-function createSilviaModel(color,{A=1.18,B=1.345,R=.32,detail=true}={}){
-  if(templates.size!==2)throw new Error('Approved Silvia has not finished loading.');
+function createSilviaModel(color,{A=1.18,B=1.345,R=.32,detail=true,vehicle='s14'}={}){
+  const spec=vehicleSpecs[vehicle],templates=vehicleTemplates.get(vehicle);
+  if(!spec||templates?.size!==2)throw new Error('Approved vehicle has not finished loading.');
   const root=new THREE.Group(),body=new THREE.Group();root.add(body);
-  root.userData.model='Silvia approved blueprint coupe (S14 game slot)';
-  root.userData.approvedSilvia=true;
-  root.userData.dimensions={length:4.66,width:1.79,height:1.26,wheelbase:A+B};
+  root.userData.model=spec.label;
+  root.userData.approvedSilvia=vehicle==='s14';root.userData.approvedBlueprint=true;
+  root.userData.dimensions={length:spec.length,width:spec.width,height:spec.height,wheelbase:A+B};
   const materials=new Map(),pieces=[],wheels=[],factorySpoiler=new THREE.Group(),interior=new THREE.Group();body.add(factorySpoiler,interior);
-  const source=templates.get('detail'),scaleX=(A+B)/2.52,offsetX=A-1.30*scaleX;
+  const source=templates.get('detail'),scaleX=(A+B)/(spec.front+spec.rear),offsetX=A-spec.front*scaleX;
   const transform=new THREE.Matrix4().makeTranslation(offsetX,0,0).multiply(new THREE.Matrix4().makeScale(-scaleX,1,-1));
   const wheelNames=['Front left','Front right','Rear left','Rear right'];
   for(let i=0;i<4;i++){
     const pivot=new THREE.Group(),spin=new THREE.Group(),spokeMesh=new THREE.Group(),front=i<2;
     // The visual track follows the approved arches. Physics track is unchanged.
-    pivot.position.set(front?A:-B,.337,i%2===0?-.79:.79);pivot.add(spin);spin.add(spokeMesh);root.add(pivot);
-    wheels.push({pivot,spin,front,rimMaterial:null,spokeMesh,approved:true,visualRadius:.337});
+    pivot.position.set(front?A:-B,spec.radius,i%2===0?-spec.track:spec.track);pivot.add(spin);spin.add(spokeMesh);root.add(pivot);
+    wheels.push({pivot,spin,front,rimMaterial:null,spokeMesh,approved:true,visualRadius:spec.radius});
   }
   const plateAnchor=new THREE.Group();plateAnchor.position.set(2.291,.29,0);body.add(plateAnchor);
   const glassShell=new THREE.Group();body.add(glassShell);
@@ -7813,8 +7827,8 @@ function createSilviaModel(color,{A=1.18,B=1.345,R=.32,detail=true}={}){
     for(const level of ['detail','laptop']){
       const item=templates.get(level).get(name);if(!item)throw new Error('Silvia LOD part missing: '+name);
       let matrix=transform;
-      if(wheel)matrix=new THREE.Matrix4().makeTranslation(wheel.front?-1.30:1.22,-.335,-wheel.pivot.position.z).multiply(new THREE.Matrix4().makeScale(-1,1,-1));
-      const key=[name,level,A,B,R].join(':');
+      if(wheel)matrix=new THREE.Matrix4().makeTranslation(wheel.front?-spec.front:spec.rear,-spec.hub,-wheel.pivot.position.z).multiply(new THREE.Matrix4().makeScale(-1,1,-1));
+      const key=[vehicle,name,level,A,B,R].join(':');
       if(!derived.has(key)){
         const geometry=item.geometry.clone().applyMatrix4(matrix);
         if(kind==='frontplate')geometry.translate(-2.291,-.29,0);
@@ -8031,25 +8045,31 @@ function loadSaved(key){try{return JSON.parse(localStorage.getItem(key)||'{}')||
 // ================= tuning params =================
 // Factory-inspired output figures; response/curves are gameplay approximations.
 const ENGINE_PROFILES={
-  JZ2Tour:{name:'2JZ-GTE · 3.0 L twin-turbo inline-six',induction:'turbo',
+  JZ2Tour:{voice:0,name:'2JZ-GTE · 3.0 L twin-turbo inline-six',induction:'turbo',
     tune:{hp:276,torque:432,boost:11,redline:6800,idle:800,final:3.27,inertia:.24,spoolRPM:2100,spoolRate:2.1,engineBrake:52,gears:6,g1:3.83,g2:2.36,g3:1.69,g4:1.31,g5:1,g6:.79},
-    curve:[[0,.32],[.25,.64],[.4,.96],[.52,1],[.78,.95],[1,.70],[1.1,.48]]}
+    curve:[[0,.32],[.25,.64],[.4,.96],[.52,1],[.78,.95],[1,.70],[1.1,.48]]},
+  JZStroker:{voice:1,name:'3.4 L stroker-six · deep turbo',induction:'turbo',
+    tune:{hp:320,torque:500,boost:11,redline:6100,idle:800,final:3.27,inertia:.28,spoolRPM:1900,spoolRate:2.1,engineBrake:58,gears:6,g1:3.83,g2:2.36,g3:1.69,g4:1.31,g5:1,g6:.79},
+    curve:[[0,.40],[.25,.76],[.4,1],[.52,1],[.78,.88],[1,.65],[1.1,.42]]},
+  BigSix:{voice:2,name:'4.5 L touring-six · low rumble turbo',induction:'turbo',
+    tune:{hp:300,torque:550,boost:8,redline:5500,idle:700,final:3.08,inertia:.32,spoolRPM:1600,spoolRate:1.9,engineBrake:64,gears:6,g1:3.83,g2:2.36,g3:1.69,g4:1.31,g5:1,g6:.79},
+    curve:[[0,.46],[.25,.86],[.4,1],[.52,.98],[.78,.82],[1,.58],[1.1,.38]]}
 };
 const JDM_CARS={
  s14:{name:'Nissan Silvia S14',era:'Approved blueprint · 2JZ swap',engine:'JZ2Tour',mass:1250,color:'#dfe3e8',shape:'coupe'},
- r34:{name:'Nissan Skyline GT-R R34',era:'2JZ swap',engine:'JZ2Tour',mass:1480,color:'#365e9b',shape:'boxy'},
+ r34:{name:'Nissan Skyline GT-R R32',era:'Approved V2 blueprint · engine swap',engine:'JZ2Tour',mass:1480,color:'#365e9b',shape:'boxy'},
  supra:{name:'Toyota Supra A80',era:'2JZ touring build',engine:'JZ2Tour',mass:1490,color:'#d0c2a5',shape:'round'},
- fd:{name:'Mazda RX-7 FD',era:'2JZ swap',engine:'JZ2Tour',mass:1260,color:'#b8493d',shape:'low'}
+ fd:{name:'Mazda RX-7 FD',era:'Approved blueprint · engine swap',engine:'JZ2Tour',mass:1260,color:'#b8493d',shape:'low'}
 };
 const garageSaved=loadSaved('dd-garage-v5'),vehicleBuilds=loadSaved('dd-vehicle-builds-v5');
 function playerName(value,slot){return String(value??'').replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,18)||'Player '+(slot+1);}
 const garage={names:[playerName(garageSaved.names?.[0],0),playerName(garageSaved.names?.[1],1)],ids:[Object.hasOwn(JDM_CARS,garageSaved.ids?.[0])?garageSaved.ids[0]:'s14',Object.hasOwn(JDM_CARS,garageSaved.ids?.[1])?garageSaved.ids[1]:'r34'],mode:'solo',quickPlayers:1,buildSlot:0,menuBuilding:false};
 const ENGINE_KEYS=Object.keys(ENGINE_PROFILES.JZ2Tour.tune);
-const oldEngineTunes=loadSaved('s14engineTunes-v1'),engineTunes={JZ2Tour:oldEngineTunes.JZ2Tour||oldEngineTunes['2JZ']||{}},savedTune=loadSaved('s14tune');
-const activeSavedTune={...savedTune};if(savedTune.engine&&!['JZ2Tour','2JZ'].includes(savedTune.engine))for(const key of ENGINE_KEYS)delete activeSavedTune[key];
+const oldEngineTunes=loadSaved('s14engineTunes-v1'),engineTunes={JZ2Tour:oldEngineTunes.JZ2Tour||oldEngineTunes['2JZ']||{},JZStroker:oldEngineTunes.JZStroker||{},BigSix:oldEngineTunes.BigSix||{}},savedTune=loadSaved('s14tune');
+const activeSavedTune={...savedTune};if(savedTune.engine&&savedTune.engine!=='2JZ'&&!Object.hasOwn(ENGINE_PROFILES,savedTune.engine))for(const key of ENGINE_KEYS)delete activeSavedTune[key];
 const DEF={steer:58,gripF:1.05,gripR:1.02,mass:1250,hbrake:5000,assist:.60,dassist:.25,
   driftStability:.75,cameraEnergy:.75,slideAssist:.35,clutchKick:1.15,kickWindow:.65,turboVolume:.4,trafficMode:1,handling:'drift',effects:1,color:'#dfe3e8',engine:'JZ2Tour'};
-function chooseInitialEngine(){return 'JZ2Tour';}
+function chooseInitialEngine(name){return Object.hasOwn(ENGINE_PROFILES,name)?name:'JZ2Tour';}
 const initialEngine=chooseInitialEngine(savedTune.engine);
 const P=Object.assign({engineVolume:.8,musicVolume:.20,ambientVolume:.22},DEF,ENGINE_PROFILES[initialEngine].tune,activeSavedTune,engineTunes[initialEngine]||{},{engine:initialEngine});
 // Restore V4's camera intensity once for existing V5/V5.1 saves, then allow tuning.
@@ -8081,7 +8101,7 @@ function rememberEngine(){engineTunes[P.engine]=Object.fromEntries(ENGINE_KEYS.m
   try{localStorage.setItem('s14engineTunes-v1',JSON.stringify(engineTunes));}catch(e){console.warn('Engine tune could not be saved',e);}}
 function selectEngine(name,mode='saved'){
   if(name==='2JZ')name='JZ2Tour';
-  if(name!=='JZ2Tour')return;if(race.active)endRace();rememberEngine();
+  if(!Object.hasOwn(ENGINE_PROFILES,name))return;if(race.active)endRace();rememberEngine();
   const profile=ENGINE_PROFILES[name];P.engine=name;
   Object.assign(P,profile.tune,mode==='saved'?(engineTunes[name]||{}):{});
   if(mode==='drift'){P.hp=Math.round(profile.tune.hp*1.35);P.torque=Math.round(profile.tune.torque*1.3);P.boost+=P.boost?4:0;P.final*=1.08;}
@@ -8725,11 +8745,16 @@ function loft(xs,sec,colorFn){
     for(let k=0;k<m;k++)if(s===0)idx.push(base+m,base+k,base+(k+1)%m);else idx.push(base+m,base+(k+1)%m,base+k);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
   g.setIndex(idx);g.computeVertexNormals();return g;}
-function mergedGeometry(geometries){const positions=[],normals=[];
-  for(const input of geometries){const g=input.index?input.toNonIndexed():input;positions.push(...g.attributes.position.array);if(g.attributes.normal)normals.push(...g.attributes.normal.array);}
-  const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));if(normals.length===positions.length)out.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));else out.computeVertexNormals();return out;}
+function mergedGeometry(geometries){
+  // Typed-array copies also handle detailed approved cars used by race ghosts.
+  const parts=geometries.map(g=>g.index?g.toNonIndexed():g),count=parts.reduce((n,g)=>n+g.attributes.position.array.length,0);
+  const positions=new Float32Array(count),normals=new Float32Array(count);let offset=0,hasNormals=true;
+  for(const g of parts){positions.set(g.attributes.position.array,offset);if(g.attributes.normal)normals.set(g.attributes.normal.array,offset);else hasNormals=false;offset+=g.attributes.position.array.length;}
+  const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.BufferAttribute(positions,3));if(hasNormals)out.setAttribute('normal',new THREE.BufferAttribute(normals,3));else out.computeVertexNormals();
+  for(let i=0;i<parts.length;i++)if(parts[i]!==geometries[i])parts[i].dispose();return out;
+}
 function buildCar(color,vehicle='s14'){
-  if(vehicle==='s14'){const model=createSilviaModel(color,{A,B,R,detail:!split&&soloQuality.tier===1});scene.add(model.root);return model;}
+  if(['s14','fd','r34'].includes(vehicle)){const model=createSilviaModel(color,{A,B,R,vehicle,detail:!split&&soloQuality.tier===1});scene.add(model.root);return model;}
   if(vehicle!=='s14'&&Object.hasOwn(JDM_CARS,vehicle))return buildLegendaryCar(color,vehicle);
   const wheels=[],carRoot=new THREE.Group(),carBody=new THREE.Group();carRoot.add(carBody);
   carRoot.userData.model='S14 Kouki inspired coupe';carRoot.userData.dimensions={length:4.52,width:1.73,height:1.295,wheelbase:L};
@@ -9419,7 +9444,7 @@ function updateBackfire(c){
 function beep(f,dur){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=f;g.gain.setValueAtTime(0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(AU.master);o.start();o.stop(t+dur);}
 function updAudio(c,dt,spd,squeal){const a=c.au;if(!a)return;const t=AC.currentTime,targetRPM=clamp(c.rpm,IDLE,P.redline+300);a.audioRPM=a.audioRPM===undefined?targetRPM:a.audioRPM+(targetRPM-a.audioRPM)*(1-Math.exp(-dt*18));const rpm=a.audioRPM,inp=c.inp;
   const load=inp.clutch||c.shiftT>0?inp.thr*0.65:inp.thr;
-  if(!c.isAI){a.liveClock=(a.liveClock||0)+dt;if(a.liveClock>=1/30){a.liveClock=0;liveEngine?.update(c.playerSlot,{rpm,throttle:inp.thr,load,boost:c.spool*P.boost,cut:c.cutT>0||c.shiftT>0});}}
+  if(!c.isAI){a.liveClock=(a.liveClock||0)+dt;if(a.liveClock>=1/30){a.liveClock=0;liveEngine?.update(c.playerSlot,{voice:ENGINE_PROFILES[P.engine].voice,rpm,throttle:inp.thr,load,boost:c.spool*P.boost,cut:c.cutT>0||c.shiftT>0});}}
   const lim=c.limT>0;
   a.pan.pan.setTargetAtTime(split?(c===car1?-0.6:0.6):0,t,0.1);a.out.gain.setTargetAtTime(split?0.75:1,t,0.1);
   const cut=lim?.78:1;
@@ -10137,7 +10162,7 @@ function initCarFX(c){
   return c;
 }
 function addJDMDetails(c){
-  if(c.carId!=='s14'||c.root.userData.approvedSilvia){c.jdm=new THREE.Group();c.body.add(c.jdm);c.detailWheels=[];return;}
+  if(c.carId!=='s14'||c.root.userData.approvedBlueprint){c.jdm=new THREE.Group();c.body.add(c.jdm);c.detailWheels=[];return;}
   const group=new THREE.Group(),blackParts=[],paintParts=[],metalParts=[];
   const part=(list,x,y,z,dx,dy,dz)=>list.push(new THREE.BoxGeometry(dx,dy,dz).translate(x,y,z));
   for(const side of [-1,1]){
@@ -10362,7 +10387,7 @@ function updateBodyOptions(c){
     for(const [name,group] of Object.entries(options))group.visible=split?category==='spoiler'&&name==='factory':c.build[category]===name;
 }
 function initCruiseCar(c){
-  c.playerSlot=Math.min(c.playerSlot??cars.length,1);const dark=new THREE.MeshStandardMaterial({color:0x151d25,roughness:.8});if(c.root.userData.approvedSilvia){c.seatMaterial=c.root.userData.seatMaterial;c.interior=c.root.userData.approvedInterior;}else{c.seatMaterial=new THREE.MeshStandardMaterial({color:0x1c242b,roughness:.9});c.interior=new THREE.Group();
+  c.playerSlot=Math.min(c.playerSlot??cars.length,1);const dark=new THREE.MeshStandardMaterial({color:0x151d25,roughness:.8});if(c.root.userData.approvedBlueprint){c.seatMaterial=c.root.userData.seatMaterial;c.interior=c.root.userData.approvedInterior;}else{c.seatMaterial=new THREE.MeshStandardMaterial({color:0x1c242b,roughness:.9});c.interior=new THREE.Group();
   for(const z of [-.32,.32]){const base=new THREE.Mesh(new THREE.BoxGeometry(.48,.11,.37),c.seatMaterial);base.position.set(-.30,.60,z);const back=new THREE.Mesh(new THREE.BoxGeometry(.11,.43,.34),c.seatMaterial);back.position.set(-.53,.83,z);c.interior.add(base,back);}
   const dash=new THREE.Mesh(new THREE.BoxGeometry(.25,.16,1.24),dark);dash.position.set(.45,.83,0);c.interior.add(dash);const wheel=new THREE.Mesh(new THREE.TorusGeometry(.105,.018,6,16).rotateY(Math.PI/2),dark);wheel.position.set(.25,.87,.33);c.interior.add(wheel);const console=new THREE.Mesh(new THREE.BoxGeometry(.4,.15,.13),dark);console.position.set(-.05,.60,0);c.interior.add(console);c.body.add(c.interior);
 }
@@ -10916,7 +10941,7 @@ document.addEventListener('visibilitychange',()=>controllerHub.suspend(document.
 
 // ================= boot =================
 const startupStages=[
-  ['Loading the approved Silvia…',preloadSilvia],
+  ['Loading the approved JDM cars…',preloadSilvia],
   ['Shaping the road network…',()=>{buildRoads();buildCruiseLots();buildNavigation();}],
   ['Building coast, terraces and mountains…',buildTerrain],
   ['Laying the expressway and mountain passes…',buildRoad],

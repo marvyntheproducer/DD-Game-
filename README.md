@@ -1,18 +1,22 @@
-# V6.5.2 — controller support and native game identity
+# V6.5.3 — approved RX-7 / R32 and three live engine voices
 
-Standard Xbox/PlayStation controllers now support analog driving, menu navigation,
-tuning, pause/resume and stable per-player split-screen assignments. Unplugging a
-pad releases its driving controls; reconnects/focus changes require neutral.
-See [controls and platform details](docs/CONTROLLERS_AND_GAME_IDENTITY.md).
+The owner-approved RX-7 FD and Skyline R32 V2 are now playable alongside the
+approved Silvia and existing Supra. Both new cars keep their approved bodywork,
+with shared geometry, stationary brake calipers and concentric rotating tyres.
+Solo detail uses about 93k / 104k triangles; split screen and laptop quality use
+about 42k / 47k. The old Skyline save-slot ID remains compatible but its visible
+name and mesh are now R32 GT-R.
 
-Mac builds declare the Racing Games category and Game Mode support. Windows
-uses the existing app ID with a Games shortcut folder. Windows controls its own
-Game Mode/Game Bar detection; the shortcut category does not force activation.
+**Engine & fine tuning → Live engine** offers the original 2JZ, a deeper 3.4 L
+stroker-six and a low-revving 4.5 L touring-six. All three run the live combustion,
+gas-flow and exhaust-pressure simulator. No recording fallback is used. The two
+new profiles are custom simulated builds, not claimed factory calibrations.
+Each has its own saved tune; split screen shares the selected engine and tune.
+BOV, backfire and synchronized flames remain enabled for all three.
 
-The RX-7 FD and Skyline R32 remakes are standalone blueprint approval assets on
-`design/rx7-r32-approval`. The playable cars remain unchanged until Marvyn approves
-the new meshes. The approved Silvia, simulator-only engine sound, BOV/backfire,
-V4 cameras and existing race/physics behavior are preserved.
+V4 cameras, driving/race behavior, controller support and native game metadata
+are retained. See [controls and platform details](docs/CONTROLLERS_AND_GAME_IDENTITY.md)
+and [model/audio integration notes](docs/V653_APPROVED_CARS_AND_ENGINES.md).
 
 # Drift Drive V6.4 — Flow Driver
 
@@ -26,18 +30,17 @@ Choose **Solo Career**, **Solo**, **Split Screen**, or **Quick Race** before ent
 then choose your cars and tune them. Press **4** for Career, **1/2/3** to select other modes and
 **Enter** to launch; the mode cards also work with a mouse.
 
-The garage keeps four JDM car bodies: Nissan Silvia S14, Skyline GT-R R34,
-Toyota Supra A80 and Mazda RX-7 FD. Every body now uses a 2JZ swap; all other
-engine profiles and sound banks have been removed. Car body selection retains
-its own appearance and approximate weight. Engine/handling tuning is shared
-by the split-screen session. Removed-engine saves migrate to the player's 2JZ
-tune or baseline while retaining handling, appearance and camera settings.
+The garage keeps four JDM car bodies: Nissan Silvia S14, Skyline GT-R R32,
+Toyota Supra A80 and Mazda RX-7 FD. The engine selector retains the original 2JZ
+and adds the two deeper custom live profiles. Car body selection retains its own
+appearance and approximate weight. Engine/handling tuning is shared by the
+split-screen session. Removed-engine saves migrate to the player's 2JZ tune or
+baseline while retaining handling, appearance and camera settings.
 
 Before driving, choose player names, paint, wheels, spoilers, bumper options,
 smoke colour, Street/Drift handling and factory/drift/highway 2JZ power builds.
 Each split-screen half has its own gauge overlay and car-centred minimap.
-Names appear above the cars in split-screen; the driver's own label hides in
-hood/cockpit views. Shared map imagery and 10 Hz minimap updates limit overhead.
+Player names remain in the HUD; overhead name labels stay disabled. Shared map imagery and 10 Hz minimap updates limit overhead.
 
 Quick Race supports solo time trials or split-screen. Pick highway, mountain,
 coast or tunnel routes, or open the race builder before starting. All route
@@ -47,13 +50,10 @@ frame. Recovery leaves the next gate ahead (+5 s), teleports earn no gate credit
 and fractional crossing times settle same-frame finishes. Route progress,
 next-gate arrows and minimap targets are independent for each player.
 
-The camera remains verbatim V4. The sole engine bank contains 14 recordings
-from full Engine Simulator runs, with separate throttle-on/off takes. These
-are simulated configurations, not physical-car microphone recordings.
-The 2JZ voice is slightly deeper, with shelving EQ and a 0.94 rate factor.
-A pressure-dependent BOV whoosh accompanies boosted throttle release.
-The existing backfire sounds, limiter pops and synchronized solo flames remain.
-See `Drift Drive/audio/jdm/CREDITS.md` and `tools/engine-sim-exporter/`.
+The camera remains verbatim V4. Engine sound comes exclusively from the live
+Engine Simulator core. A pressure-dependent BOV whoosh accompanies boosted
+throttle release. Existing backfire sounds, limiter pops and synchronized solo
+flames remain. See `docs/V653_APPROVED_CARS_AND_ENGINES.md`.
 
 Radio starts automatically on the first user-initiated mode entry. **J → Cruise
 radio** changes station or turns it off. An explicit Off choice is respected

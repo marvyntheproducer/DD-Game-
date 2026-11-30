@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {installSilviaTemplates,createSilviaModel,updateSilviaWheel} from '../Drift Drive/silvia-model.js';
+import {installSilviaTemplates,installBlueprintTemplates,createSilviaModel,updateSilviaWheel} from '../Drift Drive/silvia-model.js';
 const loader=new GLTFLoader(),models=[];
 for(const level of ['detail','laptop']){const bytes=await fs.readFile(new URL('../Drift Drive/models/silvia-'+level+'.glb',import.meta.url));models.push((await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene);}
 installSilviaTemplates(...models);
@@ -64,4 +64,32 @@ test('Silvia visual travel is damped and frame-rate independent with bounded spi
   assert.equal(a.wheels[0].pivot.rotation.y,.2);assert.ok(Math.abs(a.wheels[0].spin.rotation.z)<=2*Math.PI);
   const w=a.wheels[1],before=w.pivot.position.y;updateSilviaWheel(w,.392,0,0,1/144);
   assert.ok(w.pivot.position.y-before<.009);assert.ok(w.pivot.position.y>.337);
+});
+
+for(const [id,file]of [['fd','fd'],['r34','r32']]){
+ const scenes=[];for(const level of ['detail','laptop']){const bytes=await fs.readFile(new URL('../Drift Drive/models/'+file+'-'+level+'.glb',import.meta.url));scenes.push((await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene);}installBlueprintTemplates(id,...scenes);
+ test(id+' approved model retains silhouette, customization, shared geometry and concentric tyres at both LODs',()=>{
+  const a=createSilviaModel('#112233',{vehicle:id}),b=createSilviaModel('#994455',{vehicle:id});
+  assert.equal(a.root.userData.approvedBlueprint,true);assert.ok(a.factorySpoiler.children.length);assert.ok(a.approvedInterior.children.length);
+  assert.ok(a.tailMat&&a.headMat&&a.paint);assert.notEqual(a.paint,b.paint);
+  const body=new THREE.Box3().setFromObject(a.body);let high;
+  for(const detail of [true,false]){
+   a.root.userData.setDetail(detail);let triangles=0,draws=0;
+   a.root.traverse(o=>{if(o.isMesh){triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;draws++;}});
+   assert.ok(draws<=46);assert.ok(triangles<(detail?110000:50000));if(detail)high=triangles;else assert.ok(triangles<high*.5);
+   const bounds=new THREE.Box3().setFromObject(a.body);assert.ok(bounds.min.distanceTo(body.min)<.025);assert.ok(bounds.max.distanceTo(body.max)<.025);
+   for(const w of a.wheels){
+    assert.ok(w.factorySpokes.length);assert.ok(w.pivot.children.some(m=>m.isMesh&&m.material.name.includes('Brake calipers')));
+    const tire=w.spin.children.find(m=>m.material?.name==='Tyre rubber');assert.ok(tire);tire.geometry.computeBoundingBox();const centre=tire.geometry.boundingBox.getCenter(new THREE.Vector3());
+    assert.ok(Math.hypot(centre.x,centre.y)<.002,JSON.stringify(centre));
+    for(let k=0;k<24;k++){w.spin.rotation.z=k*Math.PI/12;a.root.updateMatrixWorld(true);const c=new THREE.Box3().setFromObject(tire).getCenter(new THREE.Vector3());assert.ok(Math.hypot(c.x-w.pivot.position.x,c.y-w.pivot.position.y)<.003);}
+   }
+  }
+  const find=m=>{let found;m.root.traverse(o=>{if(o.isMesh&&o.geometry.userData.sharedVehicleGeometry)found=o;});return found;};
+  a.root.userData.setDetail(true);assert.equal(find(a).geometry,find(b).geometry);
+ });
+}
+test('approved JDM direct-file companion embeds exactly the laptop GLBs',async()=>{
+ const script=await fs.readFile(new URL('../Drift Drive/models/approved-jdm-file.js',import.meta.url),'utf8');const models=JSON.parse(script.split('window.DD_APPROVED_JDM_FILE=')[1].trim().slice(0,-1));
+ for(const [id,file]of [['fd','fd'],['r34','r32']])assert.deepEqual(Buffer.from(models[id],'base64'),await fs.readFile(new URL('../Drift Drive/models/'+file+'-laptop.glb',import.meta.url)));
 });

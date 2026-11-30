@@ -1,5 +1,6 @@
 import Core from './core.js';
 
+const voices=[0,0],lastSamples=[0,0],fades=[0,0];
 let core,port,rate=44100,active=new Set(),states=[null,null],stopped=false,quality=0,averageCost=0,qualityAge=0;
 function relax(){
   if(quality>=2)return;quality++;qualityAge=0;
@@ -9,13 +10,17 @@ function relax(){
 function state(slot,value){
   if(!value||slot<0||slot>1)return;
   states[slot]=value;
-  if(core&&active.has(slot))core._dd_state(slot,value.rpm,value.throttle,value.load,value.boost,value.cut?1:0);
+  if(core&&active.has(slot)){
+    const voice=Number.isInteger(value.voice)&&value.voice>=0&&value.voice<=2?value.voice:0;
+    if(voice!==voices[slot]){core._dd_profile(slot,voice);voices[slot]=voice;core._dd_state(slot,value.rpm,value.throttle,value.load,value.boost,value.cut?1:0);for(let i=0;i<4;i++)core._dd_render(slot,1024,rate);fades[slot]=256;}
+    core._dd_state(slot,value.rpm,value.throttle,value.load,value.boost,value.cut?1:0);
+  }
 }
 function setActive(slots){
   const next=new Set(slots.filter(s=>s===0||s===1));
   for(const slot of active)if(!next.has(slot))core._dd_destroy(slot);
   for(const slot of next)if(!active.has(slot)){
-    core._dd_init(slot);core._dd_quality(slot,quality);active.add(slot);state(slot,states[slot]||{rpm:950,throttle:0,load:0,boost:0,cut:false});
+    core._dd_init(slot);voices[slot]=0;core._dd_quality(slot,quality);active.add(slot);state(slot,states[slot]||{rpm:950,throttle:0,load:0,boost:0,cut:false});
     // Prime intake/fuel and exhaust pressure before the first audible block.
     for(let i=0;i<(active.size===1?24:4);i++)core._dd_render(slot,1024,rate);
   }
@@ -28,6 +33,8 @@ function render(count){
     for(const slot of active){
       const p=core._dd_render(slot,1024,rate);if(!p)throw new Error('Engine renderer returned no samples');
       channels[slot].set(core.HEAPF32.subarray(p/4,p/4+1024));
+      if(fades[slot]){const from=lastSamples[slot];for(let i=0;i<channels[slot].length&&fades[slot]>0;i++){const t=1-fades[slot]/256;channels[slot][i]=from*(1-t)+channels[slot][i]*t;fades[slot]--;}}
+      lastSamples[slot]=channels[slot][1023];
       if(core._dd_metric(slot,5)>0)throw new Error('Engine gas state became non-finite');
     }
     const renderMs=performance.now()-start,cost=renderMs/(1024/rate*1000);

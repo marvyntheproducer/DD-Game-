@@ -5,10 +5,13 @@ import vm from 'node:vm';
 import * as Three from 'three';
 import {createControllerHub} from '../Drift Drive/controller-input.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {installSilviaTemplates,createSilviaModel,updateSilviaWheel} from '../Drift Drive/silvia-model.js';
+import {installSilviaTemplates,installBlueprintTemplates,createSilviaModel,updateSilviaWheel} from '../Drift Drive/silvia-model.js';
 const loader=new GLTFLoader(),models=[];
 for(const level of ['detail','laptop']){const bytes=fs.readFileSync(new URL('../Drift Drive/models/silvia-'+level+'.glb',import.meta.url));models.push((await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene);}
 installSilviaTemplates(...models);
+for(const [id,file]of [['fd','fd'],['r34','r32']]){
+ const scenes=[];for(const level of ['detail','laptop']){const bytes=fs.readFileSync(new URL('../Drift Drive/models/'+file+'-'+level+'.glb',import.meta.url));scenes.push((await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene);}installBlueprintTemplates(id,...scenes);
+}
 export function loadGame(html=fs.readFileSync(new URL('../Drift Drive/index.html',import.meta.url),'utf8'),initialStorage={}) {
   const noop=()=>{};const timers=[];const storage=new Map(Object.entries(initialStorage));
   const canvasContext=new Proxy({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),

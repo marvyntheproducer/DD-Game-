@@ -1,0 +1,28 @@
+{
+  "fd": {
+    "approved_source_sha256": "4cc0b28c7050d543ee7249b5cb9d2543fca138195b2ace36358479de8031f5a0",
+    "levels": {
+      "detail": {
+        "meshes": 43,
+        "triangles": 92981
+      },
+      "laptop": {
+        "meshes": 43,
+        "triangles": 42391
+      }
+    }
+  },
+  "r32": {
+    "approved_source_sha256": "559f251d2416f9a28a34cf1969fe7fe407326506c34f75ff2712d2ed01ff77ab",
+    "levels": {
+      "detail": {
+        "meshes": 43,
+        "triangles": 104399
+      },
+      "laptop": {
+        "meshes": 43,
+        "triangles": 47113
+      }
+    }
+  }
+}
