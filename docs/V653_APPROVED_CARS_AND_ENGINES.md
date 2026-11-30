@@ -32,7 +32,8 @@ Each engine has an independent saved power/gear tune. Split screen shares that
 session tune and sends its live profile to both player channels. Profile changes
 rebuild only the selected worker engine, preserve the current CPU quality tier,
 prime combustion and dezipper the initial samples. Repeated updates to the same
-profile retain combustion state. Worker restart replays the chosen profile.
+profile retain combustion state. Worker restart replays the chosen profile. The simulator owns its heap-allocated
+throttle linkage; repeated profile/player destruction is tested at every CPU tier.
 
 The six-cylinder count, bounded block/queue sizes and existing adaptive simulation
 rates remain unchanged. Native packaged smoke tests exercise all three voices in

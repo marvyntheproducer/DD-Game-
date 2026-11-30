@@ -94,3 +94,15 @@ test('three live combustion profiles produce distinct deeper timbres, preserve q
  for(const voice of [1,2,0,2,1,0]){m._dd_profile(0,voice);m._dd_state(0,7000,1,1,20,0);assert.ok(render(m,0,16).every(Number.isFinite));assert.equal(m._dd_metric(0,5),0);}
  m._dd_destroy(0);m._dd_destroy(1);
 });
+
+
+test('repeated profile destruction at low idle and every CPU tier keeps both WASM engines alive',async()=>{
+ const m=await Core();for(const slot of [0,1])m._dd_init(slot);
+ for(let cycle=0;cycle<36;cycle++)for(const slot of [0,1]){
+  const voice=Math.floor(cycle/2)%3;m._dd_quality(slot,cycle%3);m._dd_profile(slot,voice);m._dd_state(slot,voice===2?700:800,0,0,0,cycle%2);
+  const data=render(m,slot,8);assert.ok(data.every(Number.isFinite));assert.equal(m._dd_metric(slot,5),0);assert.equal(m._dd_metric(slot,7),voice);
+  // Detach/re-attach also invokes the same ownership/destruction path.
+  if(cycle%9===8){m._dd_destroy(slot);m._dd_init(slot);}
+ }
+ for(const slot of [0,1])m._dd_destroy(slot);
+});

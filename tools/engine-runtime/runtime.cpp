@@ -23,7 +23,7 @@ void harmonic(Function &f,double lift){
     for(int i=1;i<100;i++){const double x=i*step,y=x>=extent?0:lift*std::pow(.5+.5*std::cos(k*x),1.1);f.addSample(-x,y);f.addSample(x,y);}
 }
 struct LiveEngine {
-    Engine engine; DirectThrottleLinkage throttle;
+    Engine engine;
     Function inLobe,outLobe,inFlow,outFlow,timing,turbulence,flame;
     Camshaft inCam,outCam; StandardValvetrain valves;
     DelayFilter delay[6]; LowPassFilter dc,low; LevelingFilter level;
@@ -37,8 +37,9 @@ struct LiveEngine {
         if(profile==1){crankRadius=.0474;bore=.087;rod=.148;pipeLength=3.2;primaryLength=1.25;lowCut=3900;chamberVolume=.000058;}
         if(profile==2){crankRadius=.04775;bore=.100;rod=.160;pipeLength=3.8;primaryLength=1.5;lowCut=2700;chamberVolume=.000087;}
 
-        DirectThrottleLinkage::Parameters tp{};tp.gamma=1;throttle.initialize(tp);
-        Engine::Parameters ep{};ep.name="DD live 2JZ I6";ep.cylinderBanks=1;ep.cylinderCount=6;ep.crankshaftCount=1;ep.exhaustSystemCount=2;ep.intakeCount=1;ep.throttle=&throttle;
+        // Engine::destroy owns and deletes this linkage; it cannot be a member subobject.
+        auto throttle=new DirectThrottleLinkage;DirectThrottleLinkage::Parameters tp{};tp.gamma=1;throttle->initialize(tp);
+        Engine::Parameters ep{};ep.name="DD live 2JZ I6";ep.cylinderBanks=1;ep.cylinderCount=6;ep.crankshaftCount=1;ep.exhaustSystemCount=2;ep.intakeCount=1;ep.throttle=throttle;
         ep.redline=units::rpm(10000);ep.initialSimulationFrequency=hz;engine.initialize(ep);
         auto crank=engine.getCrankshaft(0);
         Crankshaft::Parameters cp{};cp.mass=15;cp.flywheelMass=10;cp.momentOfInertia=.3;cp.crankThrow=crankRadius;cp.rodJournals=6;cp.tdc=Pi/2;crank->initialize(cp);
@@ -75,7 +76,7 @@ struct LiveEngine {
         engine.getIgnitionModule()->m_enabled=true;engine.getIgnitionModule()->reset();
         dc.m_dt=dt;dc.setCutoffFrequency(12);low.m_dt=dt;low.setCutoffFrequency(lowCut);level.p_target=.22;level.p_maxLevel=.0002;level.p_minLevel=0;
     }
-    ~LiveEngine(){engine.destroy();inCam.destroy();outCam.destroy();for(auto f:{&inLobe,&outLobe,&inFlow,&outFlow,&timing,&turbulence,&flame})f->destroy();}
+    ~LiveEngine(){engine.getHead(0)->destroy();engine.destroy();inCam.destroy();outCam.destroy();for(auto f:{&inLobe,&outLobe,&inFlow,&outFlow,&timing,&turbulence,&flame})f->destroy();}
     void setQuality(int tier){
         const int next=std::clamp(tier,0,2);if(next==quality)return;quality=next;
         hz=quality==0?16000:quality==1?12000:8000;dt=1/hz;
