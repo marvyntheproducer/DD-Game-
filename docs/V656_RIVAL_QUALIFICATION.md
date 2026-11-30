@@ -23,7 +23,7 @@ Reference runs that fail to finish cleanly are listed separately and excluded fr
 
 Selection minimizes 30% standing and 70% moving-entry elapsed time for each route. The selected policies are then installed together and all conditions are run again. Recorded percent improvement is **elapsed time saved**, not a claim that every individual corner improves by that percentage.
 
-Known career and preset routes also receive a whole-route control choice, validated across the tested power ceilings. Route geometry fingerprints prevent a different custom path from inheriting that choice. Very high torque/boost builds switch legacy pedal control to the existing force-based traction controller; this changes pedal/shift requests, not engine output or tyre forces.
+Known career and preset routes also receive a whole-route control choice, validated across the tested power ceilings. Route geometry fingerprints prevent a different custom path from inheriting that choice. Very high torque/boost builds switch legacy pedal control to the existing force-based traction controller; this changes pedal/shift requests, not engine output or tyre forces. An independently measured high-output course choice can retain the previous controller when it is quicker; the higher-output Drift Ren reference was 0.134 seconds quicker with those settings.
 
 ## Scope and limits
 

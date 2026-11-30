@@ -117,3 +117,11 @@ test('controller modes remain discrete when continuous road settings blend',()=>
  const a=R.sample(line,2.5).config,b=R.sample(line,7.5).config;
  assert.equal(a.driveMode,0);assert.equal(b.driveMode,2);assert.equal(a.speedFeed,0);assert.equal(b.speedFeed,2);assert.equal(a.lateral,9);assert.equal(b.lateral,11);assert.equal(a.gateFlow,false);assert.equal(b.gateFlow,true);
 });
+
+test('high-output route choices retain the quicker verified controller without changing the tune',()=>{
+ const source=fs.readFileSync(new URL('../Drift Drive/rival-core.js',import.meta.url),'utf8'),atlas=JSON.parse(source.match(/const trainedMap=(.*);\n\/\/ END TRAINED MAP PROFILES/)[1]),courses=JSON.parse(source.match(/const trainedCourses=(.*);\n\/\/ END TRAINED COURSE POLICIES/)[1]),key=Object.keys(courses.highOutputRoutes.drift)[0];
+ const [,length,x,z,endX,endZ,...sequence]=key.split(':').map((v,i)=>i?Number(v):v),route=[{x,z,edge:sequence[0],distance:0},{x:x+10,z,edge:sequence[0],distance:10},...sequence.slice(1).map((edge,i)=>({x:x+20+i*10,z,edge,distance:20+i*10})),{x:endX,z:endZ,edge:sequence.at(-1),distance:length}],edges=atlas.lengths.map((length,i)=>({length,a:i,b:i+1,s:i*2,n:2})),rx=edges.flatMap((_,i)=>[i*1000,i*1000+100]),rz=rx.map(()=>0);
+ assert.equal(R.courseKey(route),key);
+ const tune={hp:850,torque:1000,boost:30,handling:'drift'},signature=JSON.stringify(tune),high=R.mapProfiles(route,edges,rx,rz,tune),normal=R.mapProfiles(route,edges,rx,rz,{hp:600,torque:700,boost:20,handling:'drift'});
+ assert.ok(high.every(p=>p.driveMode===0&&p.gearForce===false));assert.ok(normal.every(p=>p.driveMode===1&&p.gearForce===true));assert.equal(JSON.stringify(tune),signature);
+});
