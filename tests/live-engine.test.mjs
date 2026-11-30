@@ -72,3 +72,37 @@ test('audio worklet has bounded demand, isolated player channels and finite fade
   assert.ok(p.queue.length<=4);assert.ok(p.pending<=3);assert.ok(outputs.every(ch=>ch[0].every(Number.isFinite)));assert.ok(Math.abs(outputs[0][0].at(-1))<.001);
   p.port.onmessage({data:{type:'stop'}});assert.equal(p.process([],outputs),false);
 });
+
+test('three live combustion profiles produce distinct deeper timbres, preserve quality and switch without resetting repeated states',async()=>{
+ const m=await Core();m._dd_init(0);m._dd_init(1);m._dd_quality(0,1);
+ assert.equal(m._dd_profile(-1,0),-1);assert.equal(m._dd_profile(0,3),-1);
+ const centroids=[];const signatures=[];
+ for(const voice of [0,1,2]){
+  assert.equal(m._dd_profile(0,voice),voice);assert.equal(m._dd_metric(0,6),12000);
+  // Compare at equal RPM/load to isolate the physical/exhaust configuration.
+  m._dd_state(0,3200,.85,1,10,0);const data=render(m,0,50).slice(-2048);
+  assert.equal(m._dd_metric(0,7),voice);assert.equal(m._dd_metric(0,5),0);assert.ok(m._dd_metric(0,3)>0);assert.ok(data.every(Number.isFinite));
+  const ticks=m._dd_metric(0,1);m._dd_profile(0,voice);assert.equal(m._dd_metric(0,1),ticks,'normal state updates must not rebuild the engine');
+  let power=0,moment=0;for(let k=1;k<300;k++){
+   let re=0,im=0;for(let i=0;i<data.length;i++){const w=data[i]*(.5-.5*Math.cos(2*Math.PI*i/(data.length-1))),t=2*Math.PI*k*i/data.length;re+=w*Math.cos(t);im+=w*Math.sin(t);}
+   const p=re*re+im*im;power+=p;moment+=p*k*44100/data.length;
+  }centroids.push(moment/power);signatures.push(data);
+  m._dd_state(1,6100,1,1,12,0);render(m,1,4);assert.equal(m._dd_metric(1,7),0);
+ }
+ assert.ok(centroids[1]<centroids[0],JSON.stringify(centroids));assert.ok(centroids[2]<centroids[0],JSON.stringify(centroids));
+ assert.notDeepEqual(signatures[0],signatures[1]);assert.notDeepEqual(signatures[1],signatures[2]);
+ for(const voice of [1,2,0,2,1,0]){m._dd_profile(0,voice);m._dd_state(0,7000,1,1,20,0);assert.ok(render(m,0,16).every(Number.isFinite));assert.equal(m._dd_metric(0,5),0);}
+ m._dd_destroy(0);m._dd_destroy(1);
+});
+
+
+test('repeated profile destruction at low idle and every CPU tier keeps both WASM engines alive',async()=>{
+ const m=await Core();for(const slot of [0,1])m._dd_init(slot);
+ for(let cycle=0;cycle<36;cycle++)for(const slot of [0,1]){
+  const voice=Math.floor(cycle/2)%3;m._dd_quality(slot,cycle%3);m._dd_profile(slot,voice);m._dd_state(slot,voice===2?700:800,0,0,0,cycle%2);
+  const data=render(m,slot,8);assert.ok(data.every(Number.isFinite));assert.equal(m._dd_metric(slot,5),0);assert.equal(m._dd_metric(slot,7),voice);
+  // Detach/re-attach also invokes the same ownership/destruction path.
+  if(cycle%9===8){m._dd_destroy(slot);m._dd_init(slot);}
+ }
+ for(const slot of [0,1])m._dd_destroy(slot);
+});

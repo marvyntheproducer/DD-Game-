@@ -1,4 +1,16 @@
-# Engine baseline references
+# Current live engine configuration references
+
+V6.5.3 retains the original 2JZ-inspired live profile and adds two generic deeper
+inline-six builds. See `docs/V653_APPROVED_CARS_AND_ENGINES.md` for dimensions and
+limits and `tools/engine-runtime/README.md` for the MIT simulator integration.
+The two new builds are design configurations, not verified factory reproductions.
+All torque curves, boost, gearing and tune ranges are gameplay approximations.
+
+The historical reference list below documents earlier game versions. Those
+recorded banks and former engines are no longer selectable or shipped as engine
+fallbacks.
+
+## Historical baseline references
 
 References checked 11 November 2026. The named engines are swaps into the same
 game coupe, not full reproductions of the donor vehicles.

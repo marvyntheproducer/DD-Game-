@@ -1,53 +1,67 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
-const templates=new Map(),derived=new Map();
-export function installSilviaTemplates(detail,laptop){
-  derived.clear();
+const vehicleSpecs={
+  s14:{label:'Silvia approved blueprint coupe (S14 game slot)',front:1.30,rear:1.22,hub:.335,radius:.337,track:.79,length:4.66,width:1.79,height:1.26,file:'silvia'},
+  fd:{label:'RX-7 FD approved blueprint coupe',front:1.34,rear:1.095,hub:.321,radius:.323,track:.754,length:4.28,width:1.76,height:1.23,file:'fd'},
+  r34:{label:'Skyline R32 GT-R approved V2 blueprint coupe',front:1.34,rear:1.275,hub:.328,radius:.330,track:.755,length:4.54,width:1.755,height:1.34,file:'r32'}
+};
+const vehicleTemplates=new Map(),derived=new Map();
+export function installBlueprintTemplates(vehicle,detail,laptop){
+  if(!Object.hasOwn(vehicleSpecs,vehicle))throw new Error('Unknown approved vehicle');
+  const templates=new Map();vehicleTemplates.set(vehicle,templates);derived.clear();
   for(const [level,scene] of [['detail',detail],['laptop',laptop]]){
     scene.updateMatrixWorld(true);const meshes=new Map();
     scene.traverse(o=>{if(o.isMesh)meshes.set(o.name,{geometry:o.geometry.clone().applyMatrix4(o.matrixWorld),material:o.material});});
     templates.set(level,meshes);
   }
 }
+export function installSilviaTemplates(detail,laptop){installBlueprintTemplates('s14',detail,laptop);}
 export async function preloadSilvia(){
-  if(templates.size)return;
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+  const missing=Object.keys(vehicleSpecs).filter(id=>!vehicleTemplates.has(id));if(!missing.length)return;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
   try{
     const loader=new GLTFLoader();
-    // Directly opened source-game folders cannot fetch local GLBs through CORS.
-    // A classic-script companion keeps that existing launch path usable.
+    const companion=async(name,property)=>{
+      if(!globalThis[property])await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');script.src=new URL('./models/'+name,import.meta.url).href;script.onload=resolve;script.onerror=()=>reject(new Error('Approved model companion is missing. Extract the complete game folder.'));document.head.appendChild(script);
+        controller.signal.addEventListener('abort',()=>reject(new Error('Approved model loading timed out.')),{once:true});
+      });return globalThis[property];
+    };
+    // Local-file launch uses the same approved laptop meshes, embedded verbatim.
     if(globalThis.location?.protocol==='file:'){
-      if(!globalThis.DD_SILVIA_FILE)await new Promise((resolve,reject)=>{
-        const script=document.createElement('script');script.src=new URL('./models/silvia-file.js',import.meta.url).href;script.onload=resolve;script.onerror=()=>reject(new Error('The Silvia companion file is missing. Extract the complete game folder.'));document.head.appendChild(script);
-        controller.signal.addEventListener('abort',()=>reject(new Error('Silvia model loading timed out.')),{once:true});
-      });
-      const raw=atob(globalThis.DD_SILVIA_FILE),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
-      const model=(await loader.parseAsync(bytes.buffer,'')).scene;installSilviaTemplates(model,model);return;
+      for(const id of missing){
+        const encoded=id==='s14'?await companion('silvia-file.js','DD_SILVIA_FILE'):(await companion('approved-jdm-file.js','DD_APPROVED_JDM_FILE'))[id];
+        const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)),model=(await loader.parseAsync(bytes.buffer,'')).scene;
+        installBlueprintTemplates(id,model,model);
+      }return;
     }
-    const scenes=await Promise.all(['detail','laptop'].map(async level=>{
-      const response=await fetch(new URL('./models/silvia-'+level+'.glb',import.meta.url),{signal:controller.signal});
-      if(!response.ok)throw new Error('Silvia model could not load ('+response.status+').');
-      return (await loader.parseAsync(await response.arrayBuffer(),'')).scene;
-    }));installSilviaTemplates(...scenes);
+    await Promise.all(missing.map(async id=>{
+      const scenes=await Promise.all(['detail','laptop'].map(async level=>{
+        const response=await fetch(new URL('./models/'+vehicleSpecs[id].file+'-'+level+'.glb',import.meta.url),{signal:controller.signal});
+        if(!response.ok)throw new Error('Approved '+id+' model could not load ('+response.status+').');
+        return (await loader.parseAsync(await response.arrayBuffer(),'')).scene;
+      }));installBlueprintTemplates(id,...scenes);
+    }));
   }finally{clearTimeout(timer);}
 }
 
-export function createSilviaModel(color,{A=1.18,B=1.345,R=.32,detail=true}={}){
-  if(templates.size!==2)throw new Error('Approved Silvia has not finished loading.');
+export function createSilviaModel(color,{A=1.18,B=1.345,R=.32,detail=true,vehicle='s14'}={}){
+  const spec=vehicleSpecs[vehicle],templates=vehicleTemplates.get(vehicle);
+  if(!spec||templates?.size!==2)throw new Error('Approved vehicle has not finished loading.');
   const root=new THREE.Group(),body=new THREE.Group();root.add(body);
-  root.userData.model='Silvia approved blueprint coupe (S14 game slot)';
-  root.userData.approvedSilvia=true;
-  root.userData.dimensions={length:4.66,width:1.79,height:1.26,wheelbase:A+B};
+  root.userData.model=spec.label;
+  root.userData.approvedSilvia=vehicle==='s14';root.userData.approvedBlueprint=true;
+  root.userData.dimensions={length:spec.length,width:spec.width,height:spec.height,wheelbase:A+B};
   const materials=new Map(),pieces=[],wheels=[],factorySpoiler=new THREE.Group(),interior=new THREE.Group();body.add(factorySpoiler,interior);
-  const source=templates.get('detail'),scaleX=(A+B)/2.52,offsetX=A-1.30*scaleX;
+  const source=templates.get('detail'),scaleX=(A+B)/(spec.front+spec.rear),offsetX=A-spec.front*scaleX;
   const transform=new THREE.Matrix4().makeTranslation(offsetX,0,0).multiply(new THREE.Matrix4().makeScale(-scaleX,1,-1));
   const wheelNames=['Front left','Front right','Rear left','Rear right'];
   for(let i=0;i<4;i++){
     const pivot=new THREE.Group(),spin=new THREE.Group(),spokeMesh=new THREE.Group(),front=i<2;
     // The visual track follows the approved arches. Physics track is unchanged.
-    pivot.position.set(front?A:-B,.337,i%2===0?-.79:.79);pivot.add(spin);spin.add(spokeMesh);root.add(pivot);
-    wheels.push({pivot,spin,front,rimMaterial:null,spokeMesh,approved:true,visualRadius:.337});
+    pivot.position.set(front?A:-B,spec.radius,i%2===0?-spec.track:spec.track);pivot.add(spin);spin.add(spokeMesh);root.add(pivot);
+    wheels.push({pivot,spin,front,rimMaterial:null,spokeMesh,approved:true,visualRadius:spec.radius});
   }
   const plateAnchor=new THREE.Group();plateAnchor.position.set(2.291,.29,0);body.add(plateAnchor);
   const glassShell=new THREE.Group();body.add(glassShell);
@@ -71,8 +85,8 @@ export function createSilviaModel(color,{A=1.18,B=1.345,R=.32,detail=true}={}){
     for(const level of ['detail','laptop']){
       const item=templates.get(level).get(name);if(!item)throw new Error('Silvia LOD part missing: '+name);
       let matrix=transform;
-      if(wheel)matrix=new THREE.Matrix4().makeTranslation(wheel.front?-1.30:1.22,-.335,-wheel.pivot.position.z).multiply(new THREE.Matrix4().makeScale(-1,1,-1));
-      const key=[name,level,A,B,R].join(':');
+      if(wheel)matrix=new THREE.Matrix4().makeTranslation(wheel.front?-spec.front:spec.rear,-spec.hub,-wheel.pivot.position.z).multiply(new THREE.Matrix4().makeScale(-1,1,-1));
+      const key=[vehicle,name,level,A,B,R].join(':');
       if(!derived.has(key)){
         const geometry=item.geometry.clone().applyMatrix4(matrix);
         if(kind==='frontplate')geometry.translate(-2.291,-.29,0);

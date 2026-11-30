@@ -137,8 +137,8 @@ test('a 1st to 2nd shift clears stale cuts and restores drive torque under hill 
   let powered=0;for(let tick=0;tick<96;tick++){g.step(c,1/240);g.updateAutoShift(c);if(c.driveTorque>100)powered++;}
   assert.equal(c.gear,2);assert.ok(powered>25);assert.equal(c.cutT,0);assert.ok(c.vx>3);
 });
-test('only 2JZ is available and its builds retain editable output and gearing',()=>{
-  assert.deepEqual(Object.keys(g.ENGINE_PROFILES),['JZ2Tour']);assert.deepEqual(Object.keys(context.window.ENGINE_SOUNDS),['JZ2Tour']);
+test('three live engines retain editable output, gearing and the original 2JZ default',()=>{
+  assert.deepEqual(Object.keys(g.ENGINE_PROFILES),['JZ2Tour','JZStroker','BigSix']);assert.deepEqual(Object.keys(context.window.ENGINE_SOUNDS),['JZ2Tour','JZStroker','BigSix']);
   g.selectEngine('JZ2Tour','factory');const hp=g.P.hp,final=g.P.final;
   g.selectEngine('JZ2Tour','drift');assert.ok(g.P.hp>hp&&g.P.final>final);g.P.boost=19;
   g.selectEngine('JZ2Tour','highway');assert.ok(g.P.hp>hp&&g.P.final<final);g.P.boost=19;g.selectEngine('JZ2Tour');assert.equal(g.P.boost,19);
@@ -375,7 +375,7 @@ test('west-coast expansion connects new road types and a driveable covered tunne
   c.x-=a.TZa[i]*a.RW[i];c.z+=a.TXa[i]*a.RW[i];const y=c.y;g.collideTunnel(c);const q=g.nearestRoad(c.x,c.z);assert.ok(q.d<a.RW[i]);assert.equal(c.y,y);
 });
 test('removed sound banks are not shipped and backfire samples are retained',()=>{
-  assert.deepEqual(Object.keys(context.window.ENGINE_SOUNDS),['JZ2Tour']);assert.ok(context.window.SPARK_SOUNDS.length>0);
+  assert.deepEqual(Object.keys(context.window.ENGINE_SOUNDS),['JZ2Tour','JZStroker','BigSix']);assert.ok(context.window.SPARK_SOUNDS.length>0);
   for(const id of ['JZ1Street','RB26Tour','RotaryTour'])assert.equal(fs.existsSync(new URL('../Drift Drive/jdm-bank-'+id+'.js',import.meta.url)),false);
 });
 test('V4 weather changes lighting and rain budgets without taking tyre grip away',()=>{
@@ -500,7 +500,7 @@ test('V5 garage contains only four JDM legends with distinct finite body geometr
     const c=g.makeCar(g.JDM_CARS[id].color,{},id,0);let triangles=0;
     c.root.traverse(o=>{if(o.isMesh){assert.ok(o.geometry.attributes.position.array.every(Number.isFinite));triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
     c.root.traverse(o=>{if(o.isMesh&&o.material===c.paint){assert.ok(o.geometry.attributes.color);assert.equal(o.geometry.attributes.color.count,o.geometry.attributes.position.count);}});
-    assert.equal(c.carId,id);assert.ok(c.factorySpoiler);assert.ok(c.frontPlate);assert.ok(triangles<(id==='s14'?130000:18000));counts.push(triangles);g.scene.remove(c.root);
+    assert.equal(c.carId,id);assert.ok(c.factorySpoiler);assert.ok(c.frontPlate);assert.ok(triangles<(c.root.userData.approvedBlueprint?130000:18000));counts.push(triangles);g.scene.remove(c.root);
   }
   assert.equal(new Set(counts).size,4);assert.ok(g.ENGINE_PROFILES[g.JDM_CARS.fd.engine]);assert.equal(g.selectVehicle(0,'toString'),false);
 });
@@ -956,4 +956,29 @@ test('V6.4 tight reversing junctions retain the exit gate while using normal car
   for(let k=0;k<90*240&&!g.race.players[1].done&&!bot.ai.recoveries;k++){now+=1000/240;g.stepPlayers(1/240,now);if(k%4===0)g.updRace();}
   assert.equal(g.race.players[1].done,true,'junction '+node+' finish');assert.equal(bot.ai.recoveries,0,'junction '+node+' resets');g.endRace();
  }Object.assign(g.P,saved);context.performance=perf;g.setStarted(false);
+});
+
+test('deeper live profiles keep their own saved tune and drive either split-screen audio channel',()=>{
+ g.endRace();g.setSplit(true);g.setStarted(true);g.initAudio();
+ const calls=[];g.setLiveEngine({update:(slot,state)=>calls.push({slot,state}),detach(){},attach(){}});
+ for(const [id,voice]of [['JZStroker',1],['BigSix',2],['JZ2Tour',0]]){
+  g.selectEngine(id,'factory');assert.equal(g.P.engine,id);g.P.boost=14;g.selectEngine('JZ2Tour');g.selectEngine(id);assert.equal(g.P.boost,14);
+  calls.length=0;for(const c of g.cars){c.au.liveClock=0;g.updAudio(c,1/30,30,0);}
+  assert.deepEqual(calls.map(c=>c.slot),[0,1]);assert.ok(calls.every(c=>c.state.voice===voice));
+ }
+ g.setLiveEngine(null);g.selectEngine('JZ2Tour','factory');g.setSplit(false);
+ for(const name of ['JZStroker','BigSix']){
+  const fresh=loadGame(undefined,{s14tune:JSON.stringify({engine:name,gripR:1.23,cameraRevision:'v4-original'}),'s14engineTunes-v1':JSON.stringify({[name]:{hp:370,boost:13}})}).game;
+  assert.equal(fresh.P.engine,name);assert.equal(fresh.P.hp,370);assert.equal(fresh.P.boost,13);assert.equal(fresh.P.gripR,1.23);
+ }
+});
+
+test('approved RX-7 and R32 replace their slots without changing car physics or adding generic cabin shells',()=>{
+ g.endRace();g.setSplit(false);g.soloQuality.tier=1;
+ for(const id of ['fd','r34']){
+  const c=g.replaceVehicle(0,id);assert.equal(c.root.userData.approvedBlueprint,true);assert.equal(c.root.userData.approvedSilvia,false);
+  assert.equal(c.wheels.length,4);assert.ok(c.wheels.every(w=>w.approved));assert.equal(c.interior,c.root.userData.approvedInterior);
+  assert.ok(c.factorySpoiler.children.length);assert.ok(c.jdm.children.length===0);
+ }
+ assert.match(g.JDM_CARS.r34.name,/R32/);g.setStarted(false);g.selectVehicle(0,'s14');
 });
