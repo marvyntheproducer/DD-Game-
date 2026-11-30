@@ -1,0 +1,143 @@
+[
+  {
+    "name": "cubic-gentle",
+    "settings": {
+      "keepMap": true,
+      "gearForce": true,
+      "driveMode": 2,
+      "driveTarget": 0.14,
+      "driveGain": 5,
+      "contactAttack": true,
+      "pedalCap": true,
+      "gateFlow": true,
+      "linePasses": 250,
+      "width": 4.8,
+      "clearance": 1,
+      "lineCubic": true,
+      "gentleLateral": 11.6,
+      "brake": 7.5
+    }
+  },
+  {
+    "name": "cubic-early",
+    "settings": {
+      "keepMap": true,
+      "gearForce": true,
+      "driveMode": 2,
+      "driveTarget": 0.14,
+      "driveGain": 5,
+      "contactAttack": true,
+      "pedalCap": true,
+      "gateFlow": true,
+      "linePasses": 250,
+      "width": 4.8,
+      "clearance": 1,
+      "lineCubic": true,
+      "lookMin": 8,
+      "lookCurve": 16,
+      "lookTight": 0.08,
+      "lookGain": 0.55,
+      "lookMax": 36,
+      "lateral": 12,
+      "brake": 7.5
+    }
+  },
+  {
+    "name": "expert-16",
+    "settings": {
+      "keepMap": true,
+      "gearForce": true,
+      "driveMode": 2,
+      "driveTarget": 0.16,
+      "driveGain": 5,
+      "contactAttack": true,
+      "pedalCap": true,
+      "gateFlow": true,
+      "lookCurve": 25,
+      "lookTight": 0,
+      "lookMin": 10,
+      "lookGain": 0.6,
+      "lookMax": 40,
+      "lateral": 16,
+      "brake": 8.5
+    }
+  },
+  {
+    "name": "expert-20",
+    "settings": {
+      "keepMap": true,
+      "gearForce": true,
+      "driveMode": 2,
+      "driveTarget": 0.16,
+      "driveGain": 5,
+      "contactAttack": true,
+      "pedalCap": true,
+      "gateFlow": true,
+      "lookCurve": 25,
+      "lookTight": 0,
+      "lookMin": 10,
+      "lookGain": 0.6,
+      "lookMax": 40,
+      "lateral": 20,
+      "brake": 9.5
+    }
+  },
+  {
+    "name": "early-peak",
+    "settings": {
+      "keepMap": true,
+      "gearForce": true,
+      "driveMode": 2,
+      "driveTarget": 0.14,
+      "driveGain": 5,
+      "contactAttack": true,
+      "pedalCap": true,
+      "gateFlow": true,
+      "lookCurve": 16,
+      "lookTight": 0.08,
+      "lookMin": 8,
+      "lookGain": 0.55,
+      "lookMax": 36,
+      "lateral": 13,
+      "brake": 8
+    }
+  },
+  {
+    "name": "elastic-strong-v0",
+    "settings": {
+      "keepMap": true,
+      "gearForce": true,
+      "driveMode": 2,
+      "driveTarget": 0.14,
+      "driveGain": 5,
+      "contactAttack": true,
+      "gateFlow": true,
+      "gentleLateral": 12.4,
+      "brake": 8,
+      "linePasses": 400,
+      "width": 5.8,
+      "clearance": 0.8
+    }
+  },
+  {
+    "name": "expert-grip-cap",
+    "settings": {
+      "keepMap": true,
+      "gearForce": true,
+      "driveMode": 2,
+      "driveTarget": 0.16,
+      "driveGain": 5,
+      "contactAttack": true,
+      "pedalCap": true,
+      "gateFlow": true,
+      "lookCurve": 25,
+      "lookTight": 0,
+      "lookMin": 10,
+      "lookGain": 0.6,
+      "lookMax": 40,
+      "lateral": 16,
+      "brake": 8.5,
+      "gripUse": 1.02
+    }
+  }
+]

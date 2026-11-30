@@ -74,7 +74,8 @@ test('map calibration selects direction and junction approaches, fills node anch
  const text=fs.readFileSync(new URL('../Drift Drive/rival-core.js',import.meta.url),'utf8'),atlas=JSON.parse(text.match(/const trainedMap=(.*);\n\/\/ END TRAINED MAP PROFILES/)[1]);
  const edges=atlas.lengths.map((length,i)=>({length,a:i,b:i+1,s:i*2,n:2})),rx=edges.flatMap((_,i)=>[i*1000,i*1000+100]),rz=rx.map(()=>0),edge=17,x=rx[edge*2];
  const r=[{x,z:0,edge,distance:0},{x:x+100,z:0,edge,distance:100}],forward=R.mapProfiles(r,edges,rx,rz),reverse=R.mapProfiles(r.slice().reverse().map((p,i)=>({...p,distance:i*100})),edges,rx,rz);
- const expected=id=>({...R.settings,...atlas.profiles[atlas.routes[id]]});assert.equal(forward[0].lateral,expected('edge-17-forward').lateral);assert.equal(reverse[0].brake,expected('edge-17-reverse').brake);
+ const pace=JSON.parse(text.match(/const trainedPace=(.*);\n\/\/ END TRAINED PACE POLICIES/)[1]);
+ const expected=id=>({...R.settings,...atlas.profiles[atlas.routes[id]],...pace.profiles[pace.routes[id]]});assert.equal(forward[0].lateral,expected('edge-17-forward').lateral);assert.equal(reverse[0].brake,expected('edge-17-reverse').brake);
  edges[8].b=8;edges[19].a=8;rx[16]=0;rx[17]=180;rx[38]=180;rx[39]=360;
  const join=[{x:0,z:0,edge:8,distance:0},{x:180,z:0,node:8,distance:180},{x:360,z:0,edge:19,distance:360}],profiles=R.mapProfiles(join,edges,rx,rz);
  assert.equal(profiles.length,3);assert.equal(profiles[1].lateral,expected('junction-8-8-19').lateral);

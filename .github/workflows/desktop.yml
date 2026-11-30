@@ -1,6 +1,7 @@
 name: Desktop installers
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,6 +41,7 @@ jobs:
       - name: Verify live audio in offline Electron
         run: npm run desktop:smoke
   package:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     needs: verify
     strategy:
       fail-fast: false

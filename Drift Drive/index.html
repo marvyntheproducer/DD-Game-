@@ -10682,6 +10682,7 @@ function readSoloRival(dt){const c=soloCareer.rival;if(!c||!race.active)return;c
  // The shared 40% catch-up supplies acceleration; retain this corner braking envelope.
  if(choice.nudge)target=Math.min(target,leadSpeed+4);if(edgeRisk&&(!driving.contactAttack||roadNow.d>roadNow.w+1.1))target=Math.min(target,12);
  if(ahead>0&&ahead<4&&Math.abs(across)<1.7&&room<1.9)target=Math.min(target,leadSpeed+1);
+ if(driving.gripUse)target=Math.min(target,Math.sqrt(driving.gripUse*Math.min(c.muF,c.muR)*9.81/Math.max(.00001,Math.abs(pursuit))));
  target*=1-smoothTurnError(error);ai.targetSpeed=target;ai.assistLimit=target;
  const difference=target-speed,slip=Math.max(0,(c.wR*R-Math.abs(c.vx))/Math.max(8,Math.abs(c.vx))),angle=Math.abs(Math.atan2(c.vy,Math.max(3,Math.abs(c.vx))));
 
