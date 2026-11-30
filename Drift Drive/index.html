@@ -10642,6 +10642,17 @@ function soloRivalBlocker(c,tx,tz){let best=null,bestAhead=65;
  consider(car1,false);for(const v of traffic.vehicles)if(v.active)consider(v,true);for(const v of meetFleet.colliders||[])if(v.active&&(v.id===undefined||v.rendered))consider(v,true);
  if(!best||best===car1)return car1;return {x:best.x,y:best.y,z:best.z,vwx:best.vwx??(best.fx||0)*(best.speed||0),vwz:best.vwz??(best.fz||0)*(best.speed||0),traffic:true};
 }
+// A racing driver selects wheel force, rather than the cruise gearbox's low-RPM
+// downshift threshold. All torque, clutch handoff and cooldowns remain physical.
+function shiftRivalForPower(c,target,speed){
+ if(c.shiftT>0||c.shiftCooldown>0||c.gear<1||!c.contact||c.inp.hb||c.inp.clutch)return;
+ if(c.inp.brk>.1||target-speed<1){updateAutoShift(c);return;}
+ const wheel=Math.max(speed/R,Math.min(Math.abs(c.wR),speed/R*1.22)),force=g=>{const ratio=ratioOf(g),rpm=wheel*ratio*RAD2RPM;return {rpm,value:engineTorque(Math.max(IDLE,rpm),Math.max(.45,c.spool))*ratio*.85/R};};
+ const current=force(c.gear);let best=c.gear,value=current.value;
+ for(const gear of [c.gear-1,c.gear+1]){if(gear<1||gear>P.gears)continue;const next=force(gear);if(gear<c.gear&&Math.abs(c.wR*R-c.vx)/Math.max(3,speed)>.22)continue;if(next.rpm<Math.max(IDLE+700,P.spoolRPM*.65)||next.rpm>P.redline-300)continue;
+  if(next.value>value*(gear<c.gear?1.10:1.07)){best=gear;value=next.value;}}
+ if(best!==c.gear)shift(c,Math.sign(best-c.gear));else updateAutoShift(c);
+}
 function readSoloRival(dt){const c=soloCareer.rival;if(!c||!race.active)return;const ai=c.ai;ai.clock+=dt;if(ai.clock<1/30)return;const h=ai.clock;ai.clock=0;const p=race.players[1];if(!p||c.frozen||p.done||race.state!=='run'){c.inp.thr=0;c.inp.brk=1;c.inp.hb=false;return;}
  const RC=window.RIVAL_CORE,position=racePosition(c,p),speed=Math.hypot(c.vwx,c.vwz),circuit=race.loop&&race.cps.length>2,lap=Math.floor(p.next/race.course.length);let distance=clamp(position.progress-lap*race.length,0,race.length);
  if(ai.lap!==lap){ai.lap=lap;ai.turnDone={};ai.turn=null;ai.turnExit=null;}
@@ -10661,11 +10672,12 @@ function readSoloRival(dt){const c=soloCareer.rival;if(!c||!race.active)return;c
  const tx=base.tx||position.tx,tz=base.tz||position.tz;let aim={x:base.x-tz*(ai.offset-(base.offset||0)),z:base.z+tx*(ai.offset-(base.offset||0))};
  const roadNow=nearestRoad(c.x,c.z),edgeRisk=!!roadNow&&RC.edgeRisk(roadNow.d,roadNow.w,c.yaw,roadNow.tx,roadNow.tz,choice.mode,c.wallContact,driving);ai.edgeRisk=edgeRisk;if(edgeRisk&&!driving.contactAttack)aim={x:center.x,z:center.z};
  if(!pavedSurface(aim.x,aim.z))aim={x:base.x,z:base.z};
- if(pending.distance-distance<clamp(4+speed*.32,4,16)+6&&(Math.abs(RC.sample(ai.line,pending.distance).curvature)>.04||(ai.line.hairpins||[]).some(t=>Math.abs(t.distance-pending.distance)<30)))aim={x:pending.x+pending.tx*3,z:pending.z+pending.tz*3};
+ if(driving.gateFlow&&ai.flowGateIndex!==p.next){ai.flowGateIndex=p.next;ai.flowGate=false;let previous=null;for(let d=Math.max(0,pending.distance-20);d<=Math.min(race.length,pending.distance+20);d+=2){const at=RC.sample(ai.line,d),point={x:at.x,z:at.z,y:ground(at.x,at.z)};if(previous){const fraction=gateCrossingFraction(previous,point,pending);if(fraction!==null){const x=previous.x+(point.x-previous.x)*fraction,z=previous.z+(point.z-previous.z)*fraction;ai.flowGate=Math.abs((x-pending.x)*(-pending.tz)+(z-pending.z)*pending.tx)<pending.width-.6;break;}}previous=point;}}
+ if(pending.distance-distance<clamp(4+speed*.32,4,16)+6&&((!driving.gateFlow||!ai.flowGate)&&Math.abs(RC.sample(ai.line,pending.distance).curvature)>.04||(ai.line.hairpins||[]).some(t=>Math.abs(t.distance-pending.distance)<30)))aim={x:pending.x+pending.tx*3,z:pending.z+pending.tz*3};
  if(p.next%race.course.length===race.course.length-1&&aimDistance>race.length){const finish=race.course.at(-1);aim={x:finish.x+finish.tx*10,z:finish.z+finish.tz*10};}
  const dx=aim.x-c.x,dz=aim.z-c.z,heading=Math.atan2(-dz,dx),error=Math.atan2(Math.sin(heading-c.yaw),Math.cos(heading-c.yaw));
- const pursuit=2*Math.sin(error)/Math.max(2,Math.hypot(dx,dz)),desiredYaw=speed*pursuit;const tracking=RC.forceSteer(desiredYaw,c.vx,c.vy,c.r,c.muF,c.muR,P.mass,c.axF,c.wR*R-c.vx,driving),turnBlend=sstep(1.8,2.6,Math.abs(error))*(1-sstep(5,12,speed)),recovery=RC.recoverSteer(tracking*(1-turnBlend)+(error*1.1-c.r*.15)*turnBlend,c.vx,c.vy,c.r,A),steering=clamp(recovery.angle,-P.steer*Math.PI/180,P.steer*Math.PI/180);const steerRate=recovery.rate;c.steer+=clamp(steering-c.steer,-h*steerRate,h*steerRate);c.rawSteer=0;
- let target=plan.speed;
+ const pursuit=2*Math.sin(error-(driving.velocityAim||0)*clamp(Math.atan2(c.vy,Math.max(3,c.vx)),-.4,.4)*sstep(3,8,speed))/Math.max(2,Math.hypot(dx,dz)),desiredYaw=speed*pursuit;const tracking=RC.forceSteer(desiredYaw,c.vx,c.vy,c.r,c.muF,c.muR,P.mass,c.axF,c.wR*R-c.vx,driving),turnBlend=sstep(1.8,2.6,Math.abs(error))*(1-sstep(5,12,speed)),recovery=RC.recoverSteer(tracking*(1-turnBlend)+(error*1.1-c.r*.15)*turnBlend,c.vx,c.vy,c.r,A),steering=clamp(recovery.angle,-P.steer*Math.PI/180,P.steer*Math.PI/180);const steerRate=recovery.rate;c.steer+=clamp(steering-c.steer,-h*steerRate,h*steerRate);c.rawSteer=0;
+ let target=plan.speed*(driving.speedScale||1);
  // Braking is already distance-aware in the cached profile: do not brake twice.
  // The shared 40% catch-up supplies acceleration; retain this corner braking envelope.
  if(choice.nudge)target=Math.min(target,leadSpeed+4);if(edgeRisk&&(!driving.contactAttack||roadNow.d>roadNow.w+1.1))target=Math.min(target,12);
@@ -10673,11 +10685,18 @@ function readSoloRival(dt){const c=soloCareer.rival;if(!c||!race.active)return;c
  target*=1-smoothTurnError(error);ai.targetSpeed=target;ai.assistLimit=target;
  const difference=target-speed,slip=Math.max(0,(c.wR*R-Math.abs(c.vx))/Math.max(8,Math.abs(c.vx))),angle=Math.abs(Math.atan2(c.vy,Math.max(3,Math.abs(c.vx))));
 
- ai.traction=driving.tractionForce?RC.tractionThrottle(c.vx,c.vy,c.r,c.axF,c.muR,P.mass,engineTorque(c.rpm,c.spool)*ratioOf(c.gear)*.85,slip,ai.traction??1,h):clamp((ai.traction??1)+(slip>.18?-3.5:slip<.08?1.3:0)*h,P.hp>400?.16:.08,1);
- const traction=ai.traction*(driving.tractionForce?1:P.hp>400?1-sstep(.7,2,slip)*.5:1-sstep(.35,.7,slip)*.75),stability=1-sstep(.16,.6,angle)*.75;
- c.inp.thr=Math.max(clamp(difference*.36+.36,0,1)*traction*stability,speed<4&&difference>1&&c.gear===1?.26:0);c.inp.brk=difference<-.8?clamp(-difference*.20,0,1):0;c.inp.clutch=false;c.inp.hb=false;
+ ai.traction=driving.driveMode===3?1:driving.driveMode===2?clamp((ai.traction??1)+(driving.driveTarget-slip)*driving.driveGain*h,.08,1):driving.driveMode===4?clamp(1-(slip-driving.driveTarget)*driving.driveGain,.08,1):driving.tractionForce||driving.driveMode===1?RC.tractionThrottle(c.vx,c.vy,c.r,c.axF,c.muR,P.mass,engineTorque(c.rpm,c.spool)*ratioOf(c.gear)*.85,slip,ai.traction??1,h):clamp((ai.traction??1)+(slip>.18?-3.5:slip<.08?1.3:0)*h,P.hp>400?.16:.08,1);
+ const traction=ai.traction*((driving.tractionForce||driving.driveMode>0)?1:P.hp>400?1-sstep(.7,2,slip)*.5:1-sstep(.35,.7,slip)*.75),stability=1-sstep(.16,.6,angle)*.75;
+ c.inp.thr=Math.max(driving.pedalCap?Math.min(clamp(difference*.36+.36,0,1),traction*stability):clamp(difference*.36+.36,0,1)*traction*stability,speed<4&&difference>1&&c.gear===1?.26:0);c.inp.brk=difference<-.8?clamp(-difference*(driving.brakeGain||.20),0,1):0;c.inp.clutch=false;c.inp.hb=false;
+ if(driving.speedFeed){const future=RC.sample(ai.line,Math.min(race.length,distance+6)),span=Math.max(.1,Math.min(6,race.length-distance)),planned=(future.speed*future.speed-plan.speed*plan.speed)/(2*span)*(driving.speedScale||1)**2,flowingTarget=Math.abs(target-plan.speed*(driving.speedScale||1))<.5;
+  if(driving.speedFeed===2&&flowingTarget){const drag=(.4*speed*speed+14*speed)/P.mass,coast=P.engineBrake*(.4+.6*c.rpm/P.redline)*Math.abs(ratioOf(c.gear))*.85/(R*P.mass),gravity=(c.gfx*position.tx+c.gfz*position.tz)/P.mass,need=gravity-drag-coast-planned+(speed-target)*1.5;
+   if(need>0){c.inp.brk=RC.brakePedal(need,c.vx,c.vy,c.r,c.steer,c.muF,c.muR,P.mass,c.axF);c.inp.thr=0;}else{const available=engineTorque(c.rpm,c.spool)*Math.abs(ratioOf(c.gear))*.85/(R*P.mass)+coast;c.inp.brk=0;c.inp.thr=Math.min(clamp(-need/Math.max(.1,available),0,1),traction*stability);}
+  }else if(flowingTarget&&((planned<-.3&&speed>target-2)||speed>target+.8)){const drag=(.4*speed*speed+14*speed)/P.mass,coast=P.engineBrake*(.4+.6*c.rpm/P.redline)*Math.abs(ratioOf(c.gear))*.85/(R*P.mass),gravity=(c.gfx*position.tx+c.gfz*position.tz)/P.mass,need=gravity-drag-coast-planned+(speed-target)*1.5;
+   c.inp.brk=RC.brakePedal(need,c.vx,c.vy,c.r,c.steer,c.muF,c.muR,P.mass,c.axF);c.inp.thr=0;
+  }else if(flowingTarget&&planned>0&&difference>-.3)c.inp.thr=clamp(difference*.36+.36+planned*.12,0,1)*traction*stability;
+ }
  const beta=Math.atan2(c.vy,Math.max(3,c.vx)),growth=(Math.abs(beta)-(ai.slideAngle??Math.abs(beta)))/h;ai.slideAngle=Math.abs(beta);
- const flowing=RC.controlledSlide(beta,growth,c.r,-speed*plan.curvature,speed,plan.curvature,lateral,room)&&(c.vwx*position.tx+c.vwz*position.tz)/Math.max(1,speed)>.85&&!edgeRisk&&!choice.nudge;
+ const flowing=RC.controlledSlide(beta,growth,c.r,-speed*plan.curvature,speed,plan.curvature,lateral,room,driving)&&(c.vwx*position.tx+c.vwz*position.tz)/Math.max(1,speed)>driving.slideAlignment&&!edgeRisk&&!choice.nudge;
  ai.controlledSlide=flowing;
  ai.stabilize=Math.max(0,(ai.stabilize||0)-h);if(recovery.recovering&&!flowing)ai.stabilize=.35;
  if(flowing){ai.stabilize=0;ai.mode='corner-slide';}
@@ -10687,7 +10706,7 @@ function readSoloRival(dt){const c=soloCareer.rival;if(!c||!race.active)return;c
  if(ai.reverse>0){c.inp.thr=.38;c.inp.brk=0;c.steer=-Math.sign(error)*Math.min(.5,P.steer*Math.PI/180);ai.mode='rejoin';}
  else if(c.gear<0){c.gear=1;c.shiftT=.14;c.driveBlend=0;c.cutT=0;}
  if(ai.turn){ai.assistLimit=Math.min(ai.assistLimit,6);ai.mode='hairpin';c.steer=ai.turn.sign*P.steer*Math.PI/180*.95;c.rawSteer=ai.turn.sign;c.inp.thr=speed<5?.38:.16;c.inp.brk=clamp((speed-6)*.4,0,1);c.inp.hb=ai.turn.clock<.16&&speed>5;}
- const auto=AUTO;AUTO=true;if(ai.reverse>0){}else if(speed<6&&c.gear>1&&c.shiftCooldown<=0)shift(c,-1);else if(c.gear<P.gears&&c.shiftCooldown<=0&&slip>.22&&c.rpm>P.redline*.78&&speed>8&&speed/R*Math.abs(ratioOf(c.gear))*RAD2RPM>Math.max(2800,P.spoolRPM+700)&&speed/R*Math.abs(ratioOf(c.gear+1))*RAD2RPM>Math.max(1400,P.spoolRPM*.7))shift(c,1);else updateAutoShift(c);AUTO=auto;
+ const auto=AUTO;AUTO=true;if(ai.reverse>0){}else if(speed<6&&c.gear>1&&c.shiftCooldown<=0)shift(c,-1);else if(c.gear<P.gears&&c.shiftCooldown<=0&&slip>.22&&c.rpm>P.redline*.78&&speed>8&&speed/R*Math.abs(ratioOf(c.gear))*RAD2RPM>Math.max(2800,P.spoolRPM+700)&&speed/R*Math.abs(ratioOf(c.gear+1))*RAD2RPM>Math.max(1400,P.spoolRPM*.7))shift(c,1);else if(driving.gearForce)shiftRivalForPower(c,target,speed);else updateAutoShift(c);AUTO=auto;
  if(ai.turn||ai.turnExit)ai.stuck=0;else if(position.progress>ai.lastProgress+1){ai.stuck=0;ai.lastProgress=position.progress;}else ai.stuck+=h;
  const road=nearestRoad(c.x,c.z);if(ai.stuck>7||road&&road.d>road.w+12){recoverRaceCar(c);ai.stuck=0;ai.lastProgress=routeProgress(c,p);ai.recoveries++;ai.offset=0;}
 }
