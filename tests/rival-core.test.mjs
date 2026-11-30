@@ -53,3 +53,31 @@ test('V6.4 controlled slides keep progress but growing spin and road-edge slides
  const slide=(b=.28,g=.02,r=.5,d=.52,v=20,k=-.02,l=0,room=4)=>R.controlledSlide(b,g,r,d,v,k,l,room);
  assert.equal(slide(),true);assert.equal(slide(-.28,.02,-.5,-.52),true);assert.equal(slide(.6),false);assert.equal(slide(.28,.3),false);assert.equal(slide(.28,.02,.5,-.5),false);assert.equal(slide(.28,.02,.5,.5,20,-.02,3.5),false);assert.equal(slide(.28,.02,.5,.5,20,0),false);
 });
+
+test('force-based traction budgets rear grip, responds to wheelspin and ramps pedal commands',()=>{
+ const pedal=(slip=.13,torque=3500,previous=.5,vy=0)=>R.tractionThrottle(25,vy,0,0,1.2,1250,torque,slip,previous,1/30);
+ assert.ok(pedal(.8)<pedal(.05));assert.ok(pedal(.13,6000)<pedal(.13,1000));assert.ok(Math.abs(pedal()-.5)<=5/30+1e-9);
+ assert.ok(pedal(.13,3500,.5,8)<pedal());for(const v of [0,5,50])assert.ok(Number.isFinite(R.tractionThrottle(v,2,.2,-4,.7,1700,8000,.4,.2,1/30)));
+});
+
+test('a calibrated line keeps its local steering and braking settings through continuous samples',()=>{
+ const profiles=route.map((_,i)=>({...R.settings,lateral:i<80?8.8:11.5,brake:i<80?5:7.5,lookMax:32,lookGain:.55,frontUse:.96,yawGain:7,contactAttack:true}));
+ const line=R.buildLine(route,{gripF:1.2,gripR:1.2},()=>true,false,profiles),d=(route[79].distance+route[80].distance)/2,p=R.sample(line,d);
+ assert.ok(p.config.lateral>8.8&&p.config.lateral<11.5);assert.ok(p.config.brake>5&&p.config.brake<7.5);assert.equal(R.preview(line,d,40).plan.config.contactAttack,true);
+ // Ordinary wall drag is outside this controller: contact need not cause a
+ // second arbitrary speed cap, but an angled body still needs the full width.
+ assert.equal(R.edgeRisk(3.2,5.5,0,1,0,'attack',.1,p.config),false);assert.equal(R.edgeRisk(4.5,5.5,Math.PI/2,1,0,'attack',0,p.config),true);
+ assert.ok(R.mapProfiles(route,[],[],[])===null,'unknown maps use the generic bounded planner');
+});
+
+test('map calibration selects direction and junction approaches, fills node anchors and rejects changed maps',()=>{
+ const text=fs.readFileSync(new URL('../Drift Drive/rival-core.js',import.meta.url),'utf8'),atlas=JSON.parse(text.match(/const trainedMap=(.*);\n\/\/ END TRAINED MAP PROFILES/)[1]);
+ const edges=atlas.lengths.map((length,i)=>({length,a:i,b:i+1,s:i*2,n:2})),rx=edges.flatMap((_,i)=>[i*1000,i*1000+100]),rz=rx.map(()=>0),edge=17,x=rx[edge*2];
+ const r=[{x,z:0,edge,distance:0},{x:x+100,z:0,edge,distance:100}],forward=R.mapProfiles(r,edges,rx,rz),reverse=R.mapProfiles(r.slice().reverse().map((p,i)=>({...p,distance:i*100})),edges,rx,rz);
+ const expected=id=>({...R.settings,...atlas.profiles[atlas.routes[id]]});assert.equal(forward[0].lateral,expected('edge-17-forward').lateral);assert.equal(reverse[0].brake,expected('edge-17-reverse').brake);
+ edges[8].b=8;edges[19].a=8;rx[16]=0;rx[17]=180;rx[38]=180;rx[39]=360;
+ const join=[{x:0,z:0,edge:8,distance:0},{x:180,z:0,node:8,distance:180},{x:360,z:0,edge:19,distance:360}],profiles=R.mapProfiles(join,edges,rx,rz);
+ assert.equal(profiles.length,3);assert.equal(profiles[1].lateral,expected('junction-8-8-19').lateral);
+ assert.equal(R.mapProfiles([r[0],r[1],{...r[0],distance:200}],edges,rx,rz),null,'deliberate reversals must not reuse the forward profile');
+ edges[0].length+=10;assert.equal(R.mapProfiles(r,edges,rx,rz),null);
+});

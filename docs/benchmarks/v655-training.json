@@ -1,0 +1,2963 @@
+{
+  "version": 1,
+  "method": "Fastest checkpoint-complete physical run among tested profiles, retaining baseline for improvements below 0.1 seconds. No catch-up in qualification. Profiles blend around junctions and are requalified together.",
+  "candidates": [
+    {
+      "name": "baseline",
+      "settings": {},
+      "sources": [
+        {
+          "ref": "56a191e2a6a55bb818a74842aeef30a41656d762",
+          "rivalSha256": "5b9349fc501ee5fd003db099e3627f3ecbb257e81850bf94c817075a6cb3d995"
+        },
+        {
+          "ref": "56a191e2a6a55bb818a74842aeef30a41656d762",
+          "rivalSha256": "5b9349fc501ee5fd003db099e3627f3ecbb257e81850bf94c817075a6cb3d995"
+        },
+        {
+          "ref": "56a191e2a6a55bb818a74842aeef30a41656d762",
+          "rivalSha256": "5b9349fc501ee5fd003db099e3627f3ecbb257e81850bf94c817075a6cb3d995"
+        },
+        {
+          "ref": "56a191e2a6a55bb818a74842aeef30a41656d762",
+          "rivalSha256": "5b9349fc501ee5fd003db099e3627f3ecbb257e81850bf94c817075a6cb3d995"
+        }
+      ]
+    },
+    {
+      "name": "attack",
+      "settings": {
+        "lateral": 10.4,
+        "brake": 6.3,
+        "width": 4.8,
+        "clearance": 1,
+        "lookGain": 0.55,
+        "lookMax": 32,
+        "lookCurve": 5,
+        "lookTight": 0.45,
+        "frontUse": 0.96,
+        "yawGain": 7,
+        "contactAttack": true
+      },
+      "sources": [
+        {
+          "ref": "working-tree",
+          "htmlSha256": "3d8f9a4ae4a2564abfcb178e1997ec569489a60f69faed3d4244b52a2f11f445",
+          "rivalSha256": "341e743aa43f49da0d0c619fdc3970d6149e3420096400afab39bbd088bfd7c3"
+        },
+        {
+          "ref": "working-tree",
+          "htmlSha256": "3d8f9a4ae4a2564abfcb178e1997ec569489a60f69faed3d4244b52a2f11f445",
+          "rivalSha256": "341e743aa43f49da0d0c619fdc3970d6149e3420096400afab39bbd088bfd7c3"
+        },
+        {
+          "ref": "working-tree",
+          "htmlSha256": "3d8f9a4ae4a2564abfcb178e1997ec569489a60f69faed3d4244b52a2f11f445",
+          "rivalSha256": "341e743aa43f49da0d0c619fdc3970d6149e3420096400afab39bbd088bfd7c3"
+        },
+        {
+          "ref": "working-tree",
+          "htmlSha256": "3d8f9a4ae4a2564abfcb178e1997ec569489a60f69faed3d4244b52a2f11f445",
+          "rivalSha256": "341e743aa43f49da0d0c619fdc3970d6149e3420096400afab39bbd088bfd7c3"
+        }
+      ]
+    },
+    {
+      "name": "late-brake",
+      "settings": {
+        "lateral": 11.5,
+        "brake": 7.5,
+        "width": 4.8,
+        "clearance": 1,
+        "lookGain": 0.55,
+        "lookMax": 32,
+        "lookCurve": 5,
+        "lookTight": 0.45,
+        "frontUse": 0.96,
+        "yawGain": 7,
+        "contactAttack": true,
+        "tractionForce": true
+      },
+      "sources": [
+        {
+          "ref": "working-tree",
+          "htmlSha256": "c381148a0e92d7c337267fdce476176c1f6064fea9302432b2eb4191e4998937",
+          "rivalSha256": "341e743aa43f49da0d0c619fdc3970d6149e3420096400afab39bbd088bfd7c3"
+        },
+        {
+          "ref": "working-tree",
+          "htmlSha256": "c381148a0e92d7c337267fdce476176c1f6064fea9302432b2eb4191e4998937",
+          "rivalSha256": "341e743aa43f49da0d0c619fdc3970d6149e3420096400afab39bbd088bfd7c3"
+        },
+        {
+          "ref": "working-tree",
+          "htmlSha256": "c381148a0e92d7c337267fdce476176c1f6064fea9302432b2eb4191e4998937",
+          "rivalSha256": "341e743aa43f49da0d0c619fdc3970d6149e3420096400afab39bbd088bfd7c3"
+        },
+        {
+          "ref": "working-tree",
+          "htmlSha256": "c381148a0e92d7c337267fdce476176c1f6064fea9302432b2eb4191e4998937",
+          "rivalSha256": "341e743aa43f49da0d0c619fdc3970d6149e3420096400afab39bbd088bfd7c3"
+        }
+      ]
+    }
+  ],
+  "selection": [
+    {
+      "id": "edge-0-forward",
+      "profile": "baseline",
+      "before": 12.488,
+      "selected": 12.488,
+      "rejected": []
+    },
+    {
+      "id": "edge-2-forward",
+      "profile": "baseline",
+      "before": 11.821,
+      "selected": 11.821,
+      "rejected": []
+    },
+    {
+      "id": "edge-4-forward",
+      "profile": "late-brake",
+      "before": 20.721,
+      "selected": 18.604,
+      "rejected": []
+    },
+    {
+      "id": "edge-6-forward",
+      "profile": "attack",
+      "before": 22.054,
+      "selected": 21.354,
+      "rejected": []
+    },
+    {
+      "id": "edge-8-forward",
+      "profile": "late-brake",
+      "before": 24.971,
+      "selected": 23.538,
+      "rejected": []
+    },
+    {
+      "id": "edge-10-forward",
+      "profile": "baseline",
+      "before": 15.738,
+      "selected": 15.738,
+      "rejected": []
+    },
+    {
+      "id": "edge-12-forward",
+      "profile": "late-brake",
+      "before": 23.971,
+      "selected": 23.238,
+      "rejected": []
+    },
+    {
+      "id": "edge-14-forward",
+      "profile": "baseline",
+      "before": 21.954,
+      "selected": 21.954,
+      "rejected": []
+    },
+    {
+      "id": "edge-16-forward",
+      "profile": "late-brake",
+      "before": 23.688,
+      "selected": 20.904,
+      "rejected": []
+    },
+    {
+      "id": "edge-18-forward",
+      "profile": "attack",
+      "before": 22.304,
+      "selected": 21.954,
+      "rejected": []
+    },
+    {
+      "id": "edge-20-forward",
+      "profile": "late-brake",
+      "before": 28.771,
+      "selected": 25.488,
+      "rejected": []
+    },
+    {
+      "id": "edge-22-forward",
+      "profile": "late-brake",
+      "before": 33.204,
+      "selected": 29.188,
+      "rejected": []
+    },
+    {
+      "id": "edge-24-forward",
+      "profile": "baseline",
+      "before": 61.254,
+      "selected": 61.254,
+      "rejected": []
+    },
+    {
+      "id": "edge-26-forward",
+      "profile": "baseline",
+      "before": 64.237,
+      "selected": 64.237,
+      "rejected": []
+    },
+    {
+      "id": "edge-28-forward",
+      "profile": "baseline",
+      "before": 23.204,
+      "selected": 23.204,
+      "rejected": []
+    },
+    {
+      "id": "edge-30-forward",
+      "profile": "baseline",
+      "before": 58.721,
+      "selected": 58.721,
+      "rejected": []
+    },
+    {
+      "id": "edge-32-forward",
+      "profile": "baseline",
+      "before": 47.504,
+      "selected": 47.504,
+      "rejected": []
+    },
+    {
+      "id": "edge-34-forward",
+      "profile": "late-brake",
+      "before": 403.887,
+      "selected": 393.871,
+      "rejected": []
+    },
+    {
+      "id": "edge-36-forward",
+      "profile": "baseline",
+      "before": 45.371,
+      "selected": 45.371,
+      "rejected": []
+    },
+    {
+      "id": "edge-38-forward",
+      "profile": "baseline",
+      "before": 64.787,
+      "selected": 64.787,
+      "rejected": []
+    },
+    {
+      "id": "edge-40-forward",
+      "profile": "late-brake",
+      "before": 80.904,
+      "selected": 79.854,
+      "rejected": []
+    },
+    {
+      "id": "edge-42-forward",
+      "profile": "late-brake",
+      "before": 242.771,
+      "selected": 216.954,
+      "rejected": []
+    },
+    {
+      "id": "edge-44-forward",
+      "profile": "baseline",
+      "before": 13.838,
+      "selected": 13.838,
+      "rejected": []
+    },
+    {
+      "id": "edge-46-forward",
+      "profile": "baseline",
+      "before": 22.488,
+      "selected": 22.488,
+      "rejected": []
+    },
+    {
+      "id": "edge-48-forward",
+      "profile": "baseline",
+      "before": 24.821,
+      "selected": 24.821,
+      "rejected": []
+    },
+    {
+      "id": "edge-50-forward",
+      "profile": "baseline",
+      "before": 39.288,
+      "selected": 39.288,
+      "rejected": []
+    },
+    {
+      "id": "edge-52-forward",
+      "profile": "baseline",
+      "before": 34.188,
+      "selected": 34.188,
+      "rejected": []
+    },
+    {
+      "id": "edge-54-forward",
+      "profile": "baseline",
+      "before": 29.804,
+      "selected": 29.804,
+      "rejected": []
+    },
+    {
+      "id": "edge-56-forward",
+      "profile": "late-brake",
+      "before": 46.837,
+      "selected": 40.321,
+      "rejected": []
+    },
+    {
+      "id": "junction-0-0-1",
+      "profile": "baseline",
+      "before": 10.521,
+      "selected": 10.521,
+      "rejected": []
+    },
+    {
+      "id": "junction-0-1-2",
+      "profile": "late-brake",
+      "before": 15.954,
+      "selected": 15.021,
+      "rejected": []
+    },
+    {
+      "id": "junction-0-2-3",
+      "profile": "baseline",
+      "before": 11.804,
+      "selected": 11.804,
+      "rejected": []
+    },
+    {
+      "id": "junction-1-0-4",
+      "profile": "late-brake",
+      "before": 15.571,
+      "selected": 14.504,
+      "rejected": []
+    },
+    {
+      "id": "junction-1-5-0",
+      "profile": "late-brake",
+      "before": 16.421,
+      "selected": 15.504,
+      "rejected": []
+    },
+    {
+      "id": "junction-2-1-11",
+      "profile": "late-brake",
+      "before": 16.337,
+      "selected": 15.838,
+      "rejected": []
+    },
+    {
+      "id": "junction-2-10-1",
+      "profile": "baseline",
+      "before": 11.804,
+      "selected": 11.804,
+      "rejected": []
+    },
+    {
+      "id": "junction-2-11-9",
+      "profile": "late-brake",
+      "before": 18.204,
+      "selected": 17.587,
+      "rejected": []
+    },
+    {
+      "id": "junction-3-2-8",
+      "profile": "late-brake",
+      "before": 15.921,
+      "selected": 14.738,
+      "rejected": []
+    },
+    {
+      "id": "junction-3-7-2",
+      "profile": "late-brake",
+      "before": 12.704,
+      "selected": 12.588,
+      "rejected": []
+    },
+    {
+      "id": "junction-3-8-6",
+      "profile": "late-brake",
+      "before": 15.721,
+      "selected": 14.504,
+      "rejected": []
+    },
+    {
+      "id": "junction-4-3-14",
+      "profile": "late-brake",
+      "before": 17.304,
+      "selected": 16.887,
+      "rejected": []
+    },
+    {
+      "id": "junction-4-13-3",
+      "profile": "late-brake",
+      "before": 14.471,
+      "selected": 13.471,
+      "rejected": []
+    },
+    {
+      "id": "junction-4-14-12",
+      "profile": "late-brake",
+      "before": 15.387,
+      "selected": 14.621,
+      "rejected": []
+    },
+    {
+      "id": "junction-5-4-30",
+      "profile": "late-brake",
+      "before": 15.238,
+      "selected": 14.154,
+      "rejected": []
+    },
+    {
+      "id": "junction-5-16-4",
+      "profile": "late-brake",
+      "before": 19.988,
+      "selected": 17.837,
+      "rejected": []
+    },
+    {
+      "id": "junction-5-30-15",
+      "profile": "late-brake",
+      "before": 20.354,
+      "selected": 18.637,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-5-18",
+      "profile": "late-brake",
+      "before": 19.654,
+      "selected": 18.521,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-6-18",
+      "profile": "attack",
+      "before": 19.421,
+      "selected": 18.704,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-17-18",
+      "profile": "late-brake",
+      "before": 16.788,
+      "selected": 14.838,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-18-17",
+      "profile": "late-brake",
+      "before": 18.421,
+      "selected": 16.654,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-38-17",
+      "profile": "attack",
+      "before": 19.988,
+      "selected": 18.587,
+      "rejected": []
+    },
+    {
+      "id": "junction-7-7-42",
+      "profile": "late-brake",
+      "before": 15.821,
+      "selected": 14.787,
+      "rejected": []
+    },
+    {
+      "id": "junction-7-19-7",
+      "profile": "baseline",
+      "before": 18.938,
+      "selected": 18.938,
+      "rejected": []
+    },
+    {
+      "id": "junction-7-42-18",
+      "profile": "late-brake",
+      "before": 17.137,
+      "selected": 16.288,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-8-20",
+      "profile": "late-brake",
+      "before": 19.371,
+      "selected": 18.271,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-9-20",
+      "profile": "attack",
+      "before": 19.471,
+      "selected": 19.271,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-19-20",
+      "profile": "attack",
+      "before": 20.171,
+      "selected": 19.054,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-20-19",
+      "profile": "late-brake",
+      "before": 19.438,
+      "selected": 18.071,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-41-19",
+      "profile": "late-brake",
+      "before": 15.404,
+      "selected": 14.971,
+      "rejected": []
+    },
+    {
+      "id": "junction-9-10-33",
+      "profile": "attack",
+      "before": 14.854,
+      "selected": 14.204,
+      "rejected": []
+    },
+    {
+      "id": "junction-9-21-10",
+      "profile": "baseline",
+      "before": 20.038,
+      "selected": 20.038,
+      "rejected": []
+    },
+    {
+      "id": "junction-9-33-20",
+      "profile": "late-brake",
+      "before": 17.738,
+      "selected": 16.571,
+      "rejected": []
+    },
+    {
+      "id": "junction-10-11-22",
+      "profile": "late-brake",
+      "before": 20.804,
+      "selected": 19.688,
+      "rejected": []
+    },
+    {
+      "id": "junction-10-21-11",
+      "profile": "attack",
+      "before": 19.121,
+      "selected": 18.637,
+      "rejected": []
+    },
+    {
+      "id": "junction-10-22-12",
+      "profile": "attack",
+      "before": 19.121,
+      "selected": 18.921,
+      "rejected": []
+    },
+    {
+      "id": "junction-11-13-29",
+      "profile": "late-brake",
+      "before": 18.254,
+      "selected": 17.438,
+      "rejected": []
+    },
+    {
+      "id": "junction-11-23-13",
+      "profile": "attack",
+      "before": 18.771,
+      "selected": 18.154,
+      "rejected": []
+    },
+    {
+      "id": "junction-11-29-22",
+      "profile": "late-brake",
+      "before": 19.554,
+      "selected": 19.404,
+      "rejected": []
+    },
+    {
+      "id": "junction-12-14-28",
+      "profile": "late-brake",
+      "before": 18.704,
+      "selected": 17.854,
+      "rejected": []
+    },
+    {
+      "id": "junction-12-23-14",
+      "profile": "attack",
+      "before": 19.304,
+      "selected": 19.038,
+      "rejected": []
+    },
+    {
+      "id": "junction-12-28-15",
+      "profile": "late-brake",
+      "before": 16.771,
+      "selected": 14.921,
+      "rejected": []
+    },
+    {
+      "id": "junction-14-24-31",
+      "profile": "attack",
+      "before": 18.804,
+      "selected": 18.538,
+      "rejected": []
+    },
+    {
+      "id": "junction-14-48-24",
+      "profile": "late-brake",
+      "before": 17.988,
+      "selected": 17.621,
+      "rejected": []
+    },
+    {
+      "id": "junction-15-25-24",
+      "profile": "baseline",
+      "before": 12.821,
+      "selected": 12.821,
+      "rejected": []
+    },
+    {
+      "id": "junction-16-25-26",
+      "profile": "baseline",
+      "before": 12.771,
+      "selected": 12.771,
+      "rejected": []
+    },
+    {
+      "id": "junction-16-26-28",
+      "profile": "baseline",
+      "before": 18.454,
+      "selected": 18.454,
+      "rejected": []
+    },
+    {
+      "id": "junction-16-28-43",
+      "profile": "baseline",
+      "before": 17.754,
+      "selected": 17.754,
+      "rejected": []
+    },
+    {
+      "id": "junction-17-26-27",
+      "profile": "baseline",
+      "before": 12.721,
+      "selected": 12.721,
+      "rejected": []
+    },
+    {
+      "id": "junction-17-30-26",
+      "profile": "attack",
+      "before": 19.004,
+      "selected": 18.754,
+      "rejected": []
+    },
+    {
+      "id": "junction-18-40-27",
+      "profile": "attack",
+      "before": 18.321,
+      "selected": 17.971,
+      "rejected": []
+    },
+    {
+      "id": "junction-19-32-33",
+      "profile": "late-brake",
+      "before": 17.288,
+      "selected": 16.337,
+      "rejected": []
+    },
+    {
+      "id": "junction-19-33-34",
+      "profile": "baseline",
+      "before": 13.738,
+      "selected": 13.738,
+      "rejected": []
+    },
+    {
+      "id": "junction-19-34-41",
+      "profile": "baseline",
+      "before": 13.221,
+      "selected": 13.221,
+      "rejected": []
+    },
+    {
+      "id": "junction-20-31-32",
+      "profile": "late-brake",
+      "before": 13.704,
+      "selected": 12.854,
+      "rejected": []
+    },
+    {
+      "id": "junction-20-45-31",
+      "profile": "attack",
+      "before": 18.304,
+      "selected": 17.788,
+      "rejected": []
+    },
+    {
+      "id": "junction-22-35-36",
+      "profile": "late-brake",
+      "before": 14.771,
+      "selected": 13.137,
+      "rejected": []
+    },
+    {
+      "id": "junction-23-36-50",
+      "profile": "baseline",
+      "before": 13.438,
+      "selected": 13.438,
+      "rejected": []
+    },
+    {
+      "id": "junction-23-42-36",
+      "profile": "attack",
+      "before": 19.188,
+      "selected": 18.038,
+      "rejected": []
+    },
+    {
+      "id": "junction-23-50-37",
+      "profile": "baseline",
+      "before": 19.204,
+      "selected": 19.204,
+      "rejected": []
+    },
+    {
+      "id": "junction-24-37-49",
+      "profile": "late-brake",
+      "before": 18.771,
+      "selected": 18.104,
+      "rejected": []
+    },
+    {
+      "id": "junction-24-39-37",
+      "profile": "baseline",
+      "before": 14.171,
+      "selected": 14.171,
+      "rejected": []
+    },
+    {
+      "id": "junction-24-49-38",
+      "profile": "late-brake",
+      "before": 15.754,
+      "selected": 14.171,
+      "rejected": []
+    },
+    {
+      "id": "junction-28-45-46",
+      "profile": "baseline",
+      "before": 18.604,
+      "selected": 18.604,
+      "rejected": []
+    },
+    {
+      "id": "junction-30-47-48",
+      "profile": "baseline",
+      "before": 13.137,
+      "selected": 13.137,
+      "rejected": []
+    },
+    {
+      "id": "junction-31-49-57",
+      "profile": "late-brake",
+      "before": 19.238,
+      "selected": 17.938,
+      "rejected": []
+    },
+    {
+      "id": "junction-31-55-49",
+      "profile": "late-brake",
+      "before": 17.654,
+      "selected": 16.654,
+      "rejected": []
+    },
+    {
+      "id": "junction-31-57-51",
+      "profile": "late-brake",
+      "before": 18.204,
+      "selected": 16.988,
+      "rejected": []
+    },
+    {
+      "id": "junction-33-52-53",
+      "profile": "attack",
+      "before": 19.404,
+      "selected": 18.871,
+      "rejected": []
+    },
+    {
+      "id": "junction-35-50-54",
+      "profile": "attack",
+      "before": 19.738,
+      "selected": 18.104,
+      "rejected": []
+    },
+    {
+      "id": "junction-35-54-55",
+      "profile": "late-brake",
+      "before": 16.854,
+      "selected": 15.854,
+      "rejected": []
+    },
+    {
+      "id": "junction-35-55-56",
+      "profile": "baseline",
+      "before": 19.738,
+      "selected": 19.738,
+      "rejected": []
+    },
+    {
+      "id": "junction-36-56-57",
+      "profile": "late-brake",
+      "before": 20.171,
+      "selected": 18.654,
+      "rejected": []
+    },
+    {
+      "id": "edge-0-reverse",
+      "profile": "baseline",
+      "before": 10.554,
+      "selected": 10.554,
+      "rejected": []
+    },
+    {
+      "id": "edge-2-reverse",
+      "profile": "baseline",
+      "before": 11.787,
+      "selected": 11.787,
+      "rejected": []
+    },
+    {
+      "id": "edge-4-reverse",
+      "profile": "late-brake",
+      "before": 21.121,
+      "selected": 18.904,
+      "rejected": []
+    },
+    {
+      "id": "edge-6-reverse",
+      "profile": "baseline",
+      "before": 22.054,
+      "selected": 22.054,
+      "rejected": []
+    },
+    {
+      "id": "edge-8-reverse",
+      "profile": "attack",
+      "before": 23.404,
+      "selected": 22.604,
+      "rejected": [
+        "late-brake"
+      ]
+    },
+    {
+      "id": "edge-10-reverse",
+      "profile": "baseline",
+      "before": 13.238,
+      "selected": 13.238,
+      "rejected": []
+    },
+    {
+      "id": "edge-12-reverse",
+      "profile": "attack",
+      "before": 24.104,
+      "selected": 23.504,
+      "rejected": []
+    },
+    {
+      "id": "edge-14-reverse",
+      "profile": "attack",
+      "before": 21.854,
+      "selected": 21.421,
+      "rejected": []
+    },
+    {
+      "id": "edge-16-reverse",
+      "profile": "late-brake",
+      "before": 21.354,
+      "selected": 18.854,
+      "rejected": []
+    },
+    {
+      "id": "edge-18-reverse",
+      "profile": "late-brake",
+      "before": 21.904,
+      "selected": 21.104,
+      "rejected": []
+    },
+    {
+      "id": "edge-20-reverse",
+      "profile": "late-brake",
+      "before": 28.371,
+      "selected": 25.221,
+      "rejected": []
+    },
+    {
+      "id": "edge-22-reverse",
+      "profile": "late-brake",
+      "before": 31.971,
+      "selected": 27.854,
+      "rejected": []
+    },
+    {
+      "id": "edge-24-reverse",
+      "profile": "baseline",
+      "before": 58.971,
+      "selected": 58.971,
+      "rejected": []
+    },
+    {
+      "id": "edge-26-reverse",
+      "profile": "baseline",
+      "before": 61.471,
+      "selected": 61.471,
+      "rejected": []
+    },
+    {
+      "id": "edge-28-reverse",
+      "profile": "baseline",
+      "before": 20.771,
+      "selected": 20.771,
+      "rejected": []
+    },
+    {
+      "id": "edge-30-reverse",
+      "profile": "baseline",
+      "before": 54.871,
+      "selected": 54.871,
+      "rejected": []
+    },
+    {
+      "id": "edge-32-reverse",
+      "profile": "baseline",
+      "before": 47.254,
+      "selected": 47.254,
+      "rejected": []
+    },
+    {
+      "id": "edge-34-reverse",
+      "profile": "attack",
+      "before": 381.621,
+      "selected": 372.671,
+      "rejected": []
+    },
+    {
+      "id": "edge-36-reverse",
+      "profile": "baseline",
+      "before": 48.054,
+      "selected": 48.054,
+      "rejected": []
+    },
+    {
+      "id": "edge-38-reverse",
+      "profile": "late-brake",
+      "before": 69.421,
+      "selected": 68.954,
+      "rejected": []
+    },
+    {
+      "id": "edge-40-reverse",
+      "profile": "late-brake",
+      "before": 80.121,
+      "selected": 79.188,
+      "rejected": []
+    },
+    {
+      "id": "edge-42-reverse",
+      "profile": "late-brake",
+      "before": 244.704,
+      "selected": 218.504,
+      "rejected": []
+    },
+    {
+      "id": "edge-44-reverse",
+      "profile": "baseline",
+      "before": 14.321,
+      "selected": 14.321,
+      "rejected": []
+    },
+    {
+      "id": "edge-46-reverse",
+      "profile": "baseline",
+      "before": 22.571,
+      "selected": 22.571,
+      "rejected": []
+    },
+    {
+      "id": "edge-48-reverse",
+      "profile": "baseline",
+      "before": 26.754,
+      "selected": 26.754,
+      "rejected": []
+    },
+    {
+      "id": "edge-50-reverse",
+      "profile": "baseline",
+      "before": 37.987,
+      "selected": 37.987,
+      "rejected": []
+    },
+    {
+      "id": "edge-52-reverse",
+      "profile": "baseline",
+      "before": 35.504,
+      "selected": 35.504,
+      "rejected": []
+    },
+    {
+      "id": "edge-54-reverse",
+      "profile": "baseline",
+      "before": 36.154,
+      "selected": 36.154,
+      "rejected": []
+    },
+    {
+      "id": "edge-56-reverse",
+      "profile": "late-brake",
+      "before": 43.071,
+      "selected": 37.188,
+      "rejected": []
+    },
+    {
+      "id": "junction-0-0-2",
+      "profile": "attack",
+      "before": 15.637,
+      "selected": 15.371,
+      "rejected": []
+    },
+    {
+      "id": "junction-0-1-3",
+      "profile": "late-brake",
+      "before": 16.738,
+      "selected": 15.754,
+      "rejected": []
+    },
+    {
+      "id": "junction-0-3-0",
+      "profile": "attack",
+      "before": 16.804,
+      "selected": 15.354,
+      "rejected": []
+    },
+    {
+      "id": "junction-1-0-5",
+      "profile": "attack",
+      "before": 16.721,
+      "selected": 15.838,
+      "rejected": []
+    },
+    {
+      "id": "junction-1-5-4",
+      "profile": "late-brake",
+      "before": 19.404,
+      "selected": 18.554,
+      "rejected": []
+    },
+    {
+      "id": "junction-2-9-1",
+      "profile": "late-brake",
+      "before": 15.454,
+      "selected": 14.254,
+      "rejected": []
+    },
+    {
+      "id": "junction-2-10-9",
+      "profile": "late-brake",
+      "before": 19.971,
+      "selected": 18.688,
+      "rejected": []
+    },
+    {
+      "id": "junction-2-11-10",
+      "profile": "attack",
+      "before": 19.438,
+      "selected": 18.587,
+      "rejected": []
+    },
+    {
+      "id": "junction-3-6-2",
+      "profile": "attack",
+      "before": 17.488,
+      "selected": 16.771,
+      "rejected": []
+    },
+    {
+      "id": "junction-3-7-6",
+      "profile": "late-brake",
+      "before": 17.971,
+      "selected": 17.488,
+      "rejected": []
+    },
+    {
+      "id": "junction-3-8-7",
+      "profile": "attack",
+      "before": 18.738,
+      "selected": 17.938,
+      "rejected": []
+    },
+    {
+      "id": "junction-4-12-3",
+      "profile": "attack",
+      "before": 17.704,
+      "selected": 17.071,
+      "rejected": []
+    },
+    {
+      "id": "junction-4-13-12",
+      "profile": "attack",
+      "before": 18.688,
+      "selected": 17.887,
+      "rejected": []
+    },
+    {
+      "id": "junction-4-14-13",
+      "profile": "attack",
+      "before": 18.771,
+      "selected": 18.337,
+      "rejected": []
+    },
+    {
+      "id": "junction-5-15-4",
+      "profile": "late-brake",
+      "before": 20.488,
+      "selected": 18.238,
+      "rejected": []
+    },
+    {
+      "id": "junction-5-16-15",
+      "profile": "late-brake",
+      "before": 16.171,
+      "selected": 15.754,
+      "rejected": []
+    },
+    {
+      "id": "junction-5-30-16",
+      "profile": "late-brake",
+      "before": 19.137,
+      "selected": 18.654,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-5-38",
+      "profile": "late-brake",
+      "before": 14.721,
+      "selected": 14.121,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-6-38",
+      "profile": "late-brake",
+      "before": 17.154,
+      "selected": 15.904,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-17-38",
+      "profile": "attack",
+      "before": 20.271,
+      "selected": 18.604,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-18-38",
+      "profile": "attack",
+      "before": 19.587,
+      "selected": 18.754,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-38-18",
+      "profile": "attack",
+      "before": 18.404,
+      "selected": 17.887,
+      "rejected": []
+    },
+    {
+      "id": "junction-7-18-7",
+      "profile": "baseline",
+      "before": 18.771,
+      "selected": 18.771,
+      "rejected": []
+    },
+    {
+      "id": "junction-7-19-18",
+      "profile": "late-brake",
+      "before": 18.337,
+      "selected": 17.171,
+      "rejected": []
+    },
+    {
+      "id": "junction-7-42-19",
+      "profile": "late-brake",
+      "before": 19.471,
+      "selected": 18.071,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-8-41",
+      "profile": "baseline",
+      "before": 13.971,
+      "selected": 13.971,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-9-41",
+      "profile": "late-brake",
+      "before": 18.454,
+      "selected": 17.571,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-19-41",
+      "profile": "baseline",
+      "before": 15.304,
+      "selected": 15.304,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-20-41",
+      "profile": "late-brake",
+      "before": 19.321,
+      "selected": 18.438,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-41-20",
+      "profile": "attack",
+      "before": 19.354,
+      "selected": 18.387,
+      "rejected": []
+    },
+    {
+      "id": "junction-9-20-10",
+      "profile": "attack",
+      "before": 18.771,
+      "selected": 17.604,
+      "rejected": []
+    },
+    {
+      "id": "junction-9-21-20",
+      "profile": "attack",
+      "before": 20.121,
+      "selected": 19.671,
+      "rejected": []
+    },
+    {
+      "id": "junction-9-33-21",
+      "profile": "late-brake",
+      "before": 17.721,
+      "selected": 16.004,
+      "rejected": []
+    },
+    {
+      "id": "junction-10-12-11",
+      "profile": "late-brake",
+      "before": 18.387,
+      "selected": 18.071,
+      "rejected": []
+    },
+    {
+      "id": "junction-10-21-12",
+      "profile": "late-brake",
+      "before": 18.887,
+      "selected": 17.521,
+      "rejected": []
+    },
+    {
+      "id": "junction-10-22-21",
+      "profile": "late-brake",
+      "before": 19.188,
+      "selected": 17.404,
+      "rejected": []
+    },
+    {
+      "id": "junction-11-22-13",
+      "profile": "late-brake",
+      "before": 18.904,
+      "selected": 17.637,
+      "rejected": []
+    },
+    {
+      "id": "junction-11-23-22",
+      "profile": "late-brake",
+      "before": 16.387,
+      "selected": 16.071,
+      "rejected": []
+    },
+    {
+      "id": "junction-11-29-23",
+      "profile": "late-brake",
+      "before": 15.054,
+      "selected": 14.037,
+      "rejected": []
+    },
+    {
+      "id": "junction-12-15-14",
+      "profile": "late-brake",
+      "before": 18.621,
+      "selected": 17.621,
+      "rejected": []
+    },
+    {
+      "id": "junction-12-23-15",
+      "profile": "late-brake",
+      "before": 18.154,
+      "selected": 16.587,
+      "rejected": []
+    },
+    {
+      "id": "junction-12-28-23",
+      "profile": "attack",
+      "before": 18.704,
+      "selected": 17.637,
+      "rejected": []
+    },
+    {
+      "id": "junction-14-24-48",
+      "profile": "baseline",
+      "before": 18.154,
+      "selected": 18.154,
+      "rejected": []
+    },
+    {
+      "id": "junction-14-48-31",
+      "profile": "attack",
+      "before": 18.887,
+      "selected": 18.454,
+      "rejected": []
+    },
+    {
+      "id": "junction-15-25-29",
+      "profile": "attack",
+      "before": 19.488,
+      "selected": 19.171,
+      "rejected": []
+    },
+    {
+      "id": "junction-16-25-28",
+      "profile": "attack",
+      "before": 17.788,
+      "selected": 17.121,
+      "rejected": []
+    },
+    {
+      "id": "junction-16-26-43",
+      "profile": "attack",
+      "before": 17.188,
+      "selected": 16.704,
+      "rejected": []
+    },
+    {
+      "id": "junction-16-43-25",
+      "profile": "late-brake",
+      "before": 16.154,
+      "selected": 14.704,
+      "rejected": []
+    },
+    {
+      "id": "junction-17-26-30",
+      "profile": "attack",
+      "before": 19.304,
+      "selected": 18.721,
+      "rejected": []
+    },
+    {
+      "id": "junction-17-30-27",
+      "profile": "baseline",
+      "before": 13.371,
+      "selected": 13.371,
+      "rejected": []
+    },
+    {
+      "id": "junction-18-40-44",
+      "profile": "late-brake",
+      "before": 16.821,
+      "selected": 15.321,
+      "rejected": []
+    },
+    {
+      "id": "junction-19-32-34",
+      "profile": "attack",
+      "before": 19.471,
+      "selected": 18.488,
+      "rejected": []
+    },
+    {
+      "id": "junction-19-33-41",
+      "profile": "baseline",
+      "before": 19.404,
+      "selected": 19.404,
+      "rejected": [
+        "attack"
+      ]
+    },
+    {
+      "id": "junction-19-41-32",
+      "profile": "late-brake",
+      "before": 17.271,
+      "selected": 15.921,
+      "rejected": []
+    },
+    {
+      "id": "junction-20-31-45",
+      "profile": "attack",
+      "before": 18.704,
+      "selected": 17.471,
+      "rejected": []
+    },
+    {
+      "id": "junction-20-45-32",
+      "profile": "late-brake",
+      "before": 15.588,
+      "selected": 13.821,
+      "rejected": []
+    },
+    {
+      "id": "junction-22-36-35",
+      "profile": "attack",
+      "before": 16.621,
+      "selected": 14.887,
+      "rejected": []
+    },
+    {
+      "id": "junction-23-37-36",
+      "profile": "late-brake",
+      "before": 15.938,
+      "selected": 15.188,
+      "rejected": []
+    },
+    {
+      "id": "junction-23-42-37",
+      "profile": "late-brake",
+      "before": 19.754,
+      "selected": 18.054,
+      "rejected": []
+    },
+    {
+      "id": "junction-23-50-42",
+      "profile": "late-brake",
+      "before": 17.938,
+      "selected": 17.271,
+      "rejected": []
+    },
+    {
+      "id": "junction-24-38-37",
+      "profile": "attack",
+      "before": 19.504,
+      "selected": 18.837,
+      "rejected": []
+    },
+    {
+      "id": "junction-24-39-38",
+      "profile": "late-brake",
+      "before": 17.387,
+      "selected": 16.404,
+      "rejected": []
+    },
+    {
+      "id": "junction-24-49-39",
+      "profile": "attack",
+      "before": 18.238,
+      "selected": 17.154,
+      "rejected": []
+    },
+    {
+      "id": "junction-28-46-45",
+      "profile": "baseline",
+      "before": 18.471,
+      "selected": 18.471,
+      "rejected": []
+    },
+    {
+      "id": "junction-30-48-47",
+      "profile": "baseline",
+      "before": 13.054,
+      "selected": 13.054,
+      "rejected": []
+    },
+    {
+      "id": "junction-31-51-49",
+      "profile": "late-brake",
+      "before": 18.221,
+      "selected": 17.387,
+      "rejected": []
+    },
+    {
+      "id": "junction-31-55-51",
+      "profile": "late-brake",
+      "before": 18.021,
+      "selected": 17.154,
+      "rejected": []
+    },
+    {
+      "id": "junction-31-57-55",
+      "profile": "baseline",
+      "before": 19.654,
+      "selected": 19.654,
+      "rejected": [
+        "late-brake"
+      ]
+    },
+    {
+      "id": "junction-33-53-52",
+      "profile": "attack",
+      "before": 19.488,
+      "selected": 18.938,
+      "rejected": []
+    },
+    {
+      "id": "junction-35-50-55",
+      "profile": "late-brake",
+      "before": 17.438,
+      "selected": 16.021,
+      "rejected": []
+    },
+    {
+      "id": "junction-35-54-56",
+      "profile": "late-brake",
+      "before": 17.538,
+      "selected": 16.354,
+      "rejected": []
+    },
+    {
+      "id": "junction-35-56-50",
+      "profile": "late-brake",
+      "before": 16.554,
+      "selected": 15.688,
+      "rejected": []
+    },
+    {
+      "id": "junction-36-57-56",
+      "profile": "late-brake",
+      "before": 18.554,
+      "selected": 16.771,
+      "rejected": []
+    },
+    {
+      "id": "edge-1-forward",
+      "profile": "baseline",
+      "before": 11.571,
+      "selected": 11.571,
+      "rejected": []
+    },
+    {
+      "id": "edge-3-forward",
+      "profile": "baseline",
+      "before": 12.871,
+      "selected": 12.871,
+      "rejected": []
+    },
+    {
+      "id": "edge-5-forward",
+      "profile": "late-brake",
+      "before": 22.571,
+      "selected": 20.504,
+      "rejected": []
+    },
+    {
+      "id": "edge-7-forward",
+      "profile": "baseline",
+      "before": 14.871,
+      "selected": 14.871,
+      "rejected": []
+    },
+    {
+      "id": "edge-9-forward",
+      "profile": "late-brake",
+      "before": 23.587,
+      "selected": 23.188,
+      "rejected": []
+    },
+    {
+      "id": "edge-11-forward",
+      "profile": "late-brake",
+      "before": 20.387,
+      "selected": 19.904,
+      "rejected": []
+    },
+    {
+      "id": "edge-13-forward",
+      "profile": "baseline",
+      "before": 15.287,
+      "selected": 15.287,
+      "rejected": []
+    },
+    {
+      "id": "edge-15-forward",
+      "profile": "late-brake",
+      "before": 28.171,
+      "selected": 24.837,
+      "rejected": []
+    },
+    {
+      "id": "edge-17-forward",
+      "profile": "late-brake",
+      "before": 22.837,
+      "selected": 20.238,
+      "rejected": []
+    },
+    {
+      "id": "edge-19-forward",
+      "profile": "late-brake",
+      "before": 38.721,
+      "selected": 34.188,
+      "rejected": []
+    },
+    {
+      "id": "edge-21-forward",
+      "profile": "late-brake",
+      "before": 32.087,
+      "selected": 28.204,
+      "rejected": []
+    },
+    {
+      "id": "edge-23-forward",
+      "profile": "late-brake",
+      "before": 20.521,
+      "selected": 20.404,
+      "rejected": []
+    },
+    {
+      "id": "edge-25-forward",
+      "profile": "baseline",
+      "before": 60.054,
+      "selected": 60.054,
+      "rejected": []
+    },
+    {
+      "id": "edge-27-forward",
+      "profile": "baseline",
+      "before": 55.987,
+      "selected": 55.987,
+      "rejected": []
+    },
+    {
+      "id": "edge-29-forward",
+      "profile": "baseline",
+      "before": 67.821,
+      "selected": 67.821,
+      "rejected": []
+    },
+    {
+      "id": "edge-31-forward",
+      "profile": "baseline",
+      "before": 78.504,
+      "selected": 78.504,
+      "rejected": []
+    },
+    {
+      "id": "edge-33-forward",
+      "profile": "late-brake",
+      "before": 76.071,
+      "selected": 74.487,
+      "rejected": []
+    },
+    {
+      "id": "edge-35-forward",
+      "profile": "baseline",
+      "before": 68.037,
+      "selected": 68.037,
+      "rejected": []
+    },
+    {
+      "id": "edge-37-forward",
+      "profile": "late-brake",
+      "before": 206.021,
+      "selected": 185.804,
+      "rejected": []
+    },
+    {
+      "id": "edge-39-forward",
+      "profile": "baseline",
+      "before": 46.154,
+      "selected": 46.154,
+      "rejected": []
+    },
+    {
+      "id": "edge-41-forward",
+      "profile": "baseline",
+      "before": 63.804,
+      "selected": 63.804,
+      "rejected": []
+    },
+    {
+      "id": "edge-43-forward",
+      "profile": "baseline",
+      "before": 10.904,
+      "selected": 10.904,
+      "rejected": []
+    },
+    {
+      "id": "edge-45-forward",
+      "profile": "baseline",
+      "before": 33.154,
+      "selected": 33.154,
+      "rejected": []
+    },
+    {
+      "id": "edge-47-forward",
+      "profile": "baseline",
+      "before": 21.188,
+      "selected": 21.188,
+      "rejected": []
+    },
+    {
+      "id": "edge-49-forward",
+      "profile": "baseline",
+      "before": 40.487,
+      "selected": 40.487,
+      "rejected": []
+    },
+    {
+      "id": "edge-51-forward",
+      "profile": "baseline",
+      "before": 31.788,
+      "selected": 31.788,
+      "rejected": []
+    },
+    {
+      "id": "edge-53-forward",
+      "profile": "baseline",
+      "before": 36.504,
+      "selected": 36.504,
+      "rejected": []
+    },
+    {
+      "id": "edge-55-forward",
+      "profile": "baseline",
+      "before": 35.438,
+      "selected": 35.438,
+      "rejected": []
+    },
+    {
+      "id": "edge-57-forward",
+      "profile": "late-brake",
+      "before": 38.288,
+      "selected": 33.671,
+      "rejected": []
+    },
+    {
+      "id": "junction-0-0-3",
+      "profile": "late-brake",
+      "before": 15.904,
+      "selected": 14.921,
+      "rejected": []
+    },
+    {
+      "id": "junction-0-2-0",
+      "profile": "attack",
+      "before": 16.387,
+      "selected": 16.038,
+      "rejected": []
+    },
+    {
+      "id": "junction-0-3-1",
+      "profile": "late-brake",
+      "before": 16.771,
+      "selected": 15.537,
+      "rejected": []
+    },
+    {
+      "id": "junction-1-4-0",
+      "profile": "late-brake",
+      "before": 14.871,
+      "selected": 13.637,
+      "rejected": []
+    },
+    {
+      "id": "junction-2-1-9",
+      "profile": "late-brake",
+      "before": 16.221,
+      "selected": 15.554,
+      "rejected": []
+    },
+    {
+      "id": "junction-2-9-10",
+      "profile": "late-brake",
+      "before": 19.038,
+      "selected": 18.538,
+      "rejected": []
+    },
+    {
+      "id": "junction-2-10-11",
+      "profile": "attack",
+      "before": 19.221,
+      "selected": 18.154,
+      "rejected": []
+    },
+    {
+      "id": "junction-3-2-6",
+      "profile": "attack",
+      "before": 17.837,
+      "selected": 17.271,
+      "rejected": []
+    },
+    {
+      "id": "junction-3-6-7",
+      "profile": "late-brake",
+      "before": 18.104,
+      "selected": 17.454,
+      "rejected": []
+    },
+    {
+      "id": "junction-3-7-8",
+      "profile": "attack",
+      "before": 19.021,
+      "selected": 17.837,
+      "rejected": []
+    },
+    {
+      "id": "junction-4-3-12",
+      "profile": "attack",
+      "before": 17.938,
+      "selected": 17.404,
+      "rejected": []
+    },
+    {
+      "id": "junction-4-12-13",
+      "profile": "baseline",
+      "before": 18.321,
+      "selected": 18.321,
+      "rejected": []
+    },
+    {
+      "id": "junction-4-13-14",
+      "profile": "late-brake",
+      "before": 19.004,
+      "selected": 18.337,
+      "rejected": []
+    },
+    {
+      "id": "junction-5-4-15",
+      "profile": "late-brake",
+      "before": 20.238,
+      "selected": 18.154,
+      "rejected": []
+    },
+    {
+      "id": "junction-5-15-16",
+      "profile": "late-brake",
+      "before": 16.271,
+      "selected": 16.004,
+      "rejected": []
+    },
+    {
+      "id": "junction-5-16-30",
+      "profile": "late-brake",
+      "before": 18.688,
+      "selected": 18.454,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-5-6",
+      "profile": "attack",
+      "before": 19.321,
+      "selected": 18.821,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-6-5",
+      "profile": "attack",
+      "before": 20.038,
+      "selected": 19.254,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-17-5",
+      "profile": "late-brake",
+      "before": 19.221,
+      "selected": 17.021,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-18-5",
+      "profile": "late-brake",
+      "before": 20.538,
+      "selected": 19.038,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-38-5",
+      "profile": "late-brake",
+      "before": 15.104,
+      "selected": 14.021,
+      "rejected": []
+    },
+    {
+      "id": "junction-7-7-18",
+      "profile": "late-brake",
+      "before": 18.337,
+      "selected": 17.654,
+      "rejected": []
+    },
+    {
+      "id": "junction-7-18-19",
+      "profile": "late-brake",
+      "before": 19.721,
+      "selected": 18.521,
+      "rejected": []
+    },
+    {
+      "id": "junction-7-19-42",
+      "profile": "late-brake",
+      "before": 19.154,
+      "selected": 18.321,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-8-9",
+      "profile": "attack",
+      "before": 19.254,
+      "selected": 18.938,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-9-8",
+      "profile": "attack",
+      "before": 19.521,
+      "selected": 18.571,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-19-8",
+      "profile": "attack",
+      "before": 21.254,
+      "selected": 20.204,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-20-8",
+      "profile": "attack",
+      "before": 18.171,
+      "selected": 17.054,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-41-8",
+      "profile": "baseline",
+      "before": 13.637,
+      "selected": 13.637,
+      "rejected": []
+    },
+    {
+      "id": "junction-9-10-20",
+      "profile": "late-brake",
+      "before": 20.821,
+      "selected": 19.454,
+      "rejected": []
+    },
+    {
+      "id": "junction-9-20-21",
+      "profile": "attack",
+      "before": 19.754,
+      "selected": 18.488,
+      "rejected": []
+    },
+    {
+      "id": "junction-9-21-33",
+      "profile": "late-brake",
+      "before": 17.804,
+      "selected": 16.504,
+      "rejected": []
+    },
+    {
+      "id": "junction-10-11-12",
+      "profile": "attack",
+      "before": 19.337,
+      "selected": 18.371,
+      "rejected": []
+    },
+    {
+      "id": "junction-10-12-21",
+      "profile": "late-brake",
+      "before": 19.804,
+      "selected": 18.321,
+      "rejected": []
+    },
+    {
+      "id": "junction-10-21-22",
+      "profile": "late-brake",
+      "before": 19.288,
+      "selected": 17.571,
+      "rejected": []
+    },
+    {
+      "id": "junction-11-13-22",
+      "profile": "attack",
+      "before": 20.804,
+      "selected": 19.087,
+      "rejected": []
+    },
+    {
+      "id": "junction-11-22-23",
+      "profile": "late-brake",
+      "before": 15.637,
+      "selected": 15.321,
+      "rejected": []
+    },
+    {
+      "id": "junction-11-23-29",
+      "profile": "late-brake",
+      "before": 15.604,
+      "selected": 14.554,
+      "rejected": []
+    },
+    {
+      "id": "junction-12-14-15",
+      "profile": "late-brake",
+      "before": 18.604,
+      "selected": 17.137,
+      "rejected": []
+    },
+    {
+      "id": "junction-12-15-23",
+      "profile": "late-brake",
+      "before": 17.938,
+      "selected": 16.788,
+      "rejected": []
+    },
+    {
+      "id": "junction-12-23-28",
+      "profile": "attack",
+      "before": 18.621,
+      "selected": 17.688,
+      "rejected": []
+    },
+    {
+      "id": "junction-13-16-17",
+      "profile": "late-brake",
+      "before": 20.887,
+      "selected": 19.154,
+      "rejected": []
+    },
+    {
+      "id": "junction-14-31-24",
+      "profile": "attack",
+      "before": 18.188,
+      "selected": 17.871,
+      "rejected": []
+    },
+    {
+      "id": "junction-15-24-25",
+      "profile": "baseline",
+      "before": 12.304,
+      "selected": 12.304,
+      "rejected": []
+    },
+    {
+      "id": "junction-15-29-24",
+      "profile": "baseline",
+      "before": 13.454,
+      "selected": 13.454,
+      "rejected": []
+    },
+    {
+      "id": "junction-16-25-43",
+      "profile": "attack",
+      "before": 17.121,
+      "selected": 16.387,
+      "rejected": []
+    },
+    {
+      "id": "junction-16-28-25",
+      "profile": "late-brake",
+      "before": 17.538,
+      "selected": 16.754,
+      "rejected": []
+    },
+    {
+      "id": "junction-16-43-26",
+      "profile": "late-brake",
+      "before": 16.188,
+      "selected": 15.037,
+      "rejected": []
+    },
+    {
+      "id": "junction-17-27-26",
+      "profile": "baseline",
+      "before": 12.904,
+      "selected": 12.904,
+      "rejected": []
+    },
+    {
+      "id": "junction-18-27-40",
+      "profile": "attack",
+      "before": 18.221,
+      "selected": 17.988,
+      "rejected": []
+    },
+    {
+      "id": "junction-18-44-27",
+      "profile": "late-brake",
+      "before": 18.704,
+      "selected": 16.854,
+      "rejected": []
+    },
+    {
+      "id": "junction-19-32-41",
+      "profile": "late-brake",
+      "before": 17.188,
+      "selected": 15.671,
+      "rejected": []
+    },
+    {
+      "id": "junction-19-34-32",
+      "profile": "attack",
+      "before": 18.821,
+      "selected": 18.404,
+      "rejected": []
+    },
+    {
+      "id": "junction-19-41-33",
+      "profile": "baseline",
+      "before": 19.071,
+      "selected": 19.071,
+      "rejected": [
+        "attack"
+      ]
+    },
+    {
+      "id": "junction-20-32-31",
+      "profile": "late-brake",
+      "before": 14.371,
+      "selected": 13.521,
+      "rejected": []
+    },
+    {
+      "id": "junction-21-34-35",
+      "profile": "late-brake",
+      "before": 12.938,
+      "selected": 12.621,
+      "rejected": []
+    },
+    {
+      "id": "junction-23-36-37",
+      "profile": "late-brake",
+      "before": 15.154,
+      "selected": 14.454,
+      "rejected": []
+    },
+    {
+      "id": "junction-23-37-42",
+      "profile": "late-brake",
+      "before": 19.704,
+      "selected": 18.137,
+      "rejected": []
+    },
+    {
+      "id": "junction-23-42-50",
+      "profile": "late-brake",
+      "before": 17.688,
+      "selected": 17.104,
+      "rejected": []
+    },
+    {
+      "id": "junction-24-37-38",
+      "profile": "attack",
+      "before": 18.488,
+      "selected": 17.371,
+      "rejected": []
+    },
+    {
+      "id": "junction-24-38-39",
+      "profile": "late-brake",
+      "before": 17.454,
+      "selected": 16.471,
+      "rejected": []
+    },
+    {
+      "id": "junction-24-39-49",
+      "profile": "attack",
+      "before": 18.988,
+      "selected": 17.821,
+      "rejected": []
+    },
+    {
+      "id": "junction-25-39-40",
+      "profile": "late-brake",
+      "before": 17.071,
+      "selected": 15.671,
+      "rejected": []
+    },
+    {
+      "id": "junction-29-46-47",
+      "profile": "late-brake",
+      "before": 15.754,
+      "selected": 13.971,
+      "rejected": []
+    },
+    {
+      "id": "junction-31-49-51",
+      "profile": "late-brake",
+      "before": 17.871,
+      "selected": 16.904,
+      "rejected": []
+    },
+    {
+      "id": "junction-31-51-55",
+      "profile": "late-brake",
+      "before": 17.904,
+      "selected": 17.254,
+      "rejected": []
+    },
+    {
+      "id": "junction-31-55-57",
+      "profile": "baseline",
+      "before": 21.137,
+      "selected": 21.137,
+      "rejected": [
+        "attack",
+        "late-brake"
+      ]
+    },
+    {
+      "id": "junction-32-51-52",
+      "profile": "late-brake",
+      "before": 18.038,
+      "selected": 17.121,
+      "rejected": []
+    },
+    {
+      "id": "junction-34-53-54",
+      "profile": "attack",
+      "before": 18.688,
+      "selected": 17.821,
+      "rejected": []
+    },
+    {
+      "id": "junction-35-50-56",
+      "profile": "late-brake",
+      "before": 18.554,
+      "selected": 17.988,
+      "rejected": []
+    },
+    {
+      "id": "junction-35-55-50",
+      "profile": "late-brake",
+      "before": 15.938,
+      "selected": 14.421,
+      "rejected": []
+    },
+    {
+      "id": "junction-35-56-54",
+      "profile": "late-brake",
+      "before": 17.254,
+      "selected": 16.204,
+      "rejected": []
+    },
+    {
+      "id": "edge-1-reverse",
+      "profile": "baseline",
+      "before": 11.137,
+      "selected": 11.137,
+      "rejected": []
+    },
+    {
+      "id": "edge-3-reverse",
+      "profile": "baseline",
+      "before": 11.754,
+      "selected": 11.754,
+      "rejected": []
+    },
+    {
+      "id": "edge-5-reverse",
+      "profile": "late-brake",
+      "before": 21.554,
+      "selected": 19.337,
+      "rejected": []
+    },
+    {
+      "id": "edge-7-reverse",
+      "profile": "late-brake",
+      "before": 14.738,
+      "selected": 14.321,
+      "rejected": []
+    },
+    {
+      "id": "edge-9-reverse",
+      "profile": "attack",
+      "before": 22.804,
+      "selected": 22.454,
+      "rejected": []
+    },
+    {
+      "id": "edge-11-reverse",
+      "profile": "late-brake",
+      "before": 20.238,
+      "selected": 19.554,
+      "rejected": []
+    },
+    {
+      "id": "edge-13-reverse",
+      "profile": "baseline",
+      "before": 13.171,
+      "selected": 13.171,
+      "rejected": []
+    },
+    {
+      "id": "edge-15-reverse",
+      "profile": "late-brake",
+      "before": 28.021,
+      "selected": 24.604,
+      "rejected": []
+    },
+    {
+      "id": "edge-17-reverse",
+      "profile": "late-brake",
+      "before": 22.637,
+      "selected": 20.137,
+      "rejected": []
+    },
+    {
+      "id": "edge-19-reverse",
+      "profile": "late-brake",
+      "before": 37.721,
+      "selected": 33.087,
+      "rejected": []
+    },
+    {
+      "id": "edge-21-reverse",
+      "profile": "late-brake",
+      "before": 33.204,
+      "selected": 29.387,
+      "rejected": []
+    },
+    {
+      "id": "edge-23-reverse",
+      "profile": "late-brake",
+      "before": 22.171,
+      "selected": 21.321,
+      "rejected": []
+    },
+    {
+      "id": "edge-25-reverse",
+      "profile": "baseline",
+      "before": 59.554,
+      "selected": 59.554,
+      "rejected": []
+    },
+    {
+      "id": "edge-27-reverse",
+      "profile": "baseline",
+      "before": 61.754,
+      "selected": 61.754,
+      "rejected": []
+    },
+    {
+      "id": "edge-29-reverse",
+      "profile": "baseline",
+      "before": 65.371,
+      "selected": 65.371,
+      "rejected": []
+    },
+    {
+      "id": "edge-31-reverse",
+      "profile": "baseline",
+      "before": 78.321,
+      "selected": 78.321,
+      "rejected": []
+    },
+    {
+      "id": "edge-33-reverse",
+      "profile": "baseline",
+      "before": 75.671,
+      "selected": 75.671,
+      "rejected": [
+        "attack",
+        "late-brake"
+      ]
+    },
+    {
+      "id": "edge-35-reverse",
+      "profile": "baseline",
+      "before": 82.571,
+      "selected": 82.571,
+      "rejected": []
+    },
+    {
+      "id": "edge-37-reverse",
+      "profile": "late-brake",
+      "before": 203.537,
+      "selected": 183.154,
+      "rejected": []
+    },
+    {
+      "id": "edge-39-reverse",
+      "profile": "baseline",
+      "before": 47.587,
+      "selected": 47.587,
+      "rejected": []
+    },
+    {
+      "id": "edge-41-reverse",
+      "profile": "baseline",
+      "before": 63.754,
+      "selected": 63.754,
+      "rejected": []
+    },
+    {
+      "id": "edge-43-reverse",
+      "profile": "baseline",
+      "before": 10.371,
+      "selected": 10.371,
+      "rejected": []
+    },
+    {
+      "id": "edge-45-reverse",
+      "profile": "baseline",
+      "before": 31.188,
+      "selected": 31.188,
+      "rejected": []
+    },
+    {
+      "id": "edge-47-reverse",
+      "profile": "baseline",
+      "before": 21.571,
+      "selected": 21.571,
+      "rejected": []
+    },
+    {
+      "id": "edge-49-reverse",
+      "profile": "baseline",
+      "before": 36.654,
+      "selected": 36.654,
+      "rejected": []
+    },
+    {
+      "id": "edge-51-reverse",
+      "profile": "baseline",
+      "before": 32.337,
+      "selected": 32.337,
+      "rejected": []
+    },
+    {
+      "id": "edge-53-reverse",
+      "profile": "baseline",
+      "before": 34.671,
+      "selected": 34.671,
+      "rejected": []
+    },
+    {
+      "id": "edge-55-reverse",
+      "profile": "baseline",
+      "before": 29.404,
+      "selected": 29.404,
+      "rejected": []
+    },
+    {
+      "id": "edge-57-reverse",
+      "profile": "late-brake",
+      "before": 37.638,
+      "selected": 32.871,
+      "rejected": []
+    },
+    {
+      "id": "junction-0-1-0",
+      "profile": "baseline",
+      "before": 10.988,
+      "selected": 10.988,
+      "rejected": []
+    },
+    {
+      "id": "junction-0-2-1",
+      "profile": "late-brake",
+      "before": 16.721,
+      "selected": 15.171,
+      "rejected": []
+    },
+    {
+      "id": "junction-0-3-2",
+      "profile": "baseline",
+      "before": 11.637,
+      "selected": 11.637,
+      "rejected": []
+    },
+    {
+      "id": "junction-1-4-5",
+      "profile": "attack",
+      "before": 19.188,
+      "selected": 18.371,
+      "rejected": []
+    },
+    {
+      "id": "junction-2-1-10",
+      "profile": "baseline",
+      "before": 12.471,
+      "selected": 12.471,
+      "rejected": []
+    },
+    {
+      "id": "junction-2-9-11",
+      "profile": "late-brake",
+      "before": 17.688,
+      "selected": 17.021,
+      "rejected": []
+    },
+    {
+      "id": "junction-2-11-1",
+      "profile": "late-brake",
+      "before": 16.171,
+      "selected": 15.371,
+      "rejected": []
+    },
+    {
+      "id": "junction-3-2-7",
+      "profile": "baseline",
+      "before": 13.238,
+      "selected": 13.238,
+      "rejected": []
+    },
+    {
+      "id": "junction-3-6-8",
+      "profile": "late-brake",
+      "before": 16.004,
+      "selected": 14.504,
+      "rejected": []
+    },
+    {
+      "id": "junction-3-8-2",
+      "profile": "late-brake",
+      "before": 15.287,
+      "selected": 14.004,
+      "rejected": []
+    },
+    {
+      "id": "junction-4-3-13",
+      "profile": "late-brake",
+      "before": 15.104,
+      "selected": 13.904,
+      "rejected": []
+    },
+    {
+      "id": "junction-4-12-14",
+      "profile": "late-brake",
+      "before": 16.054,
+      "selected": 15.321,
+      "rejected": []
+    },
+    {
+      "id": "junction-4-14-3",
+      "profile": "late-brake",
+      "before": 16.438,
+      "selected": 16.038,
+      "rejected": []
+    },
+    {
+      "id": "junction-5-4-16",
+      "profile": "late-brake",
+      "before": 20.637,
+      "selected": 19.038,
+      "rejected": []
+    },
+    {
+      "id": "junction-5-15-30",
+      "profile": "attack",
+      "before": 20.188,
+      "selected": 18.387,
+      "rejected": []
+    },
+    {
+      "id": "junction-5-30-4",
+      "profile": "late-brake",
+      "before": 15.887,
+      "selected": 14.537,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-5-17",
+      "profile": "late-brake",
+      "before": 19.887,
+      "selected": 17.971,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-6-17",
+      "profile": "late-brake",
+      "before": 17.821,
+      "selected": 16.604,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-17-6",
+      "profile": "late-brake",
+      "before": 16.271,
+      "selected": 15.188,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-18-6",
+      "profile": "attack",
+      "before": 18.954,
+      "selected": 18.488,
+      "rejected": []
+    },
+    {
+      "id": "junction-6-38-6",
+      "profile": "late-brake",
+      "before": 16.104,
+      "selected": 14.671,
+      "rejected": []
+    },
+    {
+      "id": "junction-7-7-19",
+      "profile": "attack",
+      "before": 19.821,
+      "selected": 19.404,
+      "rejected": []
+    },
+    {
+      "id": "junction-7-18-42",
+      "profile": "late-brake",
+      "before": 17.971,
+      "selected": 17.188,
+      "rejected": []
+    },
+    {
+      "id": "junction-7-42-7",
+      "profile": "late-brake",
+      "before": 14.838,
+      "selected": 13.504,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-8-19",
+      "profile": "attack",
+      "before": 21.421,
+      "selected": 20.488,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-9-19",
+      "profile": "late-brake",
+      "before": 20.988,
+      "selected": 19.404,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-19-9",
+      "profile": "attack",
+      "before": 20.188,
+      "selected": 19.271,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-20-9",
+      "profile": "attack",
+      "before": 18.488,
+      "selected": 18.254,
+      "rejected": []
+    },
+    {
+      "id": "junction-8-41-9",
+      "profile": "late-brake",
+      "before": 17.521,
+      "selected": 16.721,
+      "rejected": []
+    },
+    {
+      "id": "junction-9-10-21",
+      "profile": "attack",
+      "before": 21.304,
+      "selected": 19.954,
+      "rejected": []
+    },
+    {
+      "id": "junction-9-20-33",
+      "profile": "late-brake",
+      "before": 17.554,
+      "selected": 16.371,
+      "rejected": []
+    },
+    {
+      "id": "junction-9-33-10",
+      "profile": "late-brake",
+      "before": 13.671,
+      "selected": 12.971,
+      "rejected": []
+    },
+    {
+      "id": "junction-10-11-21",
+      "profile": "late-brake",
+      "before": 20.404,
+      "selected": 19.871,
+      "rejected": []
+    },
+    {
+      "id": "junction-10-12-22",
+      "profile": "late-brake",
+      "before": 20.021,
+      "selected": 19.637,
+      "rejected": []
+    },
+    {
+      "id": "junction-10-22-11",
+      "profile": "late-brake",
+      "before": 19.121,
+      "selected": 18.171,
+      "rejected": []
+    },
+    {
+      "id": "junction-11-13-23",
+      "profile": "late-brake",
+      "before": 19.704,
+      "selected": 19.171,
+      "rejected": []
+    },
+    {
+      "id": "junction-11-22-29",
+      "profile": "attack",
+      "before": 19.887,
+      "selected": 19.754,
+      "rejected": []
+    },
+    {
+      "id": "junction-11-29-13",
+      "profile": "late-brake",
+      "before": 16.504,
+      "selected": 15.521,
+      "rejected": []
+    },
+    {
+      "id": "junction-12-14-23",
+      "profile": "attack",
+      "before": 19.238,
+      "selected": 18.738,
+      "rejected": []
+    },
+    {
+      "id": "junction-12-15-28",
+      "profile": "late-brake",
+      "before": 16.788,
+      "selected": 14.471,
+      "rejected": []
+    },
+    {
+      "id": "junction-12-28-14",
+      "profile": "late-brake",
+      "before": 19.038,
+      "selected": 17.771,
+      "rejected": []
+    },
+    {
+      "id": "junction-13-17-16",
+      "profile": "late-brake",
+      "before": 20.021,
+      "selected": 18.438,
+      "rejected": []
+    },
+    {
+      "id": "junction-14-31-48",
+      "profile": "baseline",
+      "before": 18.804,
+      "selected": 18.804,
+      "rejected": []
+    },
+    {
+      "id": "junction-15-24-29",
+      "profile": "baseline",
+      "before": 13.371,
+      "selected": 13.371,
+      "rejected": []
+    },
+    {
+      "id": "junction-15-29-25",
+      "profile": "late-brake",
+      "before": 18.738,
+      "selected": 18.521,
+      "rejected": []
+    },
+    {
+      "id": "junction-16-26-25",
+      "profile": "baseline",
+      "before": 12.421,
+      "selected": 12.421,
+      "rejected": []
+    },
+    {
+      "id": "junction-16-28-26",
+      "profile": "attack",
+      "before": 20.121,
+      "selected": 18.387,
+      "rejected": []
+    },
+    {
+      "id": "junction-16-43-28",
+      "profile": "baseline",
+      "before": 16.904,
+      "selected": 16.904,
+      "rejected": []
+    },
+    {
+      "id": "junction-17-27-30",
+      "profile": "baseline",
+      "before": 13.704,
+      "selected": 13.704,
+      "rejected": []
+    },
+    {
+      "id": "junction-18-27-44",
+      "profile": "attack",
+      "before": 18.521,
+      "selected": 18.137,
+      "rejected": []
+    },
+    {
+      "id": "junction-18-44-40",
+      "profile": "late-brake",
+      "before": 17.054,
+      "selected": 15.688,
+      "rejected": []
+    },
+    {
+      "id": "junction-19-33-32",
+      "profile": "late-brake",
+      "before": 17.438,
+      "selected": 16.387,
+      "rejected": []
+    },
+    {
+      "id": "junction-19-34-33",
+      "profile": "baseline",
+      "before": 13.537,
+      "selected": 13.537,
+      "rejected": []
+    },
+    {
+      "id": "junction-19-41-34",
+      "profile": "baseline",
+      "before": 13.438,
+      "selected": 13.438,
+      "rejected": []
+    },
+    {
+      "id": "junction-20-32-45",
+      "profile": "late-brake",
+      "before": 16.004,
+      "selected": 14.254,
+      "rejected": []
+    },
+    {
+      "id": "junction-21-35-34",
+      "profile": "attack",
+      "before": 14.637,
+      "selected": 14.338,
+      "rejected": []
+    },
+    {
+      "id": "junction-23-36-42",
+      "profile": "late-brake",
+      "before": 19.321,
+      "selected": 18.204,
+      "rejected": []
+    },
+    {
+      "id": "junction-23-37-50",
+      "profile": "baseline",
+      "before": 18.821,
+      "selected": 18.821,
+      "rejected": []
+    },
+    {
+      "id": "junction-23-50-36",
+      "profile": "baseline",
+      "before": 13.938,
+      "selected": 13.938,
+      "rejected": []
+    },
+    {
+      "id": "junction-24-37-39",
+      "profile": "baseline",
+      "before": 13.004,
+      "selected": 13.004,
+      "rejected": []
+    },
+    {
+      "id": "junction-24-38-49",
+      "profile": "late-brake",
+      "before": 16.454,
+      "selected": 14.904,
+      "rejected": []
+    },
+    {
+      "id": "junction-24-49-37",
+      "profile": "late-brake",
+      "before": 18.871,
+      "selected": 18.571,
+      "rejected": []
+    },
+    {
+      "id": "junction-25-40-39",
+      "profile": "late-brake",
+      "before": 16.788,
+      "selected": 15.304,
+      "rejected": []
+    },
+    {
+      "id": "junction-29-47-46",
+      "profile": "late-brake",
+      "before": 15.754,
+      "selected": 13.988,
+      "rejected": []
+    },
+    {
+      "id": "junction-31-49-55",
+      "profile": "late-brake",
+      "before": 17.321,
+      "selected": 16.071,
+      "rejected": []
+    },
+    {
+      "id": "junction-31-51-57",
+      "profile": "late-brake",
+      "before": 19.421,
+      "selected": 18.204,
+      "rejected": []
+    },
+    {
+      "id": "junction-31-57-49",
+      "profile": "late-brake",
+      "before": 18.454,
+      "selected": 17.404,
+      "rejected": []
+    },
+    {
+      "id": "junction-32-52-51",
+      "profile": "attack",
+      "before": 18.337,
+      "selected": 17.438,
+      "rejected": []
+    },
+    {
+      "id": "junction-34-54-53",
+      "profile": "attack",
+      "before": 18.571,
+      "selected": 17.704,
+      "rejected": []
+    },
+    {
+      "id": "junction-35-54-50",
+      "profile": "late-brake",
+      "before": 17.171,
+      "selected": 16.121,
+      "rejected": []
+    },
+    {
+      "id": "junction-35-55-54",
+      "profile": "late-brake",
+      "before": 17.254,
+      "selected": 16.137,
+      "rejected": []
+    },
+    {
+      "id": "junction-35-56-55",
+      "profile": "baseline",
+      "before": 18.971,
+      "selected": 18.971,
+      "rejected": []
+    }
+  ]
+}

@@ -1,7 +1,20 @@
+# V6.5.5 — Corner attack
+
+The Supra has been retired. Existing Supra selections migrate to the Silvia
+(Player 1) or Skyline (Player 2), preserving paint and body options without
+replacing an existing destination build. Engine tuning, names and career saves
+remain; the old stock Supra mass changes to the Silvia mass for Player 1.
+
+The solo rival uses wider lines, earlier steering anticipation and a more
+assertive braking profile through the same tyre, drivetrain and barrier physics
+as the player. Light contact is permitted; walls still scrub speed. Qualification
+measures actual checkpoint-complete runs, with resets and physics exploits
+rejected. See [rival qualification](docs/V655_RIVAL_QUALIFICATION.md).
+
 # V6.5.4 — Night Workshop
 
 The main menu now displays an interactive 3D Silvia beside the navigation. The
-pre-drive garage previews all four actual game models and updates paint, wheels,
+pre-drive garage previews all three current game models and updates paint, wheels,
 spoilers, bumpers and smoke colour as you customize them. Drag or use arrow keys
 to orbit, scroll to zoom, and use Front / Side / Rear / Reset for fixed views.
 The Smoke button previews your colour; split-screen players keep separate builds.
@@ -47,8 +60,8 @@ Choose **Solo Career**, **Solo**, **Split Screen**, or **Quick Race** before ent
 then choose your cars and tune them. Press **4** for Career, **1/2/3** to select other modes and
 **Enter** to launch; the mode cards also work with a mouse.
 
-The garage keeps four JDM car bodies: Nissan Silvia S14, Skyline GT-R R32,
-Toyota Supra A80 and Mazda RX-7 FD. The engine selector retains the original 2JZ
+The garage keeps three JDM car bodies: Nissan Silvia S14, Skyline GT-R R32
+and Mazda RX-7 FD. The engine selector retains the original 2JZ
 and adds the two deeper custom live profiles. Car body selection retains its own
 appearance and approximate weight. Engine/handling tuning is shared by the
 split-screen session. Removed-engine saves migrate to the player's 2JZ tune or

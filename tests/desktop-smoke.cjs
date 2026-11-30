@@ -55,7 +55,7 @@ let win;
   await customize('lobby-paint','#426b9f','input');await customize('lobby-wheels','dish');await customize('lobby-spoiler','gt');await customize('lobby-frontBumper','drift');await customize('lobby-smokeColor','#b971ed','input');
   menu=await menuWait(s=>s.showroom.paint==='426b9f'&&s.showroom.spoiler&&s.showroom.frontBumper&&s.showroom.smoke==='b971ed');assert.equal(menu.builds[0].paint,'#426b9f');assert.equal(menu.builds[0].spoiler,'gt');
   await evaluate(`document.getElementById('garage-car-stage').scrollIntoView({block:'center'});void 0;`);await delay(250);if(process.env.DD_MENU_CAPTURE_DIR){await customize('lobby-wheels','five');await customize('lobby-spoiler','factory');await customize('lobby-frontBumper','factory');}await capture('live-garage');
-  for(const car of ['fd','r34','supra','s14']){await customize('lobby-car1',car);await menuWait(s=>s.showroom.id===car&&s.builds[0].id===car);}
+  for(const car of ['fd','r34','s14']){await customize('lobby-car1',car);await menuWait(s=>s.showroom.id===car&&s.builds[0].id===car);}
   await evaluate(`window.__DD_SMOKE.chooseLobbyMode('split');void 0;`);await customize('lobby-slot','1');
   const firstPaint=(await evaluate('window.__DD_SMOKE.snapshot()')).builds[0].paint;await customize('lobby-paint','#e2a15c','input');
   menu=await menuWait(s=>s.showroom.paint==='e2a15c'&&s.builds[1].paint==='#e2a15c');assert.equal(menu.builds[0].paint,firstPaint);
