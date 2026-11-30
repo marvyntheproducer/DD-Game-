@@ -27,7 +27,7 @@ Known career and preset routes also receive a whole-route control choice, valida
 
 ## Scope and limits
 
-The tuned policies apply above 400 hp. Lower-power builds retain the existing V6.5.5 map calibration. Unexpected maps and deliberate same-road reversals retain the generic bounded planner. The qualification also includes composed career routes, matching engine signatures, higher-power Street/Drift builds, checkpoint regressions, overtaking, catch-up, traffic and the native engine-audio checks.
+The tuned policies apply above 400 hp. Lower-power builds retain the existing V6.5.5 map calibration. Unexpected maps and unqualified same-road reversals retain the generic bounded planner. A qualified whole-route controller can retain that generic turnaround geometry with its validated control settings. The qualification also includes composed career routes, matching engine signatures, higher-power Street/Drift builds, checkpoint regressions, overtaking, catch-up, traffic and the native engine-audio checks.
 
 This is offline controller calibration, not a neural network training system. Results cover the listed conditions; they do not prove optimal driving on every possible custom tune or race route.
 

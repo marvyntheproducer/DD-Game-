@@ -102,3 +102,12 @@ test('whole-race policy keys distinguish branches, endpoints and route length',(
   const copy=route.map(p=>({...p}));copy[replacement.edge===6?1:2]=replacement;assert.notEqual(R.courseKey(copy),key);
  }
 });
+
+test('qualified whole-route controls survive generic turnaround geometry while different routes remain generic',()=>{
+ const source=fs.readFileSync(new URL('../Drift Drive/rival-core.js',import.meta.url),'utf8'),atlas=JSON.parse(source.match(/const trainedMap=(.*);\n\/\/ END TRAINED MAP PROFILES/)[1]),courses=JSON.parse(source.match(/const trainedCourses=(.*);\n\/\/ END TRAINED COURSE POLICIES/)[1]);
+ const key=Object.keys(courses.routes.drift).find(k=>k.startsWith('route:31266:')),[,length,x,z,endX,endZ,...sequence]=key.split(':').map((v,i)=>i?Number(v):v),edge=sequence[0];
+ const route=[{x,z,edge,distance:0},{x:x+10,z,edge,distance:10},{x,z,edge,distance:20},...sequence.slice(1).map((edge,i)=>({x:x+i+2,z,edge,distance:30+i*10}))];Object.assign(route.at(-1),{x:endX,z:endZ,distance:length});
+ assert.equal(R.courseKey(route),key);const edges=atlas.lengths.map((length,i)=>({length,a:i,b:i+1,s:i*2,n:2})),rx=edges.flatMap((_,i)=>[i*1000,i*1000+100]),rz=rx.map(()=>0),profile=courses.profiles[courses.routes.drift[key]],tune={hp:600,torque:700,boost:20,handling:'drift'},result=R.mapProfiles(route,edges,rx,rz,tune);
+ assert.ok(result);for(const config of result)for(const [name,value]of Object.entries(profile.settings))assert.equal(config[name],value);
+ const changed=route.map(p=>({...p}));changed.at(-1).distance+=5;assert.equal(R.mapProfiles(changed,edges,rx,rz,tune),null);edges[0].length+=10;assert.equal(R.mapProfiles(route,edges,rx,rz,tune),null);
+});

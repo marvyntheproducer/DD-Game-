@@ -17,13 +17,15 @@ function courseKey(route){if(!route.length)return "";const a=route[0],b=route.at
 const blendConfig=(a,b,t)=>Object.fromEntries(Object.keys(defaults).map(k=>[k,typeof a[k]==='number'?a[k]+(b[k]-a[k])*t:t<.5?a[k]:b[k]]));
 function mapProfiles(route,edges,rx,rz,tune={}){
  if(!calibrationEnabled||edges.length!==trainedMap.lengths.length||edges.some((e,i)=>Math.round(e.length)!==trainedMap.lengths[i]))return null;
- // Deliberate out-and-backs need a new qualification, not a forward profile
- // applied to both directions of the same edge. Keep the proven generic turn.
- for(let i=1;i<route.length-1;i++){const a=route[i-1],p=route[i],b=route[i+1];if(a.edge===b.edge&&Number.isInteger(a.edge)){const ax=p.x-a.x,az=p.z-a.z,bx=b.x-p.x,bz=b.z-p.z;if(ax*bx+az*bz<-.5*Math.hypot(ax,az)*Math.hypot(bx,bz))return null;}}
- const groups=[];for(let i=0;i<route.length;i++){const edge=Number.isInteger(route[i].edge)?route[i].edge:route[i-1]?.edge??route[i+1]?.edge;if(!edges[edge])return null;let run=groups.at(-1);if(!run||run.edge!==edge){run={edge,start:i,end:i};groups.push(run);}else run.end=i;}
  const mode=tune.handling==='drift'?'drift':'street',paceRoutes=Number(tune.hp)>400?(trainedPace.routes[mode]||{}):{};
  const course=Number(tune.hp)>400?trainedCourses.profiles[trainedCourses.routes[mode]?.[courseKey(route)]]:null;
- const cfg=(name,id)=>{const config={...defaults,...trainedMap.profiles[name],...(paceEnabled&&course?.mapPace!==false?trainedPace.profiles[paceRoutes[id]]:{}),...(paceEnabled?course?.settings:{}),...mapOverrides};if(Number(tune.torque)*(1+.035*Number(tune.boost||0))>1500&&!config.driveMode)Object.assign(config,{gearForce:true,driveMode:1,drivePhysical:true,pedalCap:true,turnTraction:true});return config;},out=route.map(()=>({...defaults}));
+ const adapt=config=>{if(Number(tune.torque)*(1+.035*Number(tune.boost||0))>1500&&!config.driveMode)Object.assign(config,{gearForce:true,driveMode:1,drivePhysical:true,pedalCap:true,turnTraction:true});return config;};
+ const cfg=(name,id)=>adapt({...defaults,...trainedMap.profiles[name],...(paceEnabled&&course?.mapPace!==false?trainedPace.profiles[paceRoutes[id]]:{}),...(paceEnabled?course?.settings:{}),...mapOverrides});
+ // A qualified whole-route controller can use generic turnaround geometry;
+ // unqualified reversals must not inherit a forward-only road policy.
+ for(let i=1;i<route.length-1;i++){const a=route[i-1],p=route[i],b=route[i+1];if(a.edge===b.edge&&Number.isInteger(a.edge)){const ax=p.x-a.x,az=p.z-a.z,bx=b.x-p.x,bz=b.z-p.z;if(ax*bx+az*bz<-.5*Math.hypot(ax,az)*Math.hypot(bx,bz))return paceEnabled&&course?route.map(()=>adapt({...defaults,...course.settings,...mapOverrides})):null;}}
+ const groups=[];for(let i=0;i<route.length;i++){const edge=Number.isInteger(route[i].edge)?route[i].edge:route[i-1]?.edge??route[i+1]?.edge;if(!edges[edge])return null;let run=groups.at(-1);if(!run||run.edge!==edge){run={edge,start:i,end:i};groups.push(run);}else run.end=i;}
+ const out=route.map(()=>({...defaults}));
  for(const run of groups){const e=edges[run.edge],nearest=p=>{let best=Infinity,at=0;for(let k=0;k<e.n;k++){const d=(p.x-rx[e.s+k])**2+(p.z-rz[e.s+k])**2;if(d<best){best=d;at=k;}}return at;};
   const forward=nearest(route[run.end])>=nearest(route[run.start]),name=trainedMap.routes['edge-'+run.edge+'-'+(forward?'forward':'reverse')]||'baseline',config=cfg(name,'edge-'+run.edge+'-'+(forward?'forward':'reverse'));for(let i=run.start;i<=run.end;i++)out[i]=config;
  }
