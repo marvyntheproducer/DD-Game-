@@ -10648,7 +10648,7 @@ function shiftRivalForPower(c,target,speed){
  if(c.shiftT>0||c.shiftCooldown>0||c.gear<1||!c.contact||c.inp.hb||c.inp.clutch)return;
  if(c.inp.brk>.1||target-speed<1){updateAutoShift(c);return;}
  const wheel=Math.max(speed/R,Math.min(Math.abs(c.wR),speed/R*1.22)),force=g=>{const ratio=ratioOf(g),rpm=wheel*ratio*RAD2RPM;return {rpm,value:engineTorque(Math.max(IDLE,rpm),Math.max(.45,c.spool))*ratio*.85/R};};
- const current=force(c.gear);let best=c.gear,value=current.value;
+ const current=force(c.gear);if(c.gear<P.gears&&(c.rpm>P.redline-250||current.rpm>P.redline-250)){const higher=force(c.gear+1);if(higher.rpm>Math.max(IDLE+700,P.spoolRPM*.8)&&higher.rpm<P.redline-300){shift(c,1);return;}}let best=c.gear,value=current.value;
  for(const gear of [c.gear-1,c.gear+1]){if(gear<1||gear>P.gears)continue;const next=force(gear);if(gear<c.gear&&Math.abs(c.wR*R-c.vx)/Math.max(3,speed)>.22)continue;if(next.rpm<Math.max(IDLE+700,P.spoolRPM*.65)||next.rpm>P.redline-300)continue;
   if(next.value>value*(gear<c.gear?1.10:1.07)){best=gear;value=next.value;}}
  if(best!==c.gear)shift(c,Math.sign(best-c.gear));else updateAutoShift(c);
