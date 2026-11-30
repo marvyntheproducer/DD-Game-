@@ -494,22 +494,22 @@ test('custom tyre smoke uses the chosen colour while grass remains natural and s
   g.setSplit(false);g.updSmoke(10);g.updSmoke(0);assert.ok(g.smokeState.alpha.every(a=>a===0));
 });
 
-test('V5 garage contains only four JDM legends with distinct finite body geometry',()=>{
-  assert.deepEqual(Object.keys(g.JDM_CARS),['s14','r34','supra','fd']);const counts=[];
+test('garage contains only the three supported JDM legends with distinct finite body geometry',()=>{
+  assert.deepEqual(Object.keys(g.JDM_CARS),['s14','r34','fd']);const counts=[];
   for(const id of Object.keys(g.JDM_CARS)){
     const c=g.makeCar(g.JDM_CARS[id].color,{},id,0);let triangles=0;
     c.root.traverse(o=>{if(o.isMesh){assert.ok(o.geometry.attributes.position.array.every(Number.isFinite));triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
     c.root.traverse(o=>{if(o.isMesh&&o.material===c.paint){assert.ok(o.geometry.attributes.color);assert.equal(o.geometry.attributes.color.count,o.geometry.attributes.position.count);}});
     assert.equal(c.carId,id);assert.ok(c.factorySpoiler);assert.ok(c.frontPlate);assert.ok(triangles<(c.root.userData.approvedBlueprint?130000:18000));counts.push(triangles);g.scene.remove(c.root);
   }
-  assert.equal(new Set(counts).size,4);assert.ok(g.ENGINE_PROFILES[g.JDM_CARS.fd.engine]);assert.equal(g.selectVehicle(0,'toString'),false);
+  assert.equal(new Set(counts).size,3);assert.ok(g.ENGINE_PROFILES[g.JDM_CARS.fd.engine]);assert.equal(g.selectVehicle(0,'toString'),false);
 });
 test('V5 pre-start garage selects bodies, saves per-car appearance and keeps the simulation paused',()=>{
   g.setStarted(false);g.race.active=false;g.setSplit(false);const hud=g.cars[0].hud,distance=g.cruiseProgress.distance;
   assert.equal(g.chooseLobbyMode('split'),true);assert.equal(g.state.started,false);
   assert.equal(g.selectVehicle(0,'r34'),true);assert.equal(g.cars[0].carId,'r34');assert.equal(g.P.engine,'JZ2Tour');assert.equal(g.cars[0].hud,hud);
   const old=g.cars[0],flame=old.fxFlame.children[0].geometry;let disposed=0;flame.addEventListener('dispose',()=>disposed++);
-  g.applyPlayerBuild(old,{paint:'#447799',spoiler:'gt'});g.selectVehicle(0,'supra');assert.equal(old.root.parent,null);assert.equal(disposed,0);
+  g.applyPlayerBuild(old,{paint:'#447799',spoiler:'gt'});g.selectVehicle(0,'fd');assert.equal(old.root.parent,null);assert.equal(disposed,0);
   g.selectVehicle(0,'r34');assert.equal(g.cars[0].build.paint,'#447799');assert.equal(g.cars[0].build.spoiler,'gt');
   assert.equal(JSON.parse(context.localStorage.getItem('dd-garage-v5')).ids[0],'r34');assert.equal(g.cruiseProgress.distance,distance);assert.equal(g.state.started,false);
 });
@@ -874,7 +874,7 @@ test('V6.2 pro rival completes career, Quick Race, multi-lap and high-power drif
  g.endRace();g.setSplit(false);g.setStarted(true);const saved={...g.P};g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset('street');g.P.mass=1250;const perf=context.performance;let now=0;context.performance={now:()=>now};
  function qualify(event,preset=false){if(preset)g.presetCourse(event.id);else g.configureCareerRoute(event);g.startRace({rival:true});now+=3001;g.updRace();g.placeCar(g.cars[0],-6800,6000,0);g.cars[0].frozen=true;const bot=g.soloCareer.rival;let maximumBoost=0,spinSeconds=0,steerTravel=0,lastSteer=0,slideSeconds=0;
   const seconds=Math.ceil(Math.max(720,g.careerPar()*(g.race.loop?g.race.laps:1)*1.6));for(let k=0;k<seconds*240&&!g.race.players[1].done;k++){now+=1000/240;g.stepPlayers(1/240,now);maximumBoost=Math.max(maximumBoost,bot.assistAx||0);if(bot.ai.controlledSlide)slideSeconds+=1/240;if(k%8===0){steerTravel+=Math.abs(bot.steer-lastSteer);lastSteer=bot.steer;}if(Math.hypot(bot.vwx,bot.vwz)>8&&Math.abs(Math.atan2(bot.vy,Math.max(.1,bot.vx)))>1.05)spinSeconds+=1/240;if(k%4===0)g.updRace();if(bot.ai.recoveries>2)break;}
-  assert.equal(g.race.players[1].done,true,event.id+' · '+g.race.players[1].next+'/'+g.race.total+' · recoveries '+bot.ai.recoveries+' · budget '+seconds+'s');assert.ok(bot.ai.recoveries<=1,event.id+' recoveries');assert.equal(maximumBoost,0,event.id+' hidden power assistance');if(!preset&&['ren-run','aya-run','sora-run'].includes(event.id))assert.ok(spinSeconds<.5,event.id+' spin time '+spinSeconds);if(!preset&&g.P.hp<400){const v63={'ren-run':72.1542,'aya-run':126.1708,'sora-run':115.8208},travel={'ren-run':14.6396,'aya-run':22.5962,'sora-run':10.7433};if(v63[event.id]){assert.ok(g.race.players[1].time<v63[event.id],event.id+' faster than V6.3');assert.ok(steerTravel<travel[event.id]*.7,event.id+' gradual steering '+steerTravel);console.log('V6.4 steering',event.id,steerTravel.toFixed(2)+'rad vs V6.3 '+travel[event.id]+'rad', 'controlled slide',slideSeconds.toFixed(2)+'s');}}const before=g.P.hp<400?{'ren-run':85.6708,'aya-run':139.21,'sora-run':135.98}:{'ren-run':92.0042,'sora-run':135.3708};if(!preset&&before[event.id]){assert.ok(g.race.players[1].time<before[event.id]*.99,event.id+' pace improvement '+g.race.players[1].time);console.log('V6.2 pace',event.id,g.race.players[1].time.toFixed(2)+'s vs V6.1 '+before[event.id]+'s');}g.endRace();}
+  assert.equal(g.race.players[1].done,true,event.id+' · '+g.race.players[1].next+'/'+g.race.total+' · recoveries '+bot.ai.recoveries+' · budget '+seconds+'s');assert.ok(bot.ai.recoveries<=1,event.id+' recoveries');assert.equal(maximumBoost,0,event.id+' hidden power assistance');if(!preset&&['ren-run','aya-run','sora-run'].includes(event.id))assert.ok(spinSeconds<.5,event.id+' spin time '+spinSeconds);if(!preset&&g.P.hp<400){const v63={'ren-run':72.1542,'aya-run':126.1708,'sora-run':115.8208},travel={'ren-run':14.6396,'aya-run':22.5962,'sora-run':10.7433};if(v63[event.id]){const v64={'ren-run':67.81,'aya-run':111.57,'sora-run':114.85};assert.ok(g.race.players[1].time<v64[event.id]-.1,event.id+' faster than V6.4');assert.ok(g.race.players[1].time<v63[event.id],event.id+' faster than V6.3');assert.ok(steerTravel<travel[event.id]*.7,event.id+' gradual steering '+steerTravel);console.log('V6.4 steering',event.id,steerTravel.toFixed(2)+'rad vs V6.3 '+travel[event.id]+'rad', 'controlled slide',slideSeconds.toFixed(2)+'s');}}const before=g.P.hp<400?{'ren-run':85.6708,'aya-run':139.21,'sora-run':135.98}:{'ren-run':92.0042,'sora-run':135.3708};if(!preset&&before[event.id]){assert.ok(g.race.players[1].time<before[event.id]*.99,event.id+' pace improvement '+g.race.players[1].time);console.log('V6.2 pace',event.id,g.race.players[1].time.toFixed(2)+'s vs V6.1 '+before[event.id]+'s');}g.endRace();}
  for(const event of g.CC.events.filter(e=>e.rival))qualify(event);for(const id of ['highway','mountain','coast','tunnel'])qualify({id},true);
  g.applyHandlingPreset('drift');Object.assign(g.P,{hp:600,torque:700,boost:20});for(const id of ['ren-run','sora-run'])qualify(g.careerEvent(id));
  Object.assign(g.P,saved);context.performance=perf;g.setStarted(false);
@@ -981,4 +981,13 @@ test('approved RX-7 and R32 replace their slots without changing car physics or 
   assert.ok(c.factorySpoiler.children.length);assert.ok(c.jdm.children.length===0);
  }
  assert.match(g.JDM_CARS.r34.name,/R32/);g.setStarted(false);g.selectVehicle(0,'s14');
+});
+
+
+test('retired Supra saves migrate both player slots and cosmetics without overwriting supported builds or engine tuning',()=>{
+ const garage={ids:['supra','supra'],names:['Driver A','Driver B']},builds={'0-supra':{paint:'#123456',wheels:'dish'},'1-supra':{paint:'#654321'},'1-r34':{paint:'#aabbcc',spoiler:'gt'}};
+ const f=loadGame(undefined,{'dd-garage-v5':JSON.stringify(garage),'dd-vehicle-builds-v5':JSON.stringify(builds),s14tune:JSON.stringify({engine:'JZStroker',hp:370,mass:1490,cameraRevision:'v4-original'})});
+ assert.deepEqual(Array.from(f.game.garage.ids),['s14','r34']);assert.deepEqual(Array.from(f.game.garage.names),garage.names);assert.equal(f.game.P.engine,'JZStroker');assert.equal(f.game.P.hp,370);assert.equal(f.game.P.mass,1250);
+ const stored=JSON.parse(f.context.localStorage.getItem('dd-vehicle-builds-v5'));assert.deepEqual(stored['0-s14'],builds['0-supra']);assert.deepEqual(stored['1-r34'],builds['1-r34']);assert.deepEqual(JSON.parse(f.context.localStorage.getItem('dd-garage-v5')).ids,['s14','r34']);assert.equal(f.game.selectVehicle(0,'supra'),false);
+ const again=loadGame(undefined,Object.fromEntries(['dd-garage-v5','dd-vehicle-builds-v5','s14tune'].map(key=>[key,f.context.localStorage.getItem(key)])));assert.equal(again.game.P.mass,1250);assert.equal(again.game.P.hp,370);assert.deepEqual(Array.from(again.game.garage.ids),['s14','r34']);
 });
