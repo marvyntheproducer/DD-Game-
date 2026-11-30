@@ -1,0 +1,83 @@
+name: Rival composed-race laboratory
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'Drift Drive/rival-core.js'
+      - 'Drift Drive/index.html'
+      - 'tools/benchmark-rival.mjs'
+      - 'tools/calibrate-rival-courses.mjs'
+      - 'tools/rival-v656-courses.json'
+      - 'docs/benchmarks/v656-courses-training.json'
+      - '.github/workflows/rival-courses.yml'
+permissions:
+  contents: read
+concurrency:
+  group: rival-courses-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  races:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        tune: [street, drift]
+        power: [450, 600, 850]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Run identical-power V6.5.5 reference races
+        run: |
+          mkdir -p course-training
+          node tools/benchmark-rival.mjs --courses --ref=467fd4c --power=${{ matrix.power }} --tune=${{ matrix.tune }} --allow-rejected --out=course-training/before-${{ matrix.tune }}-${{ matrix.power }}.json
+      - name: Train or qualify the actual composed race driver
+        shell: bash
+        run: |
+          if [ -f docs/benchmarks/v656-courses-training.json ]; then
+            node tools/benchmark-rival.mjs --courses --power=${{ matrix.power }} --tune=${{ matrix.tune }} --out=course-training/qualified-${{ matrix.tune }}-${{ matrix.power }}.json
+          else
+            node tools/benchmark-rival.mjs --courses --power=${{ matrix.power }} --tune=${{ matrix.tune }} --allow-rejected --variants=tools/rival-v656-courses.json --out=course-training/sweep-${{ matrix.tune }}-${{ matrix.power }}.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rival-Courses-${{ matrix.tune }}-${{ matrix.power }}
+          path: course-training/*.json
+          retention-days: 30
+  collect:
+    needs: races
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Rival-Courses-*
+          path: course-training
+          merge-multiple: true
+      - name: Select or qualify whole-race policies
+        shell: bash
+        run: |
+          if [ -f docs/benchmarks/v656-courses-training.json ]; then
+            node tools/calibrate-rival-courses.mjs --qualify
+          else
+            node tools/calibrate-rival-courses.mjs
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rival-Composed-Race-Evidence
+          path: |
+            docs/benchmarks/v656-courses-*.json
+            course-training/course-data.json
+          if-no-files-found: error
+          retention-days: 30

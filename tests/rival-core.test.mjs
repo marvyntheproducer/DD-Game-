@@ -82,3 +82,15 @@ test('map calibration selects direction and junction approaches, fills node anch
  assert.equal(R.mapProfiles([r[0],r[1],{...r[0],distance:200}],edges,rx,rz),null,'deliberate reversals must not reuse the forward profile');
  edges[0].length+=10;assert.equal(R.mapProfiles(r,edges,rx,rz),null);
 });
+
+test('high-power policies are tune-specific and leave matched engine data unchanged',()=>{
+ const text=fs.readFileSync(new URL('../Drift Drive/rival-core.js',import.meta.url),'utf8'),atlas=JSON.parse(text.match(/const trainedMap=(.*);\n\/\/ END TRAINED MAP PROFILES/)[1]),pace=JSON.parse(text.match(/const trainedPace=(.*);\n\/\/ END TRAINED PACE POLICIES/)[1]);
+ const edges=atlas.lengths.map((length,i)=>({length,a:i,b:i+1,s:i*2,n:2})),rx=edges.flatMap((_,i)=>[i*1000,i*1000+100]),rz=rx.map(()=>0);
+ for(const mode of ['street','drift']){
+  const id=Object.keys(pace.routes[mode]).find(id=>id.startsWith('edge-')&&pace.routes[mode][id]!=='v655');assert.ok(id,mode+' has trained edge policies');
+  const [,edgeText,direction]=id.split('-'),edge=Number(edgeText),x=rx[edge*2],route=[{x,z:0,edge,distance:0},{x:x+100,z:0,edge,distance:100}];if(direction==='reverse')route.reverse().forEach((p,i)=>p.distance=i*100);
+  const tune={hp:600,handling:mode,torque:700,boost:20},signature=JSON.stringify(tune),config=R.mapProfiles(route,edges,rx,rz,tune)[0],expected={...R.settings,...atlas.profiles[atlas.routes[id]],...pace.profiles[pace.routes[mode][id]]};
+  for(const key of Object.keys(R.settings))assert.equal(config[key],expected[key],mode+' '+key);assert.equal(JSON.stringify(tune),signature);
+  const standard=R.mapProfiles(route,edges,rx,rz,{...tune,hp:400})[0],old={...R.settings,...atlas.profiles[atlas.routes[id]]};for(const key of Object.keys(R.settings))assert.equal(standard[key],old[key],'lower-power '+mode+' '+key);
+ }
+});
