@@ -1,3 +1,16 @@
+# V6.5.6 — matched-power rival control
+
+The high-power rival now has engine-RPM-aware racing shifts, physical low-speed
+traction control, earlier corner previews and calibrated continuous lines.
+Street and Drift use separate road policies. Complete career/preset races also
+receive a validated whole-route choice so faster isolated corners do not make
+the complete race slower. Player and rival keep the same mechanical tune.
+
+The matched 600 hp map tests measure 3.6–4.6% less elapsed time; whole-race
+calibration is about 0.6–0.7% quicker overall. **The 10% target was not reached.**
+Qualification retains all checkpoints and normal wall/tyre/drivetrain losses.
+See [method, conditions and evidence](docs/V656_RIVAL_QUALIFICATION.md).
+
 # V6.5.5 — Corner attack
 
 The Supra has been retired. Existing Supra selections migrate to the Silvia

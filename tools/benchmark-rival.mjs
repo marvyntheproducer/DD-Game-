@@ -4,7 +4,7 @@ import {loadGame} from '../tests/game-harness.mjs';
 const opts=Object.fromEntries(process.argv.slice(2).map(a=>{const i=a.indexOf('=');return i<0?[a.replace(/^--/,''),true]:[a.slice(2,i),a.slice(i+1)];}));
 const read=(file)=>opts.ref?execFileSync('git',['show',opts.ref+':'+file],{maxBuffer:8*1024*1024}).toString():fs.readFileSync(file,'utf8');
 const html=read('Drift Drive/index.html'),rivalSource=read('Drift Drive/rival-core.js'),{game:g,context}=loadGame(html);vm.runInContext(rivalSource,context);const R=context.window.RIVAL_CORE;
-g.boot();g.setStarted(true);g.setSplit(false);g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset(opts.tune==='drift'?'drift':'street');g.P.mass=1250;if(opts.power)Object.assign(g.P,{hp:+opts.power,torque:700,boost:20});
+g.boot();g.setStarted(true);g.setSplit(false);g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset(opts.tune==='drift'?'drift':'street');g.P.mass=1250;if(opts.power)Object.assign(g.P,{hp:+opts.power,torque:Number(opts.torque||700),boost:Number(opts.boost||20)});
 if(opts.variant&&R.configure)R.configure(JSON.parse(opts.variant));
 let now=0;context.performance={now:()=>now};const ar=g.arrays,cases=[];
 function point(edge,d){const e=g.EDGES[edge];let i=0;while(i<e.n-1&&e.arc[i]<d)i++;return {x:ar.RX[e.s+i],z:ar.RZ[e.s+i],edge};}

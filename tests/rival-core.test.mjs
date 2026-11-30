@@ -94,3 +94,11 @@ test('high-power policies are tune-specific and leave matched engine data unchan
   const standard=R.mapProfiles(route,edges,rx,rz,{...tune,hp:400})[0],old={...R.settings,...atlas.profiles[atlas.routes[id]]};for(const key of Object.keys(R.settings))assert.equal(standard[key],old[key],'lower-power '+mode+' '+key);
  }
 });
+
+test('whole-race policy keys distinguish branches, endpoints and route length',()=>{
+ const route=[{x:0,z:0,distance:0,edge:2},{x:10,z:3,distance:12,edge:5},{x:20,z:0,distance:24,edge:8}],key=R.courseKey(route);
+ assert.equal(R.courseKey(route.map(p=>({...p}))),key);assert.equal(R.courseKey([]),'');
+ for(const replacement of [{...route[1],edge:6},{...route[2],x:23},{...route[2],distance:27}]){
+  const copy=route.map(p=>({...p}));copy[replacement.edge===6?1:2]=replacement;assert.notEqual(R.courseKey(copy),key);
+ }
+});
