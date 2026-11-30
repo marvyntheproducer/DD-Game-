@@ -18,10 +18,12 @@ concurrency:
 jobs:
   physical-runs:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
+        tune: [street, drift]
+        entry: [0, 100]
         shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
@@ -32,24 +34,23 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Drive the map with the real physics
+      - name: Reproduce V6.5.5 with the same high-power tune
+        run: |
+          mkdir -p rival-training
+          node tools/benchmark-rival.mjs --ref=467fd4c --power=600 --tune=${{ matrix.tune }} --entry-kmh=${{ matrix.entry }} --allow-rejected --shard=${{ matrix.shard }}/4 --out=rival-training/before-${{ matrix.tune }}-${{ matrix.entry }}-${{ matrix.shard }}.json
+      - name: Test driving policies or requalify the selected driver
         shell: bash
         run: |
-          mkdir -p .rival-training
-          node tools/benchmark-rival.mjs --ref=467fd4c --entry-kmh=100 --shard=${{ matrix.shard }}/4 --out=.rival-training/rolling-before-${{ matrix.shard }}.json
           if [ -f docs/benchmarks/v656-training.json ]; then
-            node tools/benchmark-rival.mjs --shard=${{ matrix.shard }}/4 --out=.rival-training/qualified-${{ matrix.shard }}.json
-            node tools/benchmark-rival.mjs --entry-kmh=100 --shard=${{ matrix.shard }}/4 --out=.rival-training/rolling-qualified-${{ matrix.shard }}.json
-            node tools/benchmark-rival.mjs --tune=drift --power=600 --shard=${{ matrix.shard }}/4 --filter='edge-(17|29|33|34|47)-|junction-(8|19|31|35)-' --out=.rival-training/high-power-${{ matrix.shard }}.json
+            node tools/benchmark-rival.mjs --power=600 --tune=${{ matrix.tune }} --entry-kmh=${{ matrix.entry }} --shard=${{ matrix.shard }}/4 --out=rival-training/qualified-${{ matrix.tune }}-${{ matrix.entry }}-${{ matrix.shard }}.json
           else
-            node tools/benchmark-rival.mjs --allow-rejected --variants=tools/rival-v656-profiles.json --shard=${{ matrix.shard }}/4 --out=.rival-training/sweep-${{ matrix.shard }}.json
-            node tools/benchmark-rival.mjs --allow-rejected --entry-kmh=100 --variants=tools/rival-v656-profiles.json --shard=${{ matrix.shard }}/4 --out=.rival-training/rolling-sweep-${{ matrix.shard }}.json
+            node tools/benchmark-rival.mjs --power=600 --tune=${{ matrix.tune }} --entry-kmh=${{ matrix.entry }} --allow-rejected --variants=tools/rival-v656-profiles.json --shard=${{ matrix.shard }}/4 --out=rival-training/sweep-${{ matrix.tune }}-${{ matrix.entry }}-${{ matrix.shard }}.json
           fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rival-V656-Shard-${{ matrix.shard }}
-          path: .rival-training/*.json
+          name: Rival-V656-Run-${{ matrix.tune }}-${{ matrix.entry }}-${{ matrix.shard }}
+          path: rival-training/*.json
           overwrite: true
           retention-days: 30
   collect:
@@ -63,8 +64,8 @@ jobs:
           node-version: 24
       - uses: actions/download-artifact@v4
         with:
-          pattern: Rival-V656-Shard-*
-          path: .rival-training
+          pattern: Rival-V656-Run-*
+          path: rival-training
           merge-multiple: true
       - name: Select or requalify the combined driver
         shell: bash
@@ -75,11 +76,12 @@ jobs:
             node tools/calibrate-rival-v656.mjs
           fi
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: Rival-V656-Evidence
           path: |
             docs/benchmarks/v656-training.json
             docs/benchmarks/v656-qualified.json
-            .rival-training/pace-data.json
+            rival-training/pace-data.json
           if-no-files-found: error
           retention-days: 30
