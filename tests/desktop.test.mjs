@@ -41,7 +41,7 @@ test('desktop CSP permits the exact inline game scripts without eval or external
 });
 
 test('asset handler serves offline modules, GLB and WASM but cannot leave the game root',async()=>{
- for(const [url,type] of [['drift://game/','text/html'],['drift://game/engine-sim/core.wasm','application/wasm'],['drift://game/models/silvia-detail.glb','model/gltf-binary'],['drift://game/vendor/three.module.js','text/javascript']]){
+ for(const [url,type] of [['drift://game/','text/html'],['drift://game/engine-sim/core.wasm','application/wasm'],['drift://game/models/silvia-detail.glb','model/gltf-binary'],['drift://game/vendor/three.module.js','text/javascript'],['drift://game/ui/garage.css','text/css'],['drift://game/ui/s14-drift-loop.webm','video/webm'],['drift://game/ui/s14-drift-poster.webp','image/webp']]){
   const response=await assetResponse(game,{url,method:'GET'});assert.equal(response.status,200);assert.ok(response.headers.get('content-type').startsWith(type));assert.ok((await response.arrayBuffer()).byteLength>100);
  }
  const head=await assetResponse(game,{url:'drift://game/index.html',method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');
