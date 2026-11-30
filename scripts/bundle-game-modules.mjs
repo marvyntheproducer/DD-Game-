@@ -4,7 +4,7 @@ import path from 'node:path';
 const root=path.resolve(import.meta.dirname,'..'),game=path.join(root,'Drift Drive');
 const begin='// BEGIN BUNDLED VEHICLE AUDIO MODULES',end='// END BUNDLED VEHICLE AUDIO MODULES';
 export async function moduleBundle(){
-  const sources=await Promise.all(['silvia-model.js','live-engine-audio.js','controller-input.js'].map(name=>fs.readFile(path.join(game,name),'utf8')));
+  const sources=await Promise.all(['silvia-model.js','live-engine-audio.js','controller-input.js','garage-showroom.js'].map(name=>fs.readFile(path.join(game,name),'utf8')));
   return begin+'\n'+sources.map(s=>s.replace(/\r\n?/g,'\n').replace(/^import .*;\n/gm,'').replace(/^export /gm,'').replaceAll('import.meta.url','document.baseURI')).join('\n')+'\n'+end;
 }
 const file=path.join(game,'index.html'),html=(await fs.readFile(file,'utf8')).replace(/\r\n?/g,'\n'),bundle=await moduleBundle();

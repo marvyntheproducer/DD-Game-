@@ -28,3 +28,12 @@ test('loading progress follows real stage work and startup failures expose a wor
 test('career starts remain numbered and separated on a short desktop window map',async()=>{
  const {loadGame}=await import('./game-harness.mjs');const {game:g}=loadGame(),markers=g.careerMapMarkers(372,(x,z)=>[x,z]),mini=g.careerMapMarkers(200,(x,z)=>[x,z]);assert.equal(markers[2].x-markers[0].x,23);assert.equal(mini[2].x-mini[0].x,12);
 });
+
+
+test('cosmetic loading-video failure keeps the poster and cannot block game startup',()=>{
+ const html=fs.readFileSync(new URL('../Drift Drive/index.html',import.meta.url),'utf8'),script=html.match(/<script>([\s\S]*?)<\/script>/)[1],nodes=new Map(),handlers={};
+ const get=id=>{if(!nodes.has(id))nodes.set(id,{style:{},dataset:{},setAttribute(){},addEventListener(){}});return nodes.get(id);};
+ const c={window:{addEventListener:(name,fn)=>handlers[name]=fn},document:{getElementById:get},console:{error(){}},location:{reload(){}}};vm.createContext(c);vm.runInContext(script,c);
+ handlers.error({target:{id:'loading-film'}});assert.equal(get('loading-film').style.display,'none');assert.equal(get('load-retry').hidden,undefined);assert.equal(get('load-panel').dataset.failed,undefined);
+ handlers.error({target:{},message:'Missing critical game module'});assert.equal(get('load-panel').dataset.failed,'true');assert.equal(get('load-retry').hidden,false);
+});

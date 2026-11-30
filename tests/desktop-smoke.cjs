@@ -24,7 +24,7 @@ let win;
     console.log('Testing packaged ASAR:',appRoot);
   }else{game=await prepareDesktop();html=await fs.readFile(path.join(root,'Drift Drive/index.html'),'utf8');}
 
-  html=html.replace('\n</script>\n</body>',`\nwindow.__DD_SMOKE={selectEngine,replaceVehicle,startMode,setSplit,setSoloGraphics,openMainMenu,createAnalyser:(slot=0)=>{const a=AC.createAnalyser();a.fftSize=2048;cars[slot].au.engBus.connect(a);window.__DD_ANALYSER=a;},measure:()=>{const a=window.__DD_ANALYSER;if(!a)return 0;const d=new Float32Array(a.fftSize);a.getFloatTimeDomainData(d);return Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length);},snapshot:()=>({engine:P.engine,focused:document.hasFocus(),hidden:document.hidden,menuPage,controllers:controllerHub.frames.map(f=>f&&({index:f.index,armed:f.armed,held:f.held})),ready:window.gameReady,started,split,live:liveEngine&&{ready:liveEngine.ready,failed:liveEngine.failed,phase:liveEngine.phase,quality:liveEngine.quality,error:liveEngine.error,stats:liveEngine.stats},context:AC?.state,sampleRate:AC?.sampleRate,cars:cars.map(c=>({model:c.root.userData.model,detail:c.root.userData.detail,slot:c.playerSlot,throttle:c.inp.thr,steer:c.rawSteer,audio:!!c.au,recordedLayers:c.au?.layers??null,wheels:c.wheels.length})),modelTriangles:renderer.info.render.triangles,draws:renderer.info.render.calls})};\n</script>\n</body>`);
+  html=html.replace('\n</script>\n</body>',`\nwindow.__DD_SMOKE={showMenuPage,chooseLobbyMode,selectEngine,replaceVehicle,startMode,setSplit,setSoloGraphics,openMainMenu,createAnalyser:(slot=0)=>{const a=AC.createAnalyser();a.fftSize=2048;cars[slot].au.engBus.connect(a);window.__DD_ANALYSER=a;},measure:()=>{const a=window.__DD_ANALYSER;if(!a)return 0;const d=new Float32Array(a.fftSize);a.getFloatTimeDomainData(d);return Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length);},snapshot:()=>({showroom:menuShowroom&&{active:menuShowroom.active,id:menuShowroom.id,draws:menuShowroom.counters.draws,rebuilds:menuShowroom.counters.rebuilds,paint:menuShowroom.model?.paint.color.getHexString(),spoiler:menuShowroom.model?.bodyOptions?.spoiler.gt.visible,frontBumper:menuShowroom.model?.bodyOptions?.frontBumper.drift.visible,smoke:menuShowroom.smokeColor,canvasHost:renderer.domElement.parentElement?.id},builds:cars.map(c=>({id:c.carId,paint:c.build?.paint,spoiler:c.build?.spoiler})),engine:P.engine,focused:document.hasFocus(),hidden:document.hidden,menuPage,controllers:controllerHub.frames.map(f=>f&&({index:f.index,armed:f.armed,held:f.held})),ready:window.gameReady,started,split,live:liveEngine&&{ready:liveEngine.ready,failed:liveEngine.failed,phase:liveEngine.phase,quality:liveEngine.quality,error:liveEngine.error,stats:liveEngine.stats},context:AC?.state,sampleRate:AC?.sampleRate,cars:cars.map(c=>({model:c.root.userData.model,detail:c.root.userData.detail,slot:c.playerSlot,throttle:c.inp.thr,steer:c.rawSteer,audio:!!c.au,recordedLayers:c.au?.layers??null,wheels:c.wheels.length})),modelTriangles:renderer.info.render.triangles,draws:renderer.info.render.calls})};\n</script>\n</body>`);
   const bytes=Buffer.from(makeDesktopHTML(html));
   protocol.handle('drift',request=>new URL(request.url).pathname==='/index.html'?new Response(bytes,{headers:{'Content-Type':'text/html; charset=utf-8'}}):assetResponse(game,request));
   // CI has a software GPU. Bound its pixel/CPU budget so graphics emulation does
@@ -35,10 +35,35 @@ let win;
   win.webContents.on('render-process-gone',(_event,details)=>{throw new Error('Renderer stopped: '+details.reason);});
   installGameSession(session.defaultSession);
   const evaluate=code=>win.webContents.executeJavaScript(code,true);
+  const capture=async name=>{if(!process.env.DD_MENU_CAPTURE_DIR)return;await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');await delay(250);await fs.mkdir(process.env.DD_MENU_CAPTURE_DIR,{recursive:true});await fs.writeFile(path.join(process.env.DD_MENU_CAPTURE_DIR,name+'.png'),(await win.webContents.capturePage()).toPNG());};
   await win.loadURL('drift://game/index.html');
+  if(process.env.DD_MENU_CAPTURE_DIR){win.webContents.debugger.attach('1.3');await win.webContents.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});}
+  if(process.env.DD_MENU_CAPTURE_DIR){await delay(300);await capture('loading');}
   const deadline=Date.now()+240000;
   while(!(await evaluate('window.gameReady===true'))){if(Date.now()>deadline)throw new Error('Game startup timed out');await delay(1000);}
   if(process.env.DD_SMOKE_LOW_POWER==='1')await evaluate(`Object.defineProperty(navigator,'hardwareConcurrency',{value:4,configurable:true});window.__DD_SMOKE.setSoloGraphics('laptop');void 0;`);
+  const menuWait=async check=>{const end=Date.now()+15000;while(true){const value=await evaluate('window.__DD_SMOKE.snapshot()');if(check(value))return value;if(Date.now()>end)throw new Error('3D garage did not settle: '+JSON.stringify(value));await delay(150);}};
+  let menu=await menuWait(s=>s.showroom?.active&&s.showroom.id==='s14'&&s.showroom.draws>0);assert.equal(menu.showroom.canvasHost,'menu-car-stage');
+  if(process.env.DD_MENU_CAPTURE_DIR){
+    await evaluate(`window.__DD_SMOKE.showMenuPage('garage');void 0;`);
+    await evaluate(`{for(const [id,value]of [['lobby-car1','s14'],['lobby-paint','#dfe3e8'],['lobby-wheels','five'],['lobby-spoiler','factory'],['lobby-frontBumper','factory']]){const el=document.getElementById(id);el.value=value;el.dispatchEvent(new Event(id==='lobby-paint'?'input':'change',{bubbles:true}));}}window.__DD_SMOKE.showMenuPage('home');void 0;`);
+  }
+  await capture('main-menu');
+  await evaluate(`window.__DD_ORIGINAL_CANVAS=document.querySelector('#menu-car-stage canvas');window.__DD_SMOKE.showMenuPage('garage');void 0;`);
+  await menuWait(s=>s.showroom.canvasHost==='garage-car-stage');
+  const customize=async(id,value,type='change')=>evaluate(`{const input=document.getElementById('${id}');input.value='${value}';input.dispatchEvent(new Event('${type}',{bubbles:true}));}void 0;`);
+  await customize('lobby-paint','#426b9f','input');await customize('lobby-wheels','dish');await customize('lobby-spoiler','gt');await customize('lobby-frontBumper','drift');await customize('lobby-smokeColor','#b971ed','input');
+  menu=await menuWait(s=>s.showroom.paint==='426b9f'&&s.showroom.spoiler&&s.showroom.frontBumper&&s.showroom.smoke==='b971ed');assert.equal(menu.builds[0].paint,'#426b9f');assert.equal(menu.builds[0].spoiler,'gt');
+  await evaluate(`document.getElementById('garage-car-stage').scrollIntoView({block:'center'});void 0;`);await delay(250);if(process.env.DD_MENU_CAPTURE_DIR){await customize('lobby-wheels','five');await customize('lobby-spoiler','factory');await customize('lobby-frontBumper','factory');}await capture('live-garage');
+  for(const car of ['fd','r34','supra','s14']){await customize('lobby-car1',car);await menuWait(s=>s.showroom.id===car&&s.builds[0].id===car);}
+  await evaluate(`window.__DD_SMOKE.chooseLobbyMode('split');void 0;`);await customize('lobby-slot','1');
+  const firstPaint=(await evaluate('window.__DD_SMOKE.snapshot()')).builds[0].paint;await customize('lobby-paint','#e2a15c','input');
+  menu=await menuWait(s=>s.showroom.paint==='e2a15c'&&s.builds[1].paint==='#e2a15c');assert.equal(menu.builds[0].paint,firstPaint);
+  assert.equal(await evaluate(`document.querySelector('#garage-car-stage canvas')===window.__DD_ORIGINAL_CANVAS`),true);
+  await evaluate(`window.__DD_SMOKE.showMenuPage('home');void 0;`);await menuWait(s=>s.showroom.id==='s14'&&s.showroom.canvasHost==='menu-car-stage');
+  console.log('PASS: real 3D S14 menu, all garage cars, live paint/parts/smoke, isolated player builds and reused WebGL canvas.');
+  if(process.env.DD_MENU_CAPTURE_DIR){await win.webContents.debugger.sendCommand('Emulation.clearDeviceMetricsOverride');win.webContents.debugger.detach();}
+  if(process.env.DD_MENU_REVIEW_ONLY==='1'){assert.deepEqual(errors,[]);app.exit(0);return;}
   if(process.env.DD_SMOKE_RETRY==='1')await evaluate(`window.__DD_FAIL_COUNT=0;const NativeWorker=window.Worker;window.Worker=class{constructor(...args){if(window.__DD_FAIL_COUNT++===0)throw new Error('Simulated worker startup interruption');return new NativeWorker(...args);}};void 0;`);
   await evaluate('window.__DD_SMOKE.startMode(false);window.__DD_SMOKE.createAnalyser();');
   const audioDeadline=Date.now()+25000;while(!(await evaluate('window.__DD_SMOKE.snapshot().live?.ready'))){if(Date.now()>audioDeadline)throw new Error('Live engine did not recover: '+JSON.stringify(await evaluate('window.__DD_SMOKE.snapshot()')));await delay(250);}

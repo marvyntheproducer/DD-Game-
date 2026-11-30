@@ -1,3 +1,20 @@
+# V6.5.4 — Night Workshop
+
+The main menu now displays an interactive 3D Silvia beside the navigation. The
+pre-drive garage previews all four actual game models and updates paint, wheels,
+spoilers, bumpers and smoke colour as you customize them. Drag or use arrow keys
+to orbit, scroll to zoom, and use Front / Side / Rear / Reset for fixed views.
+The Smoke button previews your colour; split-screen players keep separate builds.
+
+A full-screen AI drift cinemagraph fills the loading screen, with real stage
+progress, retry handling and reduced-motion support. Its local WebM and poster
+are about 300 KB combined. The film stops decoding when the menu opens.
+The 3D studio reuses the game renderer, caps animation at 30 Hz and stops drawing
+when driving starts. Vehicle/engine/race behavior is retained.
+
+Asset locations, generation prompt and animation details are in
+[loading artwork provenance](design/loading-art/README.md).
+
 # V6.5.3 — approved RX-7 / R32 and three live engine voices
 
 The owner-approved RX-7 FD and Skyline R32 V2 are now playable alongside the
