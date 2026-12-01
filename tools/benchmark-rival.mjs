@@ -3,7 +3,12 @@ import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';i
 import {loadGame} from '../tests/game-harness.mjs';
 const opts=Object.fromEntries(process.argv.slice(2).map(a=>{const i=a.indexOf('=');return i<0?[a.replace(/^--/,''),true]:[a.slice(2,i),a.slice(i+1)];}));
 const read=(file)=>opts.ref?execFileSync('git',['show',opts.ref+':'+file],{maxBuffer:8*1024*1024}).toString():fs.readFileSync(file,'utf8');
-const html=read('Drift Drive/index.html'),rivalSource=read('Drift Drive/rival-core.js'),{game:g,context}=loadGame(html);vm.runInContext(rivalSource,context);const R=context.window.RIVAL_CORE;
+let html=read('Drift Drive/index.html');
+// Driver comparisons against old releases must use the same physical hardware
+// ceilings. Opt-in and recorded: the original release otherwise stays untouched.
+const hardwareCaps=opts['match-hardware']?{hp:1000,torque:1382.4}:null;
+if(hardwareCaps){if(!html.includes('return Math.min(torque,'))throw Error('Unknown torque function; cannot match hardware safely');html=html.replace('return Math.min(torque,','return Math.min(torque,1382.4,1000*745.7/Math.max(rpm/RAD2RPM,500/RAD2RPM),');}
+const rivalSource=read('Drift Drive/rival-core.js'),{game:g,context}=loadGame(html);vm.runInContext(rivalSource,context);const R=context.window.RIVAL_CORE;
 g.boot();g.setStarted(true);g.setSplit(false);g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset(opts.tune==='drift'?'drift':'street');g.P.mass=1250;if(opts.power)Object.assign(g.P,{hp:+opts.power,torque:Number(opts.torque||700),boost:Number(opts.boost||20)});
 if(opts.variant&&R.configure)R.configure(JSON.parse(opts.variant));
 let now=0;context.performance={now:()=>now};const ar=g.arrays,cases=[];
@@ -12,7 +17,7 @@ for(let edge=0;edge<g.EDGES.length;edge++){const e=g.EDGES[edge],start=Math.min(
 for(let node=0;node<g.world.NODES.length;node++){const arms=g.EDGES.map((e,index)=>({e,index})).filter(({e})=>e.a===node||e.b===node);for(const a of arms)for(const b of arms)if(a!==b){const at=({e,index})=>point(index,e.a===node?Math.min(180,e.length*.35):e.length-Math.min(180,e.length*.35));cases.push({id:'junction-'+node+'-'+a.index+'-'+b.index,kind:'junction',cps:[at(a),{x:g.world.NODES[node][0],z:g.world.NODES[node][1],node},at(b)]});}}
 if(opts.courses){cases.length=0;for(const event of g.CC.events.filter(e=>e.rival)){g.configureCareerRoute(event);cases.push({id:'career-'+event.id,kind:'career',cps:g.race.cps.map(p=>({...p})),loop:g.race.loop,laps:g.race.laps});}for(const id of ['highway','mountain','coast','tunnel']){g.presetCourse(id);cases.push({id:'preset-'+id,kind:'preset',cps:g.race.cps.map(p=>({...p})),loop:g.race.loop,laps:g.race.laps});}}
 const [shard,total]=(opts.shard||'0/1').split('/').map(Number),selected=cases.filter((c,i)=>i%total===shard&&(!opts.kind||c.kind===opts.kind)&&(!opts.filter||new RegExp(opts.filter).test(c.id))).slice(0,opts.limit?+opts.limit:Infinity);
-const output=path.resolve(opts.out||'/tmp/rival-benchmark.json'),report={version:1,source:{ref:opts.ref||'working-tree',htmlSha256:createHash('sha256').update(html).digest('hex'),rivalSha256:createHash('sha256').update(rivalSource).digest('hex')},tune:{...g.P},start:{kmh:Number(opts['entry-kmh']||0),gear:Number(opts['entry-kmh'])>0?3:1},inventory:{edges:g.EDGES.length,nodes:g.world.NODES.length,cases:cases.length,selected:selected.length},results:[]};
+const output=path.resolve(opts.out||'/tmp/rival-benchmark.json'),report={version:1,source:{ref:opts.ref||'working-tree',hardwareCaps,htmlSha256:createHash('sha256').update(html).digest('hex'),rivalSha256:createHash('sha256').update(rivalSource).digest('hex')},tune:{...g.P},start:{kmh:Number(opts['entry-kmh']||0),gear:Number(opts['entry-kmh'])>0?3:1},inventory:{edges:g.EDGES.length,nodes:g.world.NODES.length,cases:cases.length,selected:selected.length},results:[]};
 if(opts.resume&&fs.existsSync(output)){const previous=JSON.parse(fs.readFileSync(output,'utf8'));if(previous.source.rivalSha256!==report.source.rivalSha256||previous.source.htmlSha256!==report.source.htmlSha256)throw Error('Resume source changed');report.results=previous.results;}
 report.inventory.edgeTypes=g.EDGES.map((e,id)=>({id,type:e.type,length:Math.round(e.length)}));console.log('INVENTORY',JSON.stringify(report.inventory));if(opts.inventory)process.exit(0);
 function corners(route){const rows=[];let open=null;

@@ -9,6 +9,8 @@ app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
 app.commandLine.appendSwitch('enable-unsafe-swiftshader');
 app.commandLine.appendSwitch('use-gl','angle');app.commandLine.appendSwitch('use-angle','swiftshader');
 const root=path.resolve(__dirname,'..');
+// Never reuse the user's app profile or a preceding smoke run's XP.
+const smokeProfile=require('node:fs').mkdtempSync(path.join(require('node:os').tmpdir(),'dd-smoke-'));app.setPath('userData',smokeProfile);
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let win;
 (async()=>{
@@ -24,7 +26,7 @@ let win;
     console.log('Testing packaged ASAR:',appRoot);
   }else{game=await prepareDesktop();html=await fs.readFile(path.join(root,'Drift Drive/index.html'),'utf8');}
 
-  html=html.replace('\n</script>\n</body>',`\nwindow.__DD_SMOKE={showMenuPage,chooseLobbyMode,selectEngine,replaceVehicle,startMode,setSplit,setSoloGraphics,openMainMenu,createAnalyser:(slot=0)=>{const a=AC.createAnalyser();a.fftSize=2048;cars[slot].au.engBus.connect(a);window.__DD_ANALYSER=a;},measure:()=>{const a=window.__DD_ANALYSER;if(!a)return 0;const d=new Float32Array(a.fftSize);a.getFloatTimeDomainData(d);return Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length);},snapshot:()=>({showroom:menuShowroom&&{active:menuShowroom.active,id:menuShowroom.id,draws:menuShowroom.counters.draws,rebuilds:menuShowroom.counters.rebuilds,paint:menuShowroom.model?.paint.color.getHexString(),spoiler:menuShowroom.model?.bodyOptions?.spoiler.gt.visible,frontBumper:menuShowroom.model?.bodyOptions?.frontBumper.drift.visible,smoke:menuShowroom.smokeColor,canvasHost:renderer.domElement.parentElement?.id},builds:cars.map(c=>({id:c.carId,paint:c.build?.paint,spoiler:c.build?.spoiler})),engine:P.engine,focused:document.hasFocus(),hidden:document.hidden,menuPage,controllers:controllerHub.frames.map(f=>f&&({index:f.index,armed:f.armed,held:f.held})),ready:window.gameReady,started,split,live:liveEngine&&{ready:liveEngine.ready,failed:liveEngine.failed,phase:liveEngine.phase,quality:liveEngine.quality,error:liveEngine.error,stats:liveEngine.stats},context:AC?.state,sampleRate:AC?.sampleRate,cars:cars.map(c=>({model:c.root.userData.model,detail:c.root.userData.detail,slot:c.playerSlot,throttle:c.inp.thr,steer:c.rawSteer,audio:!!c.au,recordedLayers:c.au?.layers??null,wheels:c.wheels.length})),modelTriangles:renderer.info.render.triangles,draws:renderer.info.render.calls})};\n</script>\n</body>`);
+  html=html.replace('\n</script>\n</body>',`\nwindow.__DD_SMOKE={setTuningSection,upgradeGarage,openLobbyTuning,showMenuPage,chooseLobbyMode,selectEngine,replaceVehicle,startMode,setSplit,setSoloGraphics,openMainMenu,createAnalyser:(slot=0)=>{const a=AC.createAnalyser();a.fftSize=2048;cars[slot].au.engBus.connect(a);window.__DD_ANALYSER=a;},measure:()=>{const a=window.__DD_ANALYSER;if(!a)return 0;const d=new Float32Array(a.fftSize);a.getFloatTimeDomainData(d);return Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length);},snapshot:()=>({garagePage:garageMenu.page,tuningSection:tuneEl.dataset.section,setupMode:upgradeGarage.mode,showroom:menuShowroom&&{active:menuShowroom.active,id:menuShowroom.id,draws:menuShowroom.counters.draws,rebuilds:menuShowroom.counters.rebuilds,paint:menuShowroom.model?.paint.color.getHexString(),spoiler:menuShowroom.model?.bodyOptions?.spoiler.gt.visible,frontBumper:menuShowroom.model?.bodyOptions?.frontBumper.drift.visible,smoke:menuShowroom.smokeColor,canvasHost:renderer.domElement.parentElement?.id},builds:cars.map(c=>({id:c.carId,paint:c.build?.paint,spoiler:c.build?.spoiler})),engine:P.engine,focused:document.hasFocus(),hidden:document.hidden,menuPage,controllers:controllerHub.frames.map(f=>f&&({index:f.index,armed:f.armed,held:f.held})),ready:window.gameReady,started,split,live:liveEngine&&{ready:liveEngine.ready,failed:liveEngine.failed,phase:liveEngine.phase,quality:liveEngine.quality,error:liveEngine.error,stats:liveEngine.stats},context:AC?.state,sampleRate:AC?.sampleRate,cars:cars.map(c=>({model:c.root.userData.model,detail:c.root.userData.detail,slot:c.playerSlot,throttle:c.inp.thr,steer:c.rawSteer,audio:!!c.au,recordedLayers:c.au?.layers??null,wheels:c.wheels.length})),modelTriangles:renderer.info.render.triangles,draws:renderer.info.render.calls})};\n</script>\n</body>`);
   const bytes=Buffer.from(makeDesktopHTML(html));
   protocol.handle('drift',request=>new URL(request.url).pathname==='/index.html'?new Response(bytes,{headers:{'Content-Type':'text/html; charset=utf-8'}}):assetResponse(game,request));
   // CI has a software GPU. Bound its pixel/CPU budget so graphics emulation does
@@ -45,27 +47,63 @@ let win;
   const menuWait=async check=>{const end=Date.now()+15000;while(true){const value=await evaluate('window.__DD_SMOKE.snapshot()');if(check(value))return value;if(Date.now()>end)throw new Error('3D garage did not settle: '+JSON.stringify(value));await delay(150);}};
   let menu=await menuWait(s=>s.showroom?.active&&s.showroom.id==='s14'&&s.showroom.draws>0);assert.equal(menu.showroom.canvasHost,'menu-car-stage');
   if(process.env.DD_MENU_CAPTURE_DIR){
-    await evaluate(`window.__DD_SMOKE.showMenuPage('garage');void 0;`);
+    await evaluate(`window.__DD_SMOKE.showMenuPage('garage');document.getElementById('garage-nav-customize').click();void 0;`);
     await evaluate(`{for(const [id,value]of [['lobby-car1','s14'],['lobby-paint','#dfe3e8'],['lobby-wheels','five'],['lobby-spoiler','factory'],['lobby-frontBumper','factory']]){const el=document.getElementById(id);el.value=value;el.dispatchEvent(new Event(id==='lobby-paint'?'input':'change',{bubbles:true}));}}window.__DD_SMOKE.showMenuPage('home');void 0;`);
   }
   await capture('main-menu');
   await evaluate(`window.__DD_ORIGINAL_CANVAS=document.querySelector('#menu-car-stage canvas');window.__DD_SMOKE.showMenuPage('garage');void 0;`);
   await menuWait(s=>s.showroom.canvasHost==='garage-car-stage');
-  const customize=async(id,value,type='change')=>evaluate(`{const input=document.getElementById('${id}');input.value='${value}';input.dispatchEvent(new Event('${type}',{bubbles:true}));}void 0;`);
+  const customize=async(id,value,type='change')=>evaluate(`{if(['lobby-paint','lobby-wheels','lobby-spoiler','lobby-frontBumper','lobby-rearBumper','lobby-smokeColor'].includes('${id}')){document.getElementById('garage-nav-customize').click();const category={paint:'paint',wheels:'wheels',spoiler:'body',frontBumper:'body',rearBumper:'body',smokeColor:'smoke'}['${id}'.slice(6)];document.querySelector('[data-appearance='+category+']').click();}const input=document.getElementById('${id}');input.value='${value}';input.dispatchEvent(new Event('${type}',{bubbles:true}));}void 0;`);
   await customize('lobby-paint','#426b9f','input');await customize('lobby-wheels','dish');await customize('lobby-spoiler','gt');await customize('lobby-frontBumper','drift');await customize('lobby-smokeColor','#b971ed','input');
   menu=await menuWait(s=>s.showroom.paint==='426b9f'&&s.showroom.spoiler&&s.showroom.frontBumper&&s.showroom.smoke==='b971ed');assert.equal(menu.builds[0].paint,'#426b9f');assert.equal(menu.builds[0].spoiler,'gt');
-  await evaluate(`document.getElementById('garage-car-stage').scrollIntoView({block:'center'});void 0;`);await delay(250);if(process.env.DD_MENU_CAPTURE_DIR){await customize('lobby-wheels','five');await customize('lobby-spoiler','factory');await customize('lobby-frontBumper','factory');}await capture('live-garage');
-  for(const car of ['fd','r34','s14']){await customize('lobby-car1',car);await menuWait(s=>s.showroom.id===car&&s.builds[0].id===car);}
+  await evaluate(`document.getElementById('garage-car-stage').scrollIntoView({block:'center'});void 0;`);await delay(250);if(process.env.DD_MENU_CAPTURE_DIR){await customize('lobby-wheels','five');await customize('lobby-spoiler','factory');await customize('lobby-frontBumper','factory');}await capture('customize');await evaluate(`document.getElementById('garage-drawer-close').click();void 0;`);await capture('live-garage');
+  for(const car of ['fd','r34','s14']){await evaluate(`document.getElementById('garage-nav-cars').click();document.querySelector('[data-car=${car}]').click();void 0;`);await menuWait(s=>s.showroom.id===car&&s.builds[0].id===car);}
   await evaluate(`window.__DD_SMOKE.chooseLobbyMode('split');void 0;`);await customize('lobby-slot','1');
   const firstPaint=(await evaluate('window.__DD_SMOKE.snapshot()')).builds[0].paint;await customize('lobby-paint','#e2a15c','input');
   menu=await menuWait(s=>s.showroom.paint==='e2a15c'&&s.builds[1].paint==='#e2a15c');assert.equal(menu.builds[0].paint,firstPaint);
   assert.equal(await evaluate(`document.querySelector('#garage-car-stage canvas')===window.__DD_ORIGINAL_CANVAS`),true);
   await evaluate(`window.__DD_SMOKE.showMenuPage('home');void 0;`);await menuWait(s=>s.showroom.id==='s14'&&s.showroom.canvasHost==='menu-car-stage');
   console.log('PASS: real 3D S14 menu, all garage cars, live paint/parts/smoke, isolated player builds and reused WebGL canvas.');
+  // Real DOM purchases and controls, using a fresh profile in Electron's test
+  // session. Funding uses the same receipt API as races; no production cheat.
+  await evaluate(`window.__DD_SMOKE.chooseLobbyMode('solo');window.__DD_SMOKE.openLobbyTuning();void 0;`);
+  const workshop=()=>evaluate(`(()=>{const u=window.__DD_SMOKE.upgradeGarage;return {xp:u.state.xp,solo:JSON.stringify(u.solo),parts:u.state.street.fitted,mode:u.mode,text:document.getElementById('workshop-parts').textContent}})()`);
+  assert.equal((await workshop()).xp,0);
+  assert.equal(await evaluate(`document.querySelector('[data-workshop=fit][data-component=all]').disabled`),true);
+  await evaluate(`window.__DD_SMOKE.upgradeGarage.credit('smoke:race-reward',1000);document.querySelector('[data-workshop=track][data-track=street]').click();document.querySelector('[data-workshop=tier][data-tier="1"]').click();document.querySelector('[data-workshop=fit][data-component=all]').click();void 0;`);
+  const bought=await workshop();assert.equal(bought.xp,900);assert.deepEqual(bought.parts,[1,1,1]);assert.equal(bought.mode,'street');
+  await evaluate(`document.getElementById('garage-nav-setups').click();void 0;`);
+  assert.equal(await evaluate(`document.getElementById('tune-hp').getClientRects().length`),0,'simple setups must not show live tuning sliders');
+  assert.equal(await evaluate(`document.getElementById('workshop-parts').getClientRects().length`),0,'simple setups must not mix in the parts shop');
+  await capture('driving-setups');
+  await evaluate(`document.getElementById('garage-nav-advanced').click();[...document.querySelectorAll('#tlist summary')].find(el=>el.textContent==='Power & boost').click();void 0;`);
+  assert.ok(await evaluate(`document.getElementById('tune-hp').getClientRects().length>0`));
+  assert.equal(await evaluate(`document.getElementById('workshop-parts').getClientRects().length`),0,'advanced adjustments are separate from purchases');
+  await evaluate(`{const hp=document.getElementById('tune-hp');hp.value=100000;hp.dispatchEvent(new Event('input',{bubbles:true}));hp.dispatchEvent(new Event('change',{bubbles:true}));}void 0;`);
+  assert.ok(await evaluate(`Number(document.getElementById('tune-hp').value)<=Number(document.getElementById('tune-hp').max)`));
+  await capture('advanced-tuning');await evaluate(`document.getElementById('garage-nav-upgrades').click();void 0;`);
+  await evaluate(`document.getElementById('workshop-parts').scrollIntoView({block:'start'});void 0;`);await capture('workshop-parts');
+  const savedSolo=(await workshop()).solo;
+  await evaluate(`window.__DD_SMOKE.setSplit(true);document.querySelector('[data-workshop=track][data-track=drift]').click();document.querySelector('[data-workshop=tier][data-tier="5"]').click();document.querySelector('[data-workshop=fit][data-component=all]').click();void 0;`);
+  assert.equal((await workshop()).mode,'drift');assert.equal((await workshop()).solo,savedSolo);
+  await evaluate(`window.__DD_SMOKE.setSplit(false);document.getElementById('tclose').click();void 0;`);
+  assert.equal((await workshop()).xp,900);assert.equal((await workshop()).mode,'street');
+  console.log('PASS: real workshop DOM, XP purchase, hardware-bounded slider and isolated unlocked split-screen.');
+
+  if(process.env.DD_MENU_CAPTURE_DIR){
+    for(const [width,height]of [[960,640],[640,400]]){
+      await win.webContents.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+      await evaluate(`document.getElementById('garage-nav-setups').click();void 0;`);await capture('setups-'+width);
+      const panelBounds=await evaluate(`Object.fromEntries(['.garage-drawer','.drawer-heading','#tune','#setup-street','.workshop-screen','#overlay'].map(id=>{const el=document.querySelector(id);return [id,{...el.getBoundingClientRect().toJSON(),scrollLeft:el.scrollLeft,scrollWidth:el.scrollWidth,position:getComputedStyle(el).position}];}))`);console.log('PANEL BOUNDS',JSON.stringify(panelBounds));assert.ok(panelBounds['#setup-street'].left>=panelBounds['.garage-drawer'].left&&panelBounds['#setup-street'].right<=panelBounds['.garage-drawer'].right+1,'setup choices stay inside their panel at '+width);
+      const fits=await evaluate(`(()=>{const r=document.querySelector('.garage-drawer').getBoundingClientRect(),f=document.querySelector('.workshop-footer').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=f.top;})()`);assert.equal(fits,true,'panels stay above navigation at '+width);
+      const driveBounds=await evaluate(`(()=>{const button=document.querySelector('.workshop-drive'),svg=button.querySelector('svg'),b=button.getBoundingClientRect(),a=svg.getBoundingClientRect(),style=getComputedStyle(button);return {button:b.toJSON(),arrow:a.toJSON(),font:style.font,flex:style.flex,padding:style.padding,width:innerWidth};})()`);console.log('DRIVE BOUNDS',JSON.stringify(driveBounds));assert.ok(driveBounds.arrow.right<=driveBounds.button.right&&driveBounds.arrow.left>=driveBounds.button.left&&driveBounds.button.right<=driveBounds.width,'Drive action stays inside the window at '+width);
+      await evaluate(`document.getElementById('garage-drawer-close').click();void 0;`);await capture('overview-'+width);
+    }
+  }
   if(process.env.DD_MENU_CAPTURE_DIR){await win.webContents.debugger.sendCommand('Emulation.clearDeviceMetricsOverride');win.webContents.debugger.detach();}
   if(process.env.DD_MENU_REVIEW_ONLY==='1'){assert.deepEqual(errors,[]);app.exit(0);return;}
   if(process.env.DD_SMOKE_RETRY==='1')await evaluate(`window.__DD_FAIL_COUNT=0;const NativeWorker=window.Worker;window.Worker=class{constructor(...args){if(window.__DD_FAIL_COUNT++===0)throw new Error('Simulated worker startup interruption');return new NativeWorker(...args);}};void 0;`);
-  await evaluate('window.__DD_SMOKE.startMode(false);window.__DD_SMOKE.createAnalyser();');
+  await evaluate("window.__DD_SMOKE.openLobbyTuning('advanced');window.__DD_SMOKE.startMode(false);window.__DD_SMOKE.createAnalyser();");
   const audioDeadline=Date.now()+25000;while(!(await evaluate('window.__DD_SMOKE.snapshot().live?.ready'))){if(Date.now()>audioDeadline)throw new Error('Live engine did not recover: '+JSON.stringify(await evaluate('window.__DD_SMOKE.snapshot()')));await delay(250);}
   await delay(1500);let solo=await evaluate('window.__DD_SMOKE.snapshot()');console.log('SOLO',JSON.stringify(solo));
   assert.equal(solo.live?.ready,true);assert.equal(solo.live?.failed,false);assert.equal(solo.context,'running');assert.equal(solo.sampleRate,44100);if(process.env.DD_SMOKE_LOW_POWER==='1')assert.ok(solo.live.quality>=1);assert.equal(solo.cars[0].wheels,4);assert.match(solo.cars[0].model,/approved blueprint/);assert.equal(solo.cars[0].recordedLayers,null);
@@ -76,6 +114,11 @@ let win;
     assert.ok(sounding>=8,`player ${slot+1} needs sustained audible live output (${sounding}/12 samples)`);
   };
   await audible(0);
+  assert.equal(await evaluate(`document.getElementById('tune').parentNode===document.body&&document.getElementById('tune').style.display==='none'`),true,'driving detaches the docked garage panel');
+  await evaluate(`dispatchEvent(new KeyboardEvent('keydown',{code:'KeyP',bubbles:true}));void 0;`);
+  assert.equal(await evaluate(`document.getElementById('setup-street').getClientRects().length>0`),true,'the road workshop remains visible after leaving advanced tuning');
+  await evaluate(`document.getElementById('setup-street').focus();document.getElementById('setup-street').dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',bubbles:true}));void 0;`);
+  assert.equal(await evaluate(`document.getElementById('tune').style.display`),'none');
   await evaluate('window.__DD_SMOKE.startMode(true)');await delay(5000);
   const split=await evaluate('window.__DD_SMOKE.snapshot()');console.log('SPLIT',JSON.stringify(split));assert.equal(split.split,true);assert.equal(split.live?.ready,true);assert.equal(split.live?.failed,false);assert.equal(split.cars.length,2);assert.ok(split.cars.every(c=>c.audio));assert.equal(split.cars[0].detail,false);assert.ok(split.cars.every(c=>c.recordedLayers===null));
   await evaluate(`window.__DD_SMOKE.replaceVehicle(0,'fd');window.__DD_SMOKE.replaceVehicle(1,'r34');void 0;`);
@@ -105,6 +148,8 @@ let win;
   const padButton=async(i)=>{await evaluate(`window.__DD_PAD.buttons[${i}]={value:1,pressed:true};void 0;`);await waitController(s=>s.controllers[0]?.held[i]===true,'Button press was not polled');await evaluate(`window.__DD_PAD.buttons[${i}]={value:0,pressed:false};void 0;`);await waitController(s=>s.controllers[0]?.held[i]===false,'Button release was not polled');};
   await padButton(9);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).started,false);
   await evaluate(`document.getElementById('menu-solo').focus();void 0;`);await padButton(0);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).menuPage,'setup');
+  await evaluate(`document.getElementById('garage-nav-advanced').focus();void 0;`);await padButton(0);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).garagePage,'advanced');
+  await padButton(1);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).garagePage,'overview');assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).menuPage,'setup');
   await evaluate(`document.querySelector('[data-lobby=launch]').focus();void 0;`);await padButton(0);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).started,true);
   console.log('PASS: standard controller analog input, disconnect safety, pause and menu launch.');
   assert.deepEqual(errors,[]);console.log('PASS: offline Electron model, live WASM, AudioWorklet, audible output and split-screen smoke test.');app.exit(0);

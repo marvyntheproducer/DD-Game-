@@ -1,3 +1,35 @@
+# V6.6.2 — driving and smoothness fixes
+
+Automatic gears downshift for hills, braking and throttle demand without engaging
+an unsafe gear. Exhaust pops now depend on recent load/heat and real cut events,
+with brief smaller flames and quieter closed-throttle coasting. Lower adaptive
+pixel/shadow budgets and fewer stationary-car uploads reduce rendering work while
+retaining the existing driving physics. See [changes and verification](docs/V662_DRIVING.md).
+
+# V6.6.1 — Night Workshop garage
+
+A full-screen 3D workshop puts your car at the center. Five clear sections separate
+My Cars, Driving Setups, Upgrades, Customize and Advanced tuning. Street/Drift
+selection and buying parts no longer mix with live tuning sliders. Paint, wheels,
+body parts and smoke have their own live-preview categories. Quick Race retains
+its route builder, and controller B / Escape backs out one panel at a time.
+
+The workshop reuses one renderer, adds no graphics work while driving, and keeps
+all V6.6.0 hardware limits, XP progression and separate setup saves. See
+[garage behavior and verification](docs/V661_GARAGE.md).
+
+# V6.6.0 — hardware workshop prototype
+
+Earn shared XP across every solo mode, buy engine parts and independent Street /
+Drift setup tiers, then fine-tune within the fitted hardware's limits. Six tiers
+per track change real power, grip, braking, steering and weight transfer. Separate
+Street/Drift tunes are remembered per engine and car. Split-screen unlocks all
+hardware in its own saved session without spending solo XP.
+
+Ultimate engine + one Pro setup costs 6,300 XP (63 standard race wins before
+career bonuses). Older tunes are archived; existing career wins receive migration
+credit. See [tiers, rewards, saves and qualification](docs/V660_WORKSHOP.md).
+
 # V6.5.6 — matched-power rival control
 
 The high-power rival now has engine-RPM-aware racing shifts, physical low-speed
