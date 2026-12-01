@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drift Drive V6.6.0 — After Hours</title>
+<title>Drift Drive V6.6.1 — After Hours</title>
 <style>
 .workshop-upgrades{margin:14px 0;padding:12px;background:#142534;border:1px solid #668475;border-radius:9px;font:12px/1.5 system-ui}.upgrade-balance strong,.upgrade-balance small,.upgrade-part small{display:block}.upgrade-balance strong{color:#f1d396}.upgrade-balance small,.upgrade-part small{color:#b4c9c4}.upgrade-tabs,.upgrade-tiers{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}.workshop-upgrades button{padding:7px 9px;border:1px solid #68817c;background:#243e49;color:#e8efdc;border-radius:5px;cursor:pointer}.workshop-upgrades button[aria-pressed=true]{border-color:#f1d396;background:#39594d}.workshop-upgrades button:disabled{opacity:.45;cursor:default}.upgrade-part{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #38505a;padding:8px 0}.workshop-upgrades h4{margin:10px 0 4px;color:#f1d396}.upgrade-preview{color:#bde9d1}.workshop-upgrades p{margin:7px 0}.workshop-upgrades [role=alert]{color:#ffd09c}#tune .workshop-upgrades button{width:auto;margin:0;padding:7px 9px;border:1px solid #68817c;background:#243e49}#tune .workshop-upgrades button[aria-pressed=true]{border-color:#f1d396;background:#39594d}#tune .workshop-upgrades>button{width:100%;margin-top:7px}#tune .upgrade-tabs,#tune .upgrade-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#tune .upgrade-part button{flex:0 0 112px;font-size:11px}
 
@@ -57,18 +57,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:syste
 @keyframes load-drive{from{left:-80px}to{left:100%}}@media(prefers-reduced-motion:reduce){.load-road i{animation:none;left:45%}#load-fill{transition:none}#overlay .arcade-mode{transition:none}}
 @media(max-width:700px){#overlay{padding:24px!important}#menu-hero{right:0;top:20%;width:44vw}#overlay .mode-grid{width:48vw}#overlay .arcade-mode{padding:10px 8px!important;font-size:17px}#menu-hero .career-count{font-size:9px;letter-spacing:0}#lobby .lobby-grid{grid-template-columns:1fr!important}#overlay .arcade-kicker{letter-spacing:1px}}
 </style>
-<style>#bigmap{z-index:40!important;top:40%!important}#bpanel{z-index:41}#maptoolbar{z-index:42;max-height:27vh!important} @media(max-height:760px){#overlay{justify-content:flex-start!important;padding:24px 40px!important}#overlay .arcade-logo{font-size:48px!important}#overlay .arcade-mode{padding:9px 16px!important}} #career-map-info{flex-basis:100%;background:#101a17ed;border-top:1px solid #89985c;padding:10px 14px;font:12px/1.4 system-ui;color:#e6e9d8;text-align:left}#career-map-info label{display:inline-flex;gap:8px;margin:8px 16px}#career-map-info p{margin:5px 0}.map-legend{color:#bbc3a2;font:10px monospace;margin-left:12px}#maptoolbar{flex-wrap:wrap;max-height:35vh;overflow:auto}#maptoolbar select{max-width:60vw}</style><link rel="stylesheet" href="./ui/garage.css">
+<style>#bigmap{z-index:40!important;top:40%!important}#bpanel{z-index:41}#maptoolbar{z-index:42;max-height:27vh!important} @media(max-height:760px){#overlay{justify-content:flex-start!important;padding:24px 40px!important}#overlay .arcade-logo{font-size:48px!important}#overlay .arcade-mode{padding:9px 16px!important}} #career-map-info{flex-basis:100%;background:#101a17ed;border-top:1px solid #89985c;padding:10px 14px;font:12px/1.4 system-ui;color:#e6e9d8;text-align:left}#career-map-info label{display:inline-flex;gap:8px;margin:8px 16px}#career-map-info p{margin:5px 0}.map-legend{color:#bbc3a2;font:10px monospace;margin-left:12px}#maptoolbar{flex-wrap:wrap;max-height:35vh;overflow:auto}#maptoolbar select{max-width:60vw}</style><link rel="stylesheet" href="./ui/garage.css"><link rel="stylesheet" href="./ui/workshop.css">
 </head>
 <body>
 <div id="overlay" role="dialog" aria-label="Drift Drive main menu">
 <div id="loading-cinema" aria-hidden="true"><video id="loading-film" autoplay loop muted playsinline preload="auto" poster="./ui/s14-drift-poster.webp"><source src="./ui/s14-drift-loop.webm" type="video/webm"></video><div class="cinema-haze haze-one"></div><div class="cinema-haze haze-two"></div><div class="cinema-vignette"></div></div>
-<div class="arcade-kicker">JDM NIGHTS / AFTER HOURS / V6.6.0</div><div class="arcade-logo">DRIFT <span>DRIVE</span></div><div class="arcade-tag">山道 — THE ROAD IS YOURS</div>
+<div class="arcade-kicker">JDM NIGHTS / AFTER HOURS / V6.6.1</div><div class="arcade-logo">DRIFT <span>DRIVE</span></div><div class="arcade-tag">山道 — THE ROAD IS YOURS</div>
 <div id="ovtext">WAKING THE VALLEY</div><small id="ovsub">Preparing your drive</small>
 <section id="load-panel" aria-label="Loading the game"><div class="load-road" aria-hidden="true"><i></i></div><div id="load-track" role="progressbar" aria-label="World preparation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="load-fill"></div></div><div class="load-meta"><span id="load-stage">WORLD PREPARATION</span><span id="load-percent">0%</span></div><p id="load-tip">Career: find a gold event on the map, drive to its start, stop and press F.</p><button id="load-retry" hidden>RETRY STARTUP</button></section>
 <div id="menu-controls"><div class="mode-grid">
 <button class="arcade-mode" id="menu-solo"><span class="slot">01 / ONE PLAYER</span><strong>SOLO RUN</strong><small>Street racing or drifting.<br>Detailed lighting, exhaust flames & driving effects.</small></button>
 <button class="arcade-mode" id="menu-split"><span class="slot">02 / TWO PLAYERS</span><strong>SPLIT SCREEN</strong><small>Local head-to-head driving.<br>Shared world. Lean graphics. Full control.</small></button>
-</div><button id="menu-resume" style="display:none">RESUME RUN</button><div class="menu-foot">1 SOLO · 2 SPLIT SCREEN · 3 QUICK RACE · 4 CAREER · ENTER START<br>WASD / ARROWS DRIVE · J CRUISE HUB · O PHOTO · P TUNING · ESC MENU</div></div></div>
+</div><button id="menu-resume" style="display:none">RESUME RUN</button><div class="menu-foot">1 SOLO · 2 SPLIT SCREEN · 3 QUICK RACE · 4 CAREER · ENTER START<br>WASD / ARROWS DRIVE · J CRUISE HUB · O PHOTO · P WORKSHOP · ESC MENU</div></div></div>
 <canvas id="speedfx" aria-hidden="true"></canvas><div id="drivefx" aria-hidden="true"></div><div id="micro-status" aria-hidden="true"></div>
 <div id="hud"><div id="spd">0</div><div id="unit">KM/H</div><div id="gear">1</div><div id="boost"></div><div id="rpmbar"><div id="rpm"></div></div></div>
 <button id="help" type="button" aria-label="Open driving instructions">CONTROLS · H</button>
@@ -77,13 +77,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:syste
 <p>Take your time. Pick Street Racing for grip or Drifting for slides in the garage.</p>
 <nav aria-label="Instruction topics"><button data-help="drive">Driving</button><button data-help="controller">Controller</button><button data-help="drift">Drifting</button><button data-help="race">Racing</button></nav>
 <div id="help-content"></div><footer>H or Esc to return · Driving and the race timer pause while this guide is open.</footer></div></section>
-<div id="tune"><h3>GARAGE <button id="tclose" aria-label="Close tuning">✕</button></h3><p class="garage-intro">Earn XP in solo races and career, fit hardware, then tune within its limits. Street and Drift saves are separate. Split-screen unlocks every part.</p><div class="setup-cards"><button id="setup-street">STREET RACING<small>Grip, stability & clean corner exits</small></button><button id="setup-drift">DRIFTING<small>Steering angle, slides & spin assistance</small></button></div>
-<div class="row"><div><label for="teng">Live engine</label><select id="teng" aria-label="Live engine"></select></div></div>
-<div id="workshop-parts"></div>
-<div class="row"><span>Base handling setup</span><select id="handling-mode"><option value="street">Street Racing · grip & stability</option><option value="drift">Drifting · angle & slide</option><option value="custom">Custom adjustments</option></select></div>
-<div class="row"><span>Engine power build</span><select id="engine-config"><option value="saved">Your saved tune</option><option value="factory">Factory-inspired baseline</option><option value="drift">Street drift build</option><option value="highway">Highway build</option></select></div><div class="row"><span>Traffic</span><select id="traffic-mode"><option value="1">Auto · light traffic</option><option value="0">Off</option></select></div><div class="row"><span>Solo micro effects</span><select id="solo-effects"><option value="1">Subtle driving effects</option><option value="0">Minimal motion</option></select></div><div id="tlist"></div><div id="tout"></div>
-<div class="row"><div><span>Paint colour</span><input type="color" id="tcolor"></div></div>
-<button id="garage-style" type="button">Wheels, paint & personal build</button><button id="treset">Restore this engine’s baseline</button></div>
+<div id="tune" data-section="setups" role="region" aria-label="Car workshop">
+<h3><span id="tuning-title">DRIVING SETUPS</span><button id="tclose" aria-label="Close workshop">✕</button></h3>
+<nav class="road-workshop-tabs" aria-label="Workshop sections"><button data-tune-section="setups">Setups</button><button data-tune-section="upgrades">Upgrades</button><button data-tune-section="advanced">Advanced</button></nav>
+<section class="tune-pane" data-tune-pane="setups"><p class="panel-copy">Choose how you want to drive. Each setup remembers its own settings.</p><div class="setup-cards"><button id="setup-street"><span>01 / STREET RACING</span><strong>Grip &amp; control</strong><small>Stable corners, stronger braking and clean exits.</small></button><button id="setup-drift"><span>02 / DRIFT</span><strong>Angle &amp; flow</strong><small>Easy transitions, countersteer and sustained slides.</small></button></div><p id="setup-installed" class="setup-installed"></p><p class="panel-copy">Want better hardware? Visit Upgrades. Want to adjust individual values? Open Advanced tuning.</p></section>
+<section class="tune-pane" data-tune-pane="upgrades"><p class="panel-copy">Buy parts to raise your car’s limits. Fit a complete kit or choose individual components.</p><label class="engine-selector" for="teng">Engine<select id="teng" aria-label="Engine"></select></label><div id="workshop-parts"></div></section>
+<section class="tune-pane" data-tune-pane="advanced"><div class="advanced-notice"><b>Fine-tune your installed hardware</b><p>These adjustments are optional. Your Street and Drift settings save separately, and every slider stays within your fitted parts’ limits.</p></div><div id="tout"></div><label class="engine-selector" for="engine-config">Engine starting point<select id="engine-config"><option value="saved">Your saved tune</option><option value="factory">Factory baseline</option><option value="drift">Drift baseline</option><option value="highway">Highway baseline</option></select></label><div id="tlist"></div><details class="advanced-preferences"><summary>Driving preferences</summary><label>Traffic<select id="traffic-mode"><option value="1">Auto · light traffic</option><option value="0">Off</option></select></label><label>Solo effects<select id="solo-effects"><option value="1">Subtle effects</option><option value="0">Minimal motion</option></select></label></details><div class="advanced-save-actions"><button id="advanced-save">SAVE TUNE</button><button id="advanced-restore">RESTORE SAVED</button><button id="advanced-archive">RESTORE PRE-UPGRADE TUNE</button><button id="treset">RESET ENGINE SETTINGS</button></div><p id="tuning-save-state" role="status">Changes save automatically.</p></section>
+<div hidden><select id="handling-mode"><option value="street">Street Racing</option><option value="drift">Drifting</option><option value="custom">Custom</option></select><input type="color" id="tcolor"><button id="garage-style">Appearance</button></div></div>
 <script>
 // Show startup failures instead of leaving the loading message on screen.
 window.finishLoadingCinema=function(){if(document.getElementById('loading-cinema').style.display==='none')return;const film=document.getElementById('loading-film');if(film?.pause){film.pause();film.removeAttribute('autoplay');film.removeAttribute('src');film.querySelector?.('source')?.remove();film.load();}document.getElementById('loading-cinema').style.display='none';};
@@ -8000,16 +8000,38 @@ function showroomCameraPose(yaw,pitch,distance){
   return new THREE.Vector3(Math.cos(yaw)*distance*cp,.62+Math.sin(pitch)*distance,Math.sin(yaw)*distance*cp);
 }
 function createGarageShowroom({renderer,document:doc,environment,makeVehicle,updateVehicle,releaseVehicle,onHide=()=>{},reducedMotion=false}){
-  const studio=new THREE.Scene();studio.background=new THREE.Color(0x111712);studio.environment=environment;
-  studio.fog=new THREE.Fog(0x111712,15,32);
+  const studio=new THREE.Scene();studio.background=new THREE.Color(0x18232e);studio.environment=environment;
+  studio.fog=new THREE.Fog(0x18232e,17,38);
   studio.add(new THREE.HemisphereLight(0xe7f1ee,0x171f16,1.3));
   for(const [color,intensity,x,y,z]of [[0xffedd1,2.6,4,6,3],[0xc7e3dd,2.4,-4,3,-4],[0xffffff,1,0,5,-1]]){
     const light=new THREE.DirectionalLight(color,intensity);light.position.set(x,y,z);studio.add(light);
   }
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x0b100b,roughness:.7,metalness:.08}));floor.position.y=-.018;studio.add(floor);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(3.1,3.115,96).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x68754c,transparent:true,opacity:.35}));ring.position.y=-.012;studio.add(ring);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x303944,roughness:.78,metalness:.12}));floor.position.y=-.018;studio.add(floor);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(3.1,3.115,96).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x91bfcd,transparent:true,opacity:.35}));ring.position.y=-.012;studio.add(ring);
   // Broad highlights read well on paint without bloom, mirrors or shadow passes.
-  for(const side of [-1,1]){const strip=new THREE.Mesh(new THREE.BoxGeometry(.035,.035,13),new THREE.MeshBasicMaterial({color:0xcee2a9}));strip.position.set(side*4.7,.015,0);studio.add(strip);}
+  for(const side of [-1,1]){const strip=new THREE.Mesh(new THREE.BoxGeometry(.035,.035,13),new THREE.MeshBasicMaterial({color:0xc9edf4}));strip.position.set(side*4.7,.015,0);studio.add(strip);}
+  // Fixed workshop scenery: shared box geometry, no shadows, reflections,
+  // physics, extra renderers or per-frame prop updates.
+  const box=new THREE.BoxGeometry(1,1,1),wallMat=new THREE.MeshStandardMaterial({color:0x34414a,roughness:.95}),metalMat=new THREE.MeshStandardMaterial({color:0x172632,roughness:.6,metalness:.35}),redMat=new THREE.MeshStandardMaterial({color:0x703b39,roughness:.7}),lightMat=new THREE.MeshBasicMaterial({color:0xdceff2}),accentMat=new THREE.MeshBasicMaterial({color:0x8db4c7});
+  const block=(material,x,y,z,w,h,d)=>{const m=new THREE.Mesh(box,material);m.position.set(x,y,z);m.scale.set(w,h,d);studio.add(m);return m;};
+  block(wallMat,-7,2.8,0,.2,5.6,21);block(wallMat,0,2.8,-8,14,5.6,.2);
+  block(metalMat,-6.86,1.85,-1,.12,3.7,5.8);
+  const slats=new THREE.InstancedMesh(box,wallMat,17),matrix=new THREE.Matrix4();
+  for(let i=0;i<17;i++){matrix.compose(new THREE.Vector3(-6.76,.2+i*.205,-1),new THREE.Quaternion(),new THREE.Vector3(.06,.025,5.6));slats.setMatrixAt(i,matrix);}studio.add(slats);
+  for(const z of [-5.2,2.3,7.1])block(metalMat,-6.65,2.6,z,.28,5.2,.28);
+  for(const x of [-4,0,4]){block(metalMat,x,5,-2,.16,.2,16);block(lightMat,x,4.8,-1,.055,.035,4.2);}
+  block(redMat,-5.5,.63,4.7,1.15,1.25,2.1);block(metalMat,-5.3,1.3,4.7,1.5,.12,2.5);
+  for(let y=.2;y<1.2;y+=.24)block(metalMat,-4.91,y,4.7,.035,.02,1.85);
+  block(metalMat,-3.4,1.02,-7.1,3.1,.12,1.15);for(const x of [-4.7,-2.1])block(metalMat,x,.5,-7.1,.1,1,.9);
+  for(const [x,w,h]of [[-4.5,.3,.23],[-3.7,.35,.18],[-2.6,.43,.3]])block(redMat,x,1.14+h/2,-7.15,w,h,.6);
+  block(accentMat,-6.72,3.82,-1,.035,.055,5.8);
+  // Lift and spare tyres give the bay a workshop silhouette at a small draw cost.
+  for(const z of [-3.15,3.15]){block(redMat,-3.6,1.65,z,.32,3.3,.32);block(metalMat,-3.6,.09,z,.8,.14,.8);block(metalMat,-2.9,.22,z*.7,1.5,.11,.13);}
+  block(metalMat,-3.6,3.3,0,.28,.22,6.6);
+  const tyreGeometry=new THREE.TorusGeometry(.27,.085,8,20),tyreMaterial=new THREE.MeshStandardMaterial({color:0x10171b,roughness:1}),tyres=new THREE.InstancedMesh(tyreGeometry,tyreMaterial,4),flat=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,0));
+  for(let i=0;i<4;i++){matrix.compose(new THREE.Vector3(-5.9,.1+i*.17,3.2),flat,new THREE.Vector3(1,1,1));tyres.setMatrixAt(i,matrix);}studio.add(tyres);
+
+  const signCanvas=doc.createElement('canvas');signCanvas.width=512;signCanvas.height=128;const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#172a37';signCtx.fillRect(0,0,512,128);signCtx.fillStyle='#c8e7eb';signCtx.font='bold 37px sans-serif';signCtx.fillText('VALLEY WORKS',32,62);signCtx.font='13px monospace';signCtx.fillStyle='#85adbd';signCtx.fillText('AFTER HOURS / BUILT FOR THE MOUNTAIN',34,95);const signTexture=new THREE.CanvasTexture(signCanvas),sign=new THREE.Mesh(new THREE.PlaneGeometry(3,.75),new THREE.MeshBasicMaterial({map:signTexture}));sign.rotation.y=Math.PI/2;sign.position.set(-6.72,3.15,-1);studio.add(sign);
   const puffCanvas=doc.createElement('canvas');puffCanvas.width=puffCanvas.height=64;
   const ctx=puffCanvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'#ffffffbb');gradient.addColorStop(.5,'#ffffff55');gradient.addColorStop(1,'#ffffff00');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);
   const puffTexture=new THREE.CanvasTexture(puffCanvas),puffGeometry=new THREE.PlaneGeometry(1,1),puffMaterial=new THREE.MeshBasicMaterial({map:puffTexture,transparent:true,depthWrite:false,opacity:.38});
@@ -8017,7 +8039,7 @@ function createGarageShowroom({renderer,document:doc,environment,makeVehicle,upd
   const smoke=new THREE.Group();for(let i=0;i<18;i++)smoke.add(new THREE.Mesh(puffGeometry,puffMaterial));studio.add(smoke);smoke.visible=false;
   const camera=new THREE.PerspectiveCamera(38,1,.1,40),canvas=renderer.domElement;
   let host=null,vehicle=null,vehicleId='',signature='',events=null,saved=null,width=0,height=0,elapsed=1,drag=null,dirty=true,bounds=null;
-  let smokeUntil=0,animationTime=0;
+  let smokeUntil=0,animationTime=0,presentationHome=true,settleFrames=0;
   const view={yaw:.73,pitch:.24,zoom:1,auto:!reducedMotion,smoke:false};
   const counters={draws:0,rebuilds:0};
   function setView(name){
@@ -8045,26 +8067,26 @@ function createGarageShowroom({renderer,document:doc,environment,makeVehicle,upd
       // The geometry-only test harness intentionally has no screen rectangles.
       if(!nextHost?.getBoundingClientRect)return false;
       if(!saved){saved={parent:canvas.parentNode,style:canvas.style.cssText,ratio:renderer.getPixelRatio()};}
-      if(host!==nextHost){host=nextHost;canvas.style.cssText='display:block;width:100%;height:100%;position:absolute;inset:0;';host.prepend(canvas);bind();width=height=0;drag=null;dirty=true;}
+      if(host!==nextHost){host=nextHost;canvas.style.cssText='display:block;width:100%;height:100%;position:absolute;inset:0;';host.prepend(canvas);bind();width=height=0;drag=null;dirty=true;settleFrames=reducedMotion?1:3;}
       if(id!==vehicleId){
         if(vehicle)releaseVehicle(vehicle);vehicle=makeVehicle(id,build);vehicleId=id;studio.add(vehicle.root);signature='';counters.rebuilds++;dirty=true;
       }
       const key=JSON.stringify(build);if(key!==signature){if(signature&&puffMaterial.color.getHexString()!==String(build.smokeColor).slice(1))smokeUntil=animationTime+4;puffMaterial.color.set(build.smokeColor||'#dce0e5');updateVehicle(vehicle,build);signature=key;bounds=new THREE.Box3().setFromObject(vehicle.body||vehicle.root);if(!bounds.isEmpty())bounds.min.y=Math.min(0,bounds.min.y);dirty=true;}
-      host.dataset.vehicle=id;host.dataset.live='true';host.dataset.mode=home?'hero':'garage';
+      if(presentationHome&&!home){view.auto=false;view.yaw=.62;view.pitch=.2;dirty=true;}presentationHome=home;host.dataset.vehicle=id;host.dataset.live='true';host.dataset.mode=home?'hero':'garage';
       host.querySelector('[data-showroom=auto]')?.setAttribute('aria-pressed',String(view.auto));host.querySelector('[data-showroom=smoke]')?.setAttribute('aria-pressed',String(view.smoke));
       return true;
     },
-    invalidate(){width=height=0;dirty=true;},
+    invalidate(){width=height=0;dirty=true;settleFrames=reducedMotion?1:3;},
     render(dt=1/60){
       if(!host||doc.hidden)return false;elapsed+=Math.max(0,Math.min(.1,dt));if(elapsed<1/30)return false;
       const step=elapsed;elapsed=0;animationTime+=step;const rect=host.getBoundingClientRect();if(rect.width<2||rect.height<2)return false;
       const w=Math.round(rect.width),h=Math.round(rect.height);
-      if(w!==width||h!==height||renderer.getPixelRatio()!==Math.min(saved.ratio,1.25)){width=w;height=h;renderer.setPixelRatio(Math.min(saved.ratio,1.25));renderer.setSize(w,h,false);canvas.style.width=canvas.style.height='100%';camera.aspect=w/h;camera.updateProjectionMatrix();dirty=true;}
+      if(w!==width||h!==height||renderer.getPixelRatio()!==Math.min(saved.ratio,1.25)){width=w;height=h;renderer.setPixelRatio(Math.min(saved.ratio,1.25));renderer.setSize(w,h,false);canvas.style.width=canvas.style.height='100%';camera.aspect=w/h;camera.updateProjectionMatrix();dirty=true;settleFrames=reducedMotion?1:3;}
       if(view.auto&&!drag&&!reducedMotion){view.yaw+=step*.055;dirty=true;}
       const smoking=host.dataset.mode!=='hero'&&(view.smoke||animationTime<smokeUntil);
       if(smoke.visible!==smoking){smoke.visible=smoking;dirty=true;}
       if(smoking)dirty=true;
-      if(!dirty)return false;
+      if(!dirty&&settleFrames<=0)return false;
       let distance=5.8/Math.min(1,camera.aspect/1.35);
       // Fit the full body/wing/bumper envelope, keeping view buttons clear.
       // Deliberate user zoom is applied afterwards and can inspect close detail.
@@ -8078,14 +8100,14 @@ function createGarageShowroom({renderer,document:doc,environment,makeVehicle,upd
       const shadows=renderer.shadowMap.enabled,exposure=renderer.toneMappingExposure;
       try{renderer.shadowMap.enabled=false;renderer.toneMappingExposure=.95;renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h);renderer.setScissorTest(false);renderer.render(studio,camera);}
       finally{renderer.shadowMap.enabled=shadows;renderer.toneMappingExposure=exposure;renderer.setScissorTest(true);}
-      counters.draws++;dirty=false;return true;
+      counters.draws++;dirty=false;settleFrames=Math.max(0,settleFrames-1);return true;
     },
     setView,
     hide(){
       if(!saved)return;events?.abort();events=null;drag=null;host=null;
       (saved.parent||doc.body).appendChild(canvas);canvas.style.cssText=saved.style;renderer.setPixelRatio(saved.ratio);saved=null;width=height=0;dirty=true;onHide();
     },
-    dispose(){api.hide();if(vehicle)releaseVehicle(vehicle);vehicle=null;vehicleId='';studio.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});puffTexture.dispose();}
+    dispose(){api.hide();if(vehicle)releaseVehicle(vehicle);vehicle=null;vehicleId='';const geometries=new Set(),materials=new Set();studio.traverse(o=>{if(o.isMesh){geometries.add(o.geometry);materials.add(o.material);}});for(const geometry of geometries)geometry.dispose();for(const material of materials)material.dispose();puffTexture.dispose();signTexture.dispose();}
   };
   return api;
 }
@@ -8148,10 +8170,49 @@ function createUpgradeGarage({core:U,document,storage,tune:P,profiles,presets,ge
   const preview=U.normalize(state);U.parts(preview,track,id).fitted=[viewTier,viewTier,viewTier];const rec=U.recommended(preview,id,track==='engine'?mode:track,profiles[id],presets[track==='engine'?mode:track],mass()),disabled=!canFit()||!!pending;
   const focusId=document.activeElement?.id;let buttonIndex=0;const button=(text,action,attrs='',off=false)=>'<button type="button" id="upgrade-btn-'+(buttonIndex++)+'" data-workshop="'+action+'" '+attrs+(off?' disabled':'')+'>'+text+'</button>';
   const owned=(c)=>U.quote(state,track,id,viewTier,c,two);
-  document.getElementById('workshop-parts').innerHTML='<section class="workshop-upgrades" aria-label="Hardware upgrades"><div class="upgrade-balance"><strong>'+(two?'SPLIT SCREEN · HARDWARE UNLOCKED':state.xp+' XP AVAILABLE')+'</strong><small>'+(two?'Both drivers share the session build. Solo purchases stay separate.':state.earned+' lifetime XP · race wins 100 · career clears 200 + first-clear bonus')+'</small></div><div class="upgrade-tabs">'+U.tracks.map(t=>button(t==='engine'?'ENGINE':t==='street'?'STREET':'DRIFT','track','data-track="'+t+'" aria-pressed="'+(track===t)+'"')).join('')+'</div><p>Fitted: '+parts.fitted.map((n,c)=>U.components[track][c]+' T'+n).join(' · ')+'</p><div class="upgrade-tiers">'+names.map((n,t)=>button(t+' · '+n,'tier','data-tier="'+t+'" aria-pressed="'+(viewTier===t)+'"')).join('')+'</div><h4>'+names[viewTier]+' · '+(track==='engine'?'engine hardware':track+' setup')+'</h4><p class="upgrade-preview">'+(track==='engine'?'Potential ≤ '+Math.round(rec.hw.capacity)+' hp · rev limit ≤ '+rec.hw.redline+' rpm':'Preset: '+rec.handling.steer+'° steering · '+Math.round((rec.handling.gripF/(track==='street'?1.2:1.08)-1)*100)+'% front bite · '+Math.round(rec.handling.serviceBrake)+' Nm rear service brake')+'</p>'+U.components[track].map((name,c)=>{const part=owned(c);return '<div class="upgrade-part"><span>'+name+'<small>Owned T'+parts.owned[c]+' · fitted T'+parts.fitted[c]+'</small></span>'+button(parts.fitted[c]===viewTier?'FITTED':part.cost?'BUY & FIT · '+part.cost+' XP':'FIT FREE','fit','data-component="'+c+'"',disabled||!part.ok||parts.fitted[c]===viewTier)+'</div>';}).join('')+button(q.cost?'BUY & FIT KIT · '+q.cost+' XP':'FIT COMPLETE KIT','fit','data-component="all"',disabled||!q.ok||parts.fitted.every(t=>t===viewTier))+'<p>'+(!q.unlocked||!q.affordable?q.message:'Fitting applies recommended values for those parts; your other setup is preserved.')+'</p><p>Installed engine ceiling: '+Math.round(hardware.capacity)+' hp · limited by '+hardware.limiter+'.<br>Street rewards braking and clean exits. Drift rewards angle, transitions and slide control. Assists stay freely adjustable.</p>'+button('SAVE CURRENT TUNE','save')+button('RESTORE SAVED TUNE','restore')+((read(keys.archive)||state.legacy)?button('RESTORE ARCHIVED TUNE','archive'):'')+(error||pending?'<p role="alert">'+(pending?'XP save pending. ':'')+error+'</p>'+button('RETRY SAVE','retry'):'')+(!canFit()?'<p>Stop below 11 km/h and finish or exit the race to fit parts.</p>':'')+'</section>';
+  document.getElementById('workshop-parts').innerHTML='<section class="workshop-upgrades" aria-label="Hardware upgrades"><div class="upgrade-balance"><strong>'+(two?'SPLIT SCREEN · HARDWARE UNLOCKED':state.xp+' XP AVAILABLE')+'</strong><small>'+(two?'Both drivers share the session build. Solo purchases stay separate.':state.earned+' lifetime XP · earn more in solo races and career')+'</small></div><div class="upgrade-tabs">'+U.tracks.map(t=>button(t==='engine'?'ENGINE':t==='street'?'STREET':'DRIFT','track','data-track="'+t+'" aria-pressed="'+(track===t)+'"')).join('')+'</div><p>Fitted: '+(parts.fitted.every(n=>n===parts.fitted[0])?names[parts.fitted[0]]+' kit':'Mixed build · see parts below')+'</p><div class="upgrade-tiers">'+names.map((n,t)=>button(t+' · '+n,'tier','data-tier="'+t+'" aria-pressed="'+(viewTier===t)+'"')).join('')+'</div><h4>'+names[viewTier]+' · '+(track==='engine'?'engine hardware':track+' setup')+'</h4><p class="upgrade-preview">'+(track==='engine'?'Up to '+Math.round(rec.hw.capacity)+' hp · '+rec.hw.redline+' rpm limit':rec.handling.steer+'° steering · +'+Math.round((rec.handling.gripF/(track==='street'?1.2:1.08)-1)*100)+'% front grip · '+(track==='street'?'Stronger braking and corner exits':'More angle and slide control'))+'</p>'+U.components[track].map((name,c)=>{const part=owned(c);return '<div class="upgrade-part"><span>'+name+'<small>Fitted: '+names[parts.fitted[c]]+' · owned: '+names[parts.owned[c]]+'</small></span>'+button(parts.fitted[c]===viewTier?'FITTED':part.cost?'BUY & FIT · '+part.cost+' XP':'FIT FREE','fit','data-component="'+c+'"',disabled||!part.ok||parts.fitted[c]===viewTier)+'</div>';}).join('')+button(q.cost?'BUY & FIT KIT · '+q.cost+' XP':'FIT COMPLETE KIT','fit','data-component="all"',disabled||!q.ok||parts.fitted.every(t=>t===viewTier))+'<p>'+(!q.unlocked||!q.affordable?q.message:'Fitting applies recommended values for those parts; your other setup is preserved.')+'</p><p>Installed engine ceiling: '+Math.round(hardware.capacity)+' hp · limited by '+hardware.limiter+'.<br>Street rewards braking and clean exits. Drift rewards angle, transitions and slide control. Assists stay freely adjustable.</p>'+(error||pending?'<p role="alert">'+(pending?'XP save pending. ':'')+error+'</p>'+button('RETRY SAVE','retry'):'')+(!canFit()?'<p>Stop below 11 km/h and finish or exit the race to fit parts.</p>':'')+'</section>';
   if(focusId?.startsWith('upgrade-btn-')){const old=document.getElementById(focusId),host=document.getElementById('workshop-parts'),target=old&&!old.disabled?old:host.querySelector?.('button[data-workshop=fit]:not(:disabled)')||host.querySelector?.('button:not(:disabled)');target?.focus?.({preventScroll:true});}
  }
- return {init,apply,activate,engineChanged,switchContext,fit,credit,visit,retry,restore,saveCurrent,render,bounds,get ready(){return ready;},get mode(){return mode;},get state(){return current();},get solo(){return solo;},get sandbox(){return sandbox;},get pending(){return pending;},get error(){return error;}};
+ return {restoreArchive,init,apply,activate,engineChanged,switchContext,fit,credit,visit,retry,restore,saveCurrent,render,bounds,get ready(){return ready;},get mode(){return mode;},get state(){return current();},get solo(){return solo;},get sandbox(){return sandbox;},get pending(){return pending;},get error(){return error;}};
+}
+
+// Garage presentation only. Physics, owned parts and saves stay with their cores.
+const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons={cars:'<path d="m3 12 2-6h14l2 6M3 12h18v7h-3v-2H6v2H3zm3 1h2m8 0h2M6 6l2-3h8l2 3"/>',setups:'<path d="M5 4v16m14-16v16M2 8h6m8 8h6M9 4v16m6-16v16M6 8h6m0 8h6"/>',upgrades:'<path d="M7 7h10v3h4v8h-4v3H7v-3H3v-8h4zm3 0V3h4v4M1 11v6"/>',customize:'<path d="m15 3 6 6-10 10-8 2 2-8zM13 5l6 6M5 14l5 5"/>',advanced:'<path d="M5 3v18M12 3v18M19 3v18M2 7h6m1 10h6m1-6h6"/>'};
+const icon=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';
+const GARAGE_PAGES=['overview','cars','setups','upgrades','customize','advanced','race'];
+function garageMarkup(s,page='overview',appearance='paint'){
+ const car=s.car,build=s.build,e=escape,button=(id,label,small)=>'<button type="button" id="garage-nav-'+id+'" data-garage-page="'+id+'" aria-pressed="'+(page===id)+'">'+icon(id)+'<span>'+label+'<small>'+small+'</small></span></button>';
+ const select=(id,label,items,value)=>'<label for="'+id+'">'+label+'<select id="'+id+'">'+items.map(([key,text])=>'<option value="'+e(key)+'"'+(String(value)===String(key)?' selected':'')+'>'+e(text)+'</option>').join('')+'</select></label>';
+ const title={cars:'Your cars',setups:'Driving setups',upgrades:'Performance upgrades',customize:'Make it yours',advanced:'Advanced tuning',race:'Race setup'}[page];
+ let content='';
+ if(page==='cars')content='<p class="panel-copy">Three JDM legends. Choose the car for this driver.</p><div class="garage-car-list">'+s.cars.map(([id,c])=>'<button type="button" id="garage-car-'+id+'" data-car="'+id+'" aria-pressed="'+(id===s.carId)+'"><small>'+e(c.era)+'</small><strong>'+e(c.name)+'</strong><span>'+(id===s.carId?'SELECTED':'SELECT CAR')+' <b>↗</b></span></button>').join('')+'</div><div class="garage-driver-fields"><label for="lobby-name1">Player 1 name<input id="lobby-name1" maxlength="18" value="'+e(s.names[0])+'"></label>'+(s.two?'<label for="lobby-name2">Player 2 name<input id="lobby-name2" maxlength="18" value="'+e(s.names[1])+'"></label>':'')+'</div>';
+ if(page==='customize'){
+  const categories=[['paint','Paint'],['wheels','Wheels'],['body','Body'],['smoke','Smoke']];
+  content='<nav class="appearance-tabs" aria-label="Appearance categories">'+categories.map(([id,name])=>'<button id="garage-appearance-'+id+'" data-appearance="'+id+'" aria-pressed="'+(id===appearance)+'">'+name+'</button>').join('')+'</nav>';
+  content+='<div class="appearance-fields" data-category="'+appearance+'"><section data-appearance-field="paint"><label for="lobby-paint">Body paint<input id="lobby-paint" type="color" value="'+e(build.paint)+'"></label><div class="paint-swatches">'+['#dfe3e8','#182731','#426b9f','#8e2436','#d9b153','#347066','#251c32'].map(color=>'<button type="button" data-paint="'+color+'" style="--paint:'+color+'" aria-label="Paint '+color+'" aria-pressed="'+(build.paint===color)+'"></button>').join('')+'</div><p class="panel-copy">Choose a swatch or open the colour picker. Changes appear on your car immediately.</p></section><section data-appearance-field="wheels">'+select('lobby-wheels','Wheel design',[['six','Bronze six-spoke'],['five','Silver five-spoke'],['dish','Gunmetal dish']],build.wheels)+'<p class="panel-copy">Rotate to a side view to see your wheel design.</p></section><section data-appearance-field="body">'+select('lobby-spoiler','Rear spoiler',[['none','No spoiler'],['factory','Factory'],['ducktail','Ducktail'],['gt','GT wing']],build.spoiler)+select('lobby-frontBumper','Front bumper',[['factory','Factory'],['street','Street lip'],['drift','Drift bumper']],build.frontBumper)+select('lobby-rearBumper','Rear bumper',[['factory','Factory'],['street','Street spats'],['drift','Drift diffuser']],build.rearBumper)+'<p class="panel-copy">Body options are shown in the preview and used in solo driving.</p></section><section data-appearance-field="smoke"><label for="lobby-smokeColor">Tyre smoke colour<input id="lobby-smokeColor" type="color" value="'+e(build.smokeColor)+'"></label><button type="button" class="panel-primary" data-garage-smoke>PREVIEW SMOKE</button><p class="panel-copy">Preview your colour in the workshop. Coloured tyre smoke is used in solo driving.</p></section></div>';
+ }
+ if(page==='race')content=s.raceMarkup||'<p class="panel-copy">Choose Quick Race in the main menu to pick a racing route.</p>';
+ if(['setups','upgrades','advanced'].includes(page))content='<div id="garage-tuning-slot"></div>';
+ const dock=page!=='overview'?'<aside class="garage-drawer" aria-label="'+title+'"><div class="drawer-heading"><div><span>WORKSHOP / '+String(GARAGE_PAGES.indexOf(page)).padStart(2,'0')+'</span><h2>'+title+'</h2></div><button id="garage-drawer-close" data-garage-page="overview" aria-label="Close '+title+'">✕</button></div><div class="drawer-content">'+content+'</div></aside>':'';
+ return '<div class="workshop-screen" data-pane="'+page+'"><div class="workshop-world">'+s.stage+'</div><div class="workshop-shade" aria-hidden="true"></div><header class="workshop-header"><button class="workshop-back" data-lobby="back" aria-label="Back to main menu">←</button><div class="workshop-wordmark">DD<span>NIGHT WORKSHOP</span></div><span class="workshop-location">SAKURA VALLEY <i></i> YOUR GARAGE</span><div class="workshop-session">'+(s.two?select('lobby-slot','Driver',[[0,'Player 1'],[1,'Player 2']],s.slot):'<span>SOLO BUILD</span>')+'<strong>'+ (s.two?'ALL PARTS UNLOCKED':e(s.xp.toLocaleString())+' <small>XP</small>')+'</strong></div></header><section class="workshop-car-info"><span class="workshop-model-year">'+e(car.era)+'</span><h1>'+e(car.name)+'</h1><p>'+e(s.engineName)+'</p><div class="workshop-car-stats"><div><b>'+Math.round(s.hp)+'</b><span>HORSEPOWER</span></div><div><b>'+Math.round(s.torque)+'</b><span>TORQUE / Nm</span></div><div><b>'+Math.round(s.mass)+'</b><span>WEIGHT / kg</span></div></div><div class="workshop-setup-badge"><i></i>'+e(s.setup==='street'?'STREET RACING':'DRIFT')+'<span>'+e(s.setupTier)+'</span></div></section>'+dock+'<div id="garage-feedback" role="status" aria-live="polite">'+e(s.feedback||'')+'</div><p id="lobby-error" role="alert"></p><footer class="workshop-footer"><nav class="workshop-categories" aria-label="Garage sections">'+button('cars','MY CARS','Choose your legend')+button('setups','DRIVING SETUPS','Street or Drift')+button('upgrades','UPGRADES','Buy & fit parts')+button('customize','CUSTOMIZE','Paint, wheels & body')+button('advanced','ADVANCED','Fine-tune your build')+'</nav><button class="workshop-drive" data-lobby="launch"><span class="drive-label">'+(s.quick?'RACE':'DRIVE')+'</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></button></footer><div class="workshop-bottomline"><span>DRAG TO ROTATE · SCROLL TO ZOOM</span><span>'+(s.quick?'<button data-garage-page="race">RACE SETUP · '+e(s.routeName)+'</button>':'CHANGES SAVE AUTOMATICALLY')+'</span><span>ESC / B · BACK</span></div><div hidden>'+select('lobby-car1','Player 1 car',s.cars.map(([id,c])=>[id,c.name]),s.ids[0])+(s.two?select('lobby-car2','Player 2 car',s.cars.map(([id,c])=>[id,c.name]),s.ids[1]):'')+'</div></div>';
+}
+function createGarageMenu({document:doc,root,tuning}){
+ let page='overview',appearance='paint',active=false,renderedPage='';
+ function detach(){if(tuning.parentNode&&tuning.parentNode!==doc.body)doc.body.appendChild(tuning);tuning.dataset.docked='false';tuning.style.display='none';}
+ return {
+  get page(){return page;},get active(){return active;},get appearance(){return appearance;},
+  open(next){if(!GARAGE_PAGES.includes(next))return false;page=next;return true;},
+  selectAppearance(next){if(!['paint','wheels','body','smoke'].includes(next))return false;appearance=next;page='customize';return true;},
+  reset(){page='overview';appearance='paint';},
+  hide(){detach();active=false;},
+  render(snapshot){
+   const previousPage=renderedPage,focusId=doc.activeElement?.id,scroll=page===renderedPage?(root.querySelector?.('.drawer-content')?.scrollTop||0):0;detach();root.innerHTML=garageMarkup(snapshot,page,appearance);root.dataset.garage='true';active=true;
+   const slot=doc.getElementById('garage-tuning-slot');if(['setups','upgrades','advanced'].includes(page)&&slot){slot.appendChild(tuning);tuning.dataset.docked='true';tuning.dataset.section=page;tuning.style.display='block';}
+   const drawer=root.querySelector?.('.drawer-content');if(drawer)drawer.scrollTop=scroll;renderedPage=page;
+   const changed=page!==previousPage,returnId=['cars','setups','upgrades','customize','advanced'].includes(previousPage)?'garage-nav-'+previousPage:'garage-nav-cars';const target=(changed?doc.getElementById(page==='overview'?returnId:'garage-drawer-close'):null)||doc.getElementById(focusId);if(target?.getClientRects?.().length)target.focus({preventScroll:true});
+  }
+ };
 }
 
 // END BUNDLED VEHICLE AUDIO MODULES
@@ -8226,9 +8287,9 @@ const ENGINE_PROFILES={
     curve:[[0,.46],[.25,.86],[.4,1],[.52,.98],[.78,.82],[1,.58],[1.1,.38]]}
 };
 const JDM_CARS={
- s14:{name:'Nissan Silvia S14',era:'Approved blueprint · 2JZ swap',engine:'JZ2Tour',mass:1250,color:'#dfe3e8',shape:'coupe'},
- r34:{name:'Nissan Skyline GT-R R32',era:'Approved V2 blueprint · engine swap',engine:'JZ2Tour',mass:1480,color:'#365e9b',shape:'boxy'},
- fd:{name:'Mazda RX-7 FD',era:'Approved blueprint · engine swap',engine:'JZ2Tour',mass:1260,color:'#b8493d',shape:'low'}
+ s14:{name:'Nissan Silvia S14',era:'S-CHASSIS / JAPAN',engine:'JZ2Tour',mass:1250,color:'#dfe3e8',shape:'coupe'},
+ r34:{name:'Nissan Skyline GT-R R32',era:'R32 / JAPAN',engine:'JZ2Tour',mass:1480,color:'#365e9b',shape:'boxy'},
+ fd:{name:'Mazda RX-7 FD',era:'FD / JAPAN',engine:'JZ2Tour',mass:1260,color:'#b8493d',shape:'low'}
 };
 const garageSaved=loadSaved('dd-garage-v5'),vehicleBuilds=loadSaved('dd-vehicle-builds-v5');
 // Retired Supra selections move to a supported car without overwriting an
@@ -8270,10 +8331,11 @@ const HANDLING_PRESETS={
   drift:{driftStability:.75,steer:58,gripF:1.08,gripR:1.10,assist:.85,dassist:.60,slideAssist:.35,clutchKick:1.15,kickWindow:.65,hbrake:5000}
 };
 const HANDLING_KEYS=Object.keys(HANDLING_PRESETS.drift);
+let garageFeedback='';
 const UC=window.UPGRADE_CORE;
 const upgradeGarage=createUpgradeGarage({core:UC,document,storage:localStorage,tune:P,profiles:ENGINE_PROFILES,presets:HANDLING_PRESETS,
  getContext:()=>({split,started,raceActive:race.active,carId:garage.ids[0],speed:car1?Math.hypot(car1.vwx,car1.vwz):0,mass:JDM_CARS[garage.ids[0]].mass}),getCareer:()=>soloCareer.progress,
- toast:message=>showCruiseToast(message),onChanged:()=>{IDLE=P.idle;if(car1){buildTune();if(!started)renderLobby();}}});
+ toast:message=>{garageFeedback=message;showCruiseToast(message);const feedback=document.getElementById('garage-feedback');if(feedback)feedback.textContent=message;},onChanged:()=>{IDLE=P.idle;if(car1){buildTune();if(!started)renderLobby();}}});
 if(!savedTune.handling&&Object.keys(savedTune).length)P.handling='custom';
 function applyHandlingPreset(name){
   if(!HANDLING_PRESETS[name])return false;if(race.active)endRace();
@@ -9249,13 +9311,13 @@ function setHelpOpen(open){
   document.getElementById('instructions').style.display=open?'flex':'none';
 }
 
-addEventListener('keydown',e=>{if(soloCareer.panelOpen){if(e.code==='Escape'){e.preventDefault();closeCareerBoard();}return;}if(helpOpen){if(!e.repeat&&(e.code==='Escape'||e.code==='KeyH')){e.preventDefault();setHelpOpen(false);}return;}if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.code==='KeyH'&&!e.repeat){e.preventDefault();setHelpOpen(true);return;}if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='BUTTON'||e.target.tagName==='A')return;
+addEventListener('keydown',e=>{if(e.defaultPrevented)return;if(soloCareer.panelOpen){if(e.code==='Escape'){e.preventDefault();closeCareerBoard();}return;}if(helpOpen){if(!e.repeat&&(e.code==='Escape'||e.code==='KeyH')){e.preventDefault();setHelpOpen(false);}return;}if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.code==='KeyH'&&!e.repeat){e.preventDefault();setHelpOpen(true);return;}if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='BUTTON'||e.target.tagName==='A')return;
   if(photo.active){handlePhotoKey(e);return;}
   if(cruisePanel.style.display==='block'){if(e.code==='Escape'||e.code==='KeyJ')closeCruisePanel();return;}
   if(!started){if(window.gameReady){
  if(garage.menuBuilding){if(['Escape','Tab'].includes(e.code)){e.preventDefault();closeMap();}if(e.code==='Backspace'){e.preventDefault();race.cps.pop();saveRace();}if(e.code==='KeyG'||e.code==='Enter'){e.preventDefault();launchLobby(true);}return;}
  if(e.code==='Digit4')careerContinue();if(e.code==='Digit1')chooseLobbyMode('solo');if(e.code==='Digit2')chooseLobbyMode('split');if(e.code==='Digit3')chooseLobbyMode('quick');if(e.code==='Enter')launchLobby();
- if(e.code==='Escape'){tuneEl.style.display='none';showMenuPage('home');}if(e.code==='KeyP')openLobbyTuning();
+ if(e.code==='Escape'){if(garageMenu.active&&garageMenu.page!=='overview'){garageMenu.open('overview');renderLobby();}else{tuneEl.style.display='none';showMenuPage('home');}}if(e.code==='KeyP')openLobbyTuning();
 }return;}
   keys[e.code]=true;
   if(['Space','Tab','Slash','Quote','Enter','Backspace'].includes(e.code)||e.code.startsWith('Arrow'))e.preventDefault();
@@ -9264,7 +9326,7 @@ addEventListener('keydown',e=>{if(soloCareer.panelOpen){if(e.code==='Escape'){e.
   for(const c of cars){const k=c.ctrl;if(e.code===k.up)shift(c,1);if(e.code===k.down)shift(c,-1);if(e.code===k.reset){if(race.active)recoverRaceCar(c);else resetCar(c);}if(e.code===k.cam){c.camMode=(c.camMode+1)%4;c.camSnap=true;}}
   switch(e.code){
     case 'KeyU':if(cruiseChallenge.result)startCruiseChallenge(cruiseChallenge.result.kind);break;case 'KeyK':cancelCruiseChallenge('Run cancelled.');break;case 'KeyJ':openCruisePanel();break;case 'KeyO':enterPhoto();break;case 'KeyF':if(interactCareer())break;if(nearbySite())openCruisePanel('stops');break;case 'KeyM':AUTO=!AUTO;break;case 'KeyT':ASSIST=!ASSIST;break;case 'KeyL':lineEnabled=!lineEnabled;lineMesh.visible=lineEnabled;if(raceLine)raceLine.visible=lineEnabled&&race.active;break;
-    case 'KeyP':if(race.active){showCruiseToast('Finish or exit the race before opening the workshop.');break;}if(tuneEl.style.display!=='block'&&Math.hypot(car1.vwx,car1.vwz)>=3){showCruiseToast('Stop below 11 km/h before opening the workshop.');break;}if(tuneEl.style.display!=='block')buildTune();tuneEl.style.display=tuneEl.style.display==='block'?'none':'block';for(const key of Object.keys(keys))delete keys[key];for(const c of cars)Object.assign(c.inp,{thr:0,brk:0,hb:false,clutch:false});physicsClock.accumulator=0;clock.getDelta();break;
+    case 'KeyP':if(race.active){showCruiseToast('Finish or exit the race before opening the workshop.');break;}if(tuneEl.style.display!=='block'&&Math.hypot(car1.vwx,car1.vwz)>=3){showCruiseToast('Stop below 11 km/h before opening the workshop.');break;}if(tuneEl.style.display!=='block'){setTuningSection('setups');buildTune();}tuneEl.style.display=tuneEl.style.display==='block'?'none':'block';for(const key of Object.keys(keys))delete keys[key];for(const c of cars)Object.assign(c.inp,{thr:0,brk:0,hb:false,clutch:false});physicsClock.accumulator=0;clock.getDelta();break;
     case 'KeyH':showHelp=!showHelp;document.getElementById('help').style.display=showHelp?'':'none';break;
     case 'Digit2':setSplit(!split);break;case 'Tab':mapOpen?closeMap():openMap(false);break;case 'KeyB':openMap(true);break;
     case 'KeyG':if(soloCareer.active)launchCareerEvent(soloCareer.active.eventId,true);else startConfiguredRace();break;case 'Escape':if(race.active)endRace();else if(mapOpen)closeMap();else openMainMenu();break;
@@ -9320,16 +9382,17 @@ function resetCar(c,idx){let i=idx;
   placeCar(c,RX[i],RZ[i],Math.atan2(-TZa[i],TXa[i]));}
 
 // ================= tuning UI =================
-function updOut(save=true){for(const name of ['street','drift']){const button=document.getElementById('setup-'+name);button.style.borderColor=P.handling===name?'#ead09a':'#73818e';button.setAttribute?.('aria-pressed',String(P.handling===name));}
+function setTuningSection(section='setups'){if(!['setups','upgrades','advanced'].includes(section))section='setups';tuneEl.dataset.section=section;document.getElementById('tuning-title').textContent={setups:'DRIVING SETUPS',upgrades:'PERFORMANCE UPGRADES',advanced:'ADVANCED TUNING'}[section];for(const button of document.querySelectorAll?.('[data-tune-section]')||[])button.setAttribute('aria-pressed',String(button.dataset.tuneSection===section));}
+function updOut(save=true){for(const name of ['street','drift']){const button=document.getElementById('setup-'+name);button.style.borderColor=(upgradeGarage.ready?upgradeGarage.mode:P.handling)===name?'#ead09a':'#73818e';button.setAttribute?.('aria-pressed',String((upgradeGarage.ready?upgradeGarage.mode:P.handling)===name));}
   const [p,r,t]=estOutput();document.getElementById('tout').innerHTML=`≈ <b>${Math.round(p)} hp</b> @ ${r} rpm<br>≈ <b>${Math.round(t)} Nm</b> peak torque<br>${ENGINE_PROFILES[P.engine].name} · ${P.gears}-speed<br><small>Engine response and tuned builds are simulated. Slide support keeps your steering input in control.</small>`;
-  if(save&&(!upgradeGarage.ready||upgradeGarage.saveCurrent())){rememberEngine();if(!split)try{localStorage.setItem('s14tune',JSON.stringify(P));}catch(error){console.warn('Settings could not be saved',error);}}}
-function buildTune(){if(upgradeGarage.ready)upgradeGarage.render();const list=document.getElementById('tlist');list.innerHTML='';
+  if(save&&(!upgradeGarage.ready||upgradeGarage.saveCurrent())){rememberEngine();if(!split)try{localStorage.setItem('s14tune',JSON.stringify(P));}catch(error){console.warn('Settings could not be saved',error);}}document.getElementById('tuning-save-state').textContent=upgradeGarage.error||'Changes save automatically.';if(upgradeGarage.ready){const style=upgradeGarage.mode,levels=UC.parts(upgradeGarage.state,style,P.engine).fitted;document.getElementById('setup-installed').textContent='ACTIVE: '+(style==='street'?'Street Racing':'Drift')+' · '+UC.setupNames[Math.min(...levels)]+' hardware'+(split?' · shared by both drivers':'');}}
+function buildTune(){if(upgradeGarage.ready)upgradeGarage.render();const list=document.getElementById('tlist'),expanded=new Set([...(list.querySelectorAll?.('details[open]')||[])].map(el=>el.querySelector('summary')?.textContent));list.innerHTML='';
   const groups=[['Grip & drift',HANDLING_KEYS,false],['Chassis & differential',['diffLock','serviceBrake','cgHeight','suspensionResponse','steerResponse'],false],['Power & boost',['hp','torque','boost'],false],['Gearbox',['final','g1','g2','g3','g4','g5','g6'],false],['Engine response',['redline','idle','inertia','spoolRPM','spoolRate','engineBrake'],false],['Camera & sound',['cameraEnergy','turboVolume'],false]];
   const hints={driftStability:'Higher values catch growing spin. Your steering and handbrake still take priority.',slideAssist:'Helps sustain an existing slide. Reduce this if the car stays sideways too easily.',assist:'Automatic countersteering support. More is easier with a keyboard.',dassist:'Extra protection at very large drift angles.',clutchKick:'How strongly a revved clutch release starts rear-wheel slip.',gripF:'Front tyre grip. More makes turn-in stronger.',gripR:'Rear tyre grip. More makes corner exits more stable.',final:'Higher = stronger acceleration; lower = longer gears.',boost:'More boost adds power and can make slides harder to catch.',cameraEnergy:'Chase-camera response and small motion cues. Zero removes extra motion.'};
   const percent=new Set(['gripF','gripR','driftStability','slideAssist','assist','dassist','cameraEnergy','turboVolume']);
   const format=(k,v)=>percent.has(k)?Math.round(v*100)+'%':v+(['redline','idle','spoolRPM'].includes(k)?' rpm':k==='hp'?' hp':k==='torque'?' Nm':k==='boost'?' psi':k==='steer'?'°':k==='mass'?' kg':'');
   const physicalBounds=upgradeGarage.ready?upgradeGarage.bounds().bounds:null;
-  for(const [title,group,open] of groups){const section=document.createElement('details');section.open=open;const summary=document.createElement('summary');summary.textContent=title;section.appendChild(summary);
+  for(const [title,group,open] of groups){const section=document.createElement('details');section.open=open||expanded.has(title);const summary=document.createElement('summary');summary.textContent=title;section.appendChild(summary);
     for(const [k,label,originalMin,originalMax,st] of group.map(key=>TUNE.find(t=>t[0]===key)).filter(Boolean)){const [mn,mx]=physicalBounds?.[k]||[originalMin,originalMax],scale=(1+.035*P.boost)/(1+.035*ENGINE_PROFILES[P.engine].tune.boost),shown=k==='hp'?P.hp*scale:P[k];const row=document.createElement('div');row.className='row';
       row.innerHTML=`<div><label for="tune-${k}">${label}</label><b>${format(k,Math.round(shown*100)/100)}</b></div><input id="tune-${k}" aria-label="${label}" type="range" min="${mn}" max="${mx}" step="${st}" value="${shown}" ${race.active||mn===mx?'disabled':''}>${hints[k]?'<div class="hint">'+hints[k]+'</div>':''}`;
       const el=row.querySelector('input'),val=row.querySelector('b');el.addEventListener('input',()=>{if(race.active)endRace();P[k]=k==='hp'?+el.value/((1+.035*P.boost)/(1+.035*ENGINE_PROFILES[P.engine].tune.boost)):+el.value;if(upgradeGarage.ready)upgradeGarage.apply();if(HANDLING_KEYS.includes(k)){P.handling='custom';document.getElementById('handling-mode').value='custom';}if(k==='idle')IDLE=P.idle;val.textContent=format(k,k==='hp'?P.hp*((1+.035*P.boost)/(1+.035*ENGINE_PROFILES[P.engine].tune.boost)):P[k]);updOut(false);});el.addEventListener('change',()=>{updOut();if(k==='boost')buildTune();el.blur();});section.appendChild(row);
@@ -9337,18 +9400,24 @@ function buildTune(){if(upgradeGarage.ready)upgradeGarage.render();const list=do
   }
   // Weight remains independently adjustable without cluttering the quick setup.
   const weight=document.createElement('div');weight.className='row';weight.innerHTML=`<label for="tune-mass">Vehicle weight (kg)</label><input id="tune-mass" aria-label="Vehicle weight" type="number" min="${physicalBounds?.mass[0]||900}" max="1700" step="10" value="${P.mass}">`;weight.querySelector('input').onchange=e=>{const value=Number(e.target.value);P.mass=Number.isFinite(value)?clamp(value,physicalBounds?.mass[0]||900,1700):DEF.mass;e.target.value=P.mass;updOut();};list.appendChild(weight);
-  document.getElementById('setup-street').onclick=()=>switchHandlingSetup('street');document.getElementById('setup-drift').onclick=()=>switchHandlingSetup('drift');
-  for(const name of ['street','drift']){const button=document.getElementById('setup-'+name);button.style.borderColor=P.handling===name?'#ead09a':'#73818e';button.setAttribute?.('aria-pressed',String(P.handling===name));}
+  for(const name of ['street','drift'])document.getElementById('setup-'+name).onclick=()=>{if(switchHandlingSetup(name)&&!started)renderLobby();};
+  for(const name of ['street','drift']){const button=document.getElementById('setup-'+name);button.style.borderColor=(upgradeGarage.ready?upgradeGarage.mode:P.handling)===name?'#ead09a':'#73818e';button.setAttribute?.('aria-pressed',String((upgradeGarage.ready?upgradeGarage.mode:P.handling)===name));}
   const col=document.getElementById('tcolor');col.value=P.color;col.oninput=()=>{P.color=col.value;car1.paint.color.set(P.color);if(car1.build){car1.build.paint=P.color;savePlayerBuild(car1);}updOut();};
   const sel=document.getElementById('teng');sel.innerHTML='';
   for(const [k,bank] of Object.entries(window.ENGINE_SOUNDS||{}).filter(([key,bank])=>!bank.deprecated||key===P.engine).sort((a,b)=>Number(!!b[1].recorded)-Number(!!a[1].recorded)))sel.add(new Option(bank.label||(k==='RB25'?'RB25 (Nissan turbo)':k),k,false,k===P.engine));
-  sel.onchange=()=>{selectEngine(sel.value);sel.blur();};
+  sel.onchange=()=>{selectEngine(sel.value);if(!started)renderLobby();sel.blur();};
   const effectSelect=document.getElementById('solo-effects');effectSelect.value=String(P.effects);effectSelect.onchange=()=>{P.effects=+effectSelect.value;updOut();};
   const handlingSelect=document.getElementById('handling-mode');handlingSelect.value=P.handling;handlingSelect.onchange=()=>switchHandlingSetup(handlingSelect.value);
   const trafficSelect=document.getElementById('traffic-mode');trafficSelect.value=String(P.trafficMode);trafficSelect.onchange=()=>{P.trafficMode=+trafficSelect.value;updOut();};
+  document.getElementById('advanced-archive').hidden=!upgradeGarage.state.legacy&&!Object.keys(loadSaved('dd-workshop-legacy-v1')).length;
   document.getElementById('engine-config').onchange=e=>{selectEngine(P.engine,e.target.value);e.target.value='saved';};
   updOut();}
-document.getElementById('tclose').onclick=()=>{tuneEl.style.display='none';physicsClock.accumulator=0;clock.getDelta();tuneEl.dataset.lobby='';if(!started)renderLobby();};
+tuneEl.addEventListener('keydown',event=>{if(started&&event.code==='Escape'){event.preventDefault();event.stopPropagation();document.getElementById('tclose').click();}});
+tuneEl.addEventListener('click',event=>{const section=event.target.closest?.('[data-tune-section]')?.dataset.tuneSection;if(section)setTuningSection(section);});
+document.getElementById('advanced-save').onclick=()=>{const ok=upgradeGarage.saveCurrent();document.getElementById('tuning-save-state').textContent=ok?'Tune saved.':upgradeGarage.error;};
+document.getElementById('advanced-restore').onclick=()=>upgradeGarage.restore();
+document.getElementById('advanced-archive').onclick=()=>upgradeGarage.restoreArchive();
+document.getElementById('tclose').onclick=()=>{if(!started&&garageMenu.active){garageMenu.open('overview');renderLobby();return;}tuneEl.style.display='none';physicsClock.accumulator=0;clock.getDelta();tuneEl.dataset.lobby='';if(!started)renderLobby();};
 document.getElementById('garage-style').onclick=()=>openCruisePanel('build');
 document.getElementById('treset').onclick=()=>{selectEngine(P.engine,'factory');};
 
@@ -10542,6 +10611,7 @@ addEventListener('beforeunload',()=>{saveCruiseProgress();if(radio.personalURL)U
 // ================= V5 garage and quick-race lobby =================
 let menuPage='home';
 const lobby=document.createElement('section');lobby.id='lobby';document.getElementById('menu-controls').appendChild(lobby);
+const garageMenu=createGarageMenu({document,root:lobby,tuning:tuneEl});
 const quickButton=document.createElement('button');quickButton.id='menu-quick';quickButton.className='arcade-mode';quickButton.innerHTML='<span class="slot">03 / READY TO RACE</span><strong>QUICK RACE</strong><small>Choose a route or build your own.</small>';document.getElementById('menu-controls').querySelector('.mode-grid').appendChild(quickButton);quickButton.onclick=()=>chooseLobbyMode('quick');
 const lobbyCSS=document.createElement('style');lobbyCSS.textContent=`
 #overlay{overflow:auto;box-sizing:border-box;padding:24px 18px;justify-content:flex-start}#overlay .arcade-logo{font-size:clamp(32px,6vw,68px)}#overlay .arcade-tag{margin-bottom:8px}#menu-controls{width:min(1040px,96vw)}.mode-grid{grid-template-columns:repeat(3,1fr)!important}.arcade-mode{padding:13px!important}.arcade-mode strong{font-size:19px!important}.arcade-mode.selected{border-color:#9bdbbc!important;background:#28473f!important}
@@ -10586,17 +10656,22 @@ function selectVehicle(slot,id){
 }
 function chooseLobbyMode(mode){
  if(!['solo','split','quick'].includes(mode)||!window.gameReady)return false;
- menuPage='setup';garage.mode=mode;garage.buildSlot=0;setSplit(mode==='split'||mode==='quick'&&garage.quickPlayers===2);if(mode==='quick'&&!garage.route){garage.route='highway';presetCourse('highway');}renderLobby();return true;
+ garageFeedback='';garageMenu.reset();menuPage='setup';garage.mode=mode;garage.buildSlot=0;setSplit(mode==='split'||mode==='quick'&&garage.quickPlayers===2);if(mode==='quick'&&!garage.route){garage.route='highway';presetCourse('highway');}renderLobby();return true;
 }
-function openLobbyTuning(){if(started)return;buildTune();tuneEl.dataset.lobby='true';tuneEl.style.display='block';}
+function openLobbyTuning(section='upgrades'){if(started)return;if(menuPage==='home')menuPage='garage';garageMenu.open(section);buildTune();renderLobby();}
 function renderLobby(){
- if(!window.gameReady)return;renderMenuShell();if(menuPage==='home'){lobby.style.display='none';updateMenuShowroom();return;}lobby.style.display='block';if(menuPage==='settings'){lobby.innerHTML='<button data-lobby=back>← MAIN MENU</button><h3>DISPLAY</h3><button id=menu-laptop data-lobby=graphics>GRAPHICS · '+soloCareer.options.graphics.toUpperCase()+'</button><p>Laptop reduces resolution, shadows and scenery detail. Auto keeps more detail.</p><h3>HOW TO PLAY</h3><p>WASD / arrows drive · Tab opens the map · F starts an event when stopped at its gold ring · H opens the full guide.</p>';updateMenuShowroom();return;}
- for(const [id,mode] of [['menu-solo','solo'],['menu-split','split'],['menu-quick','quick']])document.getElementById(id).className='arcade-mode'+(garage.mode===mode?' selected':'');
- const two=garage.mode==='split'||garage.mode==='quick'&&garage.quickPlayers===2;const slot=two?garage.buildSlot:0,id=garage.ids[slot],car=JDM_CARS[id],b=(cars[slot]||car1).build,options=Object.entries(JDM_CARS).map(([k,v])=>[k,v.name]);
- lobby.innerHTML='<button data-lobby=back class="garage-back">← MAIN MENU</button><div class="garage-title"><div><span class="workshop-eyebrow">AFTER HOURS / YOUR BUILD</span><h2>'+escapeText(car.name)+'</h2></div><span class="live-badge">CHANGES SAVE AUTOMATICALLY</span></div><div class="lobby-grid"><section class="garage-visual"><h3>'+ (menuPage==='garage'?'YOUR GARAGE':'CHOOSE YOUR CAR')+'</h3><div class="garage-pickers">'+field('Player 1 car','lobby-car1',options,garage.ids[0])+(two?field('Player 2 car','lobby-car2',options,garage.ids[1])+field('Customize','lobby-slot',[[0,'Player 1'],[1,'Player 2']],slot):'')+'</div>'+showroomMarkup('garage-car-stage')+'<div class="garage-specs"><span><b>'+Math.round(estOutput()[0])+'</b> HP</span><span><b>'+Math.round(P.torque)+'</b> NM</span><span><b>'+P.gears+'</b> SPEED</span></div><p>'+car.era+' · '+escapeText(ENGINE_PROFILES[P.engine].name)+'</p><p class="garage-save">Your preview uses the same model and parts as your driving car.</p></section><div class="garage-sidebar"><details '+(menuPage==='garage'?'open':'')+'><summary>Appearance & driver names</summary><div class="garage-fields"><label>Player 1 name <input id="lobby-name1" maxlength="18" value="'+escapeText(garage.names[0])+'"></label>'+(two?'<label>Player 2 name <input id="lobby-name2" maxlength="18" value="'+escapeText(garage.names[1])+'"></label>':'')+'<label>Paint <input id="lobby-paint" type="color" value="'+b.paint+'"></label>'+field('Wheels','lobby-wheels',[['six','Bronze six-spoke'],['five','Silver five-spoke'],['dish','Gunmetal dish']],b.wheels)+field('Spoiler · solo','lobby-spoiler',[['none','Clean trunk'],['factory','Factory style'],['ducktail','Ducktail'],['gt','GT wing']],b.spoiler)+field('Front bumper · solo','lobby-frontBumper',[['factory','Factory'],['street','Street lip'],['drift','Drift bumper']],b.frontBumper)+field('Rear bumper · solo','lobby-rearBumper',[['factory','Factory'],['street','Street spats'],['drift','Drift diffuser']],b.rearBumper)+'<label>Tyre smoke · solo <input id="lobby-smokeColor" type="color" value="'+b.smokeColor+'"></label><p>Use SMOKE in the preview to see your colour. Street body parts and coloured smoke are used in solo.</p></div></details><section class="garage-session"><h3>'+(garage.mode==='quick'?'QUICK RACE':'DRIVING SETUP')+'</h3><div class="garage-setups"><button data-lobby="street">Street racing</button><button data-lobby="drift">Drifting</button><button data-lobby="tune">Parts & tuning</button></div><p>'+escapeText(ENGINE_PROFILES[P.engine].name)+' · '+Math.round(estOutput()[0])+' hp. '+(two?'Split-screen shares session hardware and tuning.':upgradeGarage.state.xp+' XP available · open Parts & tuning for upgrades.')+'</p>'+(garage.mode==='quick'?field('Players','lobby-players',[[1,'Solo race'],[2,'Local split-screen']],garage.quickPlayers)+(garage.quickPlayers===1?careerQuickOptions():'')+field('Pre-built route','lobby-route',[['highway','Aoi Expressway Sprint'],['mountain','Fujimi Mountain Circuit'],['coast','Shiosai Coastal Sprint'],['tunnel','Shiosai Tunnel Run'],['custom','Current / custom course']],garage.route||'highway')+'<button data-lobby="builder">Open race builder</button><p>'+escapeText(race.name)+' · '+(race.length/1000).toFixed(1)+' km · '+race.course.length+' checkpoints</p>':'<p>Explore at your own pace. Find career events on the map with Tab.</p>')+'<button class="launch" data-lobby="launch">'+(garage.mode==='quick'?'START RACE':'ENTER '+(garage.mode==='split'?'SPLIT SCREEN':'SOLO'))+'</button><p id="lobby-error" class="notice"></p></section></div></div>';
+ if(!window.gameReady)return;renderMenuShell();
+ if(menuPage==='home'){garageMenu.hide();lobby.style.display='none';updateMenuShowroom();return;}
+ lobby.style.display='block';
+ if(menuPage==='settings'){garageMenu.hide();lobby.innerHTML='<button data-lobby=back>← MAIN MENU</button><h3>DISPLAY</h3><button id=menu-laptop data-lobby=graphics>GRAPHICS · '+soloCareer.options.graphics.toUpperCase()+'</button><p>Laptop reduces resolution, shadows and scenery detail. Auto keeps more detail.</p><h3>HOW TO PLAY</h3><p>WASD / arrows drive · Tab opens the map · F starts a nearby event · P opens the workshop · H opens the full guide.</p>';updateMenuShowroom();return;}
+ const two=garage.mode==='split'||garage.mode==='quick'&&garage.quickPlayers===2,slot=two?garage.buildSlot:0,id=garage.ids[slot],car=JDM_CARS[id],build=(cars[slot]||car1).build,style=upgradeGarage.mode,tiers=UC.parts(upgradeGarage.state,style,P.engine).fitted;
+ const raceMarkup=field('Players','lobby-players',[[1,'Solo race'],[2,'Local split-screen']],garage.quickPlayers)+(garage.quickPlayers===1?careerQuickOptions():'')+field('Route','lobby-route',[['highway','Aoi Expressway Sprint'],['mountain','Fujimi Mountain Circuit'],['coast','Shiosai Coastal Sprint'],['tunnel','Shiosai Tunnel Run'],['custom','Your custom course']],garage.route||'highway')+'<button class="panel-primary" data-lobby="builder">BUILD YOUR OWN ROUTE</button><p class="panel-copy">'+escapeText(race.name)+' · '+(race.length/1000).toFixed(1)+' km · '+race.course.length+' checkpoints</p>';
+ const [hp,,torque]=estOutput();garageMenu.render({car,carId:id,build,two,slot,ids:garage.ids,names:garage.names,cars:Object.entries(JDM_CARS),xp:upgradeGarage.state.xp,hp,torque,mass:P.mass,engineName:ENGINE_PROFILES[P.engine].name,setup:style,setupTier:UC.setupNames[Math.min(...tiers)],quick:garage.mode==='quick',raceMarkup,routeName:race.name,feedback:garageFeedback,stage:showroomMarkup('garage-car-stage')});
+ if(['setups','upgrades','advanced'].includes(garageMenu.page))setTuningSection(garageMenu.page);
  updateMenuShowroom();
 }
-function openLobbyBuilder(){menuShowroom?.hide();garage.route='custom';garage.menuBuilding=true;overlay.style.display='none';openMap(true);return true;}
+
+function openLobbyBuilder(){garageMenu.hide();menuShowroom?.hide();garage.route='custom';garage.menuBuilding=true;overlay.style.display='none';openMap(true);return true;}
 function startConfiguredRace(){return startRace({rival:!split&&soloCareer.options.opponent==='rival'});}
 function launchLobby(forceRace=false){
  if(!window.gameReady)return false;
@@ -10607,7 +10682,12 @@ function launchLobby(forceRace=false){
  startMode(two);return quick?startConfiguredRace():true;
 }
 lobby.addEventListener('click',e=>{
- const action=e.target.dataset.lobby;
+ const target=e.target.closest?.('button')||e.target,action=target.dataset.lobby;
+ if(target.dataset.garagePage){garageMenu.open(target.dataset.garagePage);buildTune();renderLobby();return;}
+ if(target.dataset.appearance){garageMenu.selectAppearance(target.dataset.appearance);renderLobby();return;}
+ if(target.dataset.car){selectVehicle(garage.buildSlot,target.dataset.car);return;}
+ if(target.dataset.paint){applyPlayerBuild(cars[garage.buildSlot]||car1,{paint:target.dataset.paint});renderLobby();return;}
+ if(target.hasAttribute?.('data-garage-smoke')){menuShowroom?.setView('smoke');return;}
  if(action==='back')showMenuPage('home');if(action==='graphics'){setSoloGraphics(soloCareer.options.graphics==='laptop'?'auto':'laptop');renderLobby();}if(action==='launch')launchLobby();if(action==='tune')openLobbyTuning();
  if(action==='street'||action==='drift'){switchHandlingSetup(action);renderLobby();}
  if(action==='builder')openLobbyBuilder();
@@ -10678,9 +10758,9 @@ careerPanel.addEventListener('click',e=>{const action=e.target.dataset.career,id
 careerPanel.addEventListener('change',e=>{if(e.target.id==='career-opponent'&&['rival','ghost'].includes(e.target.value)){soloCareer.options.opponent=e.target.value;saveCareer();}});
 function careerQuickOptions(){return `<label>Solo opponent <select id="lobby-opponent"><option value="rival" ${soloCareer.options.opponent==='rival'?'selected':''}>Pro rival · matched tune</option><option value="ghost" ${soloCareer.options.opponent==='ghost'?'selected':''}>Time trial / best ghost</option></select></label>`;}
 function setSoloGraphics(mode){if(!['auto','laptop'].includes(mode))return false;soloCareer.options.graphics=mode;soloQuality.tier=mode==='laptop'?0:1;applyRenderQuality();saveCareer();const button=document.getElementById('menu-laptop');if(button)button.textContent='GRAPHICS · '+mode.toUpperCase();return true;}
-function showMenuPage(page){menuPage=page;if(page==='garage'){garage.mode='solo';garage.buildSlot=0;setSplit(false);}renderLobby();}
- overlay.addEventListener('keydown',e=>{if(e.code==='Escape'&&menuPage!=='home'){e.preventDefault();showMenuPage('home');}if(menuPage==='home'&&['ArrowUp','ArrowDown'].includes(e.code)){e.preventDefault();const buttons=[...overlay.querySelectorAll('.mode-grid button')].sort((a,b)=>(a.id==='menu-career'?-1:b.id==='menu-career'?1:0)),index=buttons.indexOf(document.activeElement);buttons[(index+(e.code==='ArrowDown'?1:-1)+buttons.length)%buttons.length]?.focus();}});
-function renderMenuShell(){overlay.dataset.page=menuPage;overlay.dataset.ready='true';document.getElementById('load-panel').style.display='none';window.finishLoadingCinema?.();document.getElementById('ovtext').textContent=menuPage==='home'?(hasPlayed?'BACK ON THE STREETS':'THE NIGHT IS YOURS'):({setup:garage.mode==='quick'?'QUICK RACE':garage.mode==='split'?'LOCAL HEAD TO HEAD':'FREE RIDE',garage:'BUILD YOUR LEGEND',settings:'OPTIONS'})[menuPage];ovsub.textContent='';
+function showMenuPage(page){menuPage=page;if(page==='garage'){garageFeedback='';garageMenu.reset();garage.mode='solo';garage.buildSlot=0;setSplit(false);}renderLobby();}
+ overlay.addEventListener('keydown',e=>{if(e.code==='Escape'&&menuPage!=='home'){e.preventDefault();e.stopPropagation();if(garageMenu.active&&garageMenu.page!=='overview'){garageMenu.open('overview');renderLobby();}else showMenuPage('home');}if(menuPage==='home'&&['ArrowUp','ArrowDown'].includes(e.code)){e.preventDefault();const buttons=[...overlay.querySelectorAll('.mode-grid button')].sort((a,b)=>(a.id==='menu-career'?-1:b.id==='menu-career'?1:0)),index=buttons.indexOf(document.activeElement);buttons[(index+(e.code==='ArrowDown'?1:-1)+buttons.length)%buttons.length]?.focus();}});
+function renderMenuShell(){overlay.dataset.garage=String(menuPage==='garage'||menuPage==='setup');overlay.dataset.page=menuPage;overlay.dataset.ready='true';document.getElementById('load-panel').style.display='none';window.finishLoadingCinema?.();document.getElementById('ovtext').textContent=menuPage==='home'?(hasPlayed?'BACK ON THE STREETS':'THE NIGHT IS YOURS'):({setup:garage.mode==='quick'?'QUICK RACE':garage.mode==='split'?'LOCAL HEAD TO HEAD':'FREE RIDE',garage:'BUILD YOUR LEGEND',settings:'OPTIONS'})[menuPage];ovsub.textContent='';
  const hero=document.getElementById('menu-hero');if(hero)hero.innerHTML='<span>THE AFTER HOURS COLLECTION / 01</span>'+showroomMarkup('menu-car-stage',true)+'<div class="hero-caption"><h2>NISSAN SILVIA S14</h2><p>YOUR LINE. YOUR BUILD. YOUR NIGHT.</p></div><div class="career-count">'+Object.keys(soloCareer.progress.results).length+' / 12 CAREER EVENTS</div>';}
 
 function initSoloCareer(){const controls=document.getElementById('menu-controls'),grid=controls.querySelector('.mode-grid');
@@ -10936,7 +11016,7 @@ function openMainMenu(){
 }
 function startMode(twoPlayers){
   if(!window.gameReady)return false;menuShowroom?.hide();
-  if(split!==twoPlayers)setSplit(twoPlayers);
+  if(split!==twoPlayers)setSplit(twoPlayers);garageMenu.hide();
   controllerHub.release();initAudio();if(AC)AC.resume().catch(console.warn);
   if(!radio.autoStarted){radio.autoStarted=true;if(!radio.userSelected)setRadioStation('lofi',true);}
   for(const key of Object.keys(keys))delete keys[key];
@@ -10952,12 +11032,12 @@ const controllerHub=createControllerHub();let controllerStatusText='';
 const controllerStatus=document.createElement('div');controllerStatus.id='controller-status';controllerStatus.setAttribute('role','status');controllerStatus.setAttribute('aria-live','polite');document.body.appendChild(controllerStatus);
 const controllerCSS=document.createElement('style');controllerCSS.textContent=`#controller-status{position:fixed;bottom:7px;left:10px;max-width:90vw;z-index:160;font:11px/1.45 system-ui;color:#d9e7de;background:#10212be8;padding:4px 8px;border-radius:5px;pointer-events:none;display:none}.controller-focus{outline:3px solid #f3ce81!important;outline-offset:3px!important}#controller-status:empty{display:none}`;document.head.appendChild(controllerCSS);
 function controllerPanel(){
- if(helpOpen)return document.getElementById('instructions');if(tuneEl.style.display==='block')return tuneEl;
+ if(helpOpen)return document.getElementById('instructions');if(!started&&garageMenu.active&&!mapOpen)return overlay;if(tuneEl.style.display==='block')return tuneEl;
  if(photo.active)return null;if(soloCareer.panelOpen)return careerPanel;if(cruisePanelPaused)return cruisePanel;
  if(mapOpen)return mapToolbar;if(!started)return overlay;return null;
 }
 function controllerBack(){
- if(helpOpen){setHelpOpen(false);return;}if(tuneEl.style.display==='block'){document.getElementById('tclose').click();return;}
+ if(helpOpen){setHelpOpen(false);return;}if(!started&&garageMenu.active&&garageMenu.page!=='overview'){garageMenu.open('overview');renderLobby();return;}if(tuneEl.style.display==='block'){document.getElementById('tclose').click();return;}
  if(photo.active){leavePhoto(false);return;}if(soloCareer.panelOpen){closeCareerBoard();return;}if(cruisePanelPaused){closeCruisePanel();return;}
  if(mapOpen){closeMap();return;}if(!started){if(menuPage==='home'&&hasPlayed)startMode(split);else showMenuPage('home');return;}openMainMenu();
 }

@@ -10,7 +10,7 @@ function fixture(reducedMotion=false){
   getBoundingClientRect(){return this.rect;}
   addEventListener(name,fn,{signal}={}){const list=this.handlers.get(name)||[];list.push(fn);this.handlers.set(name,list);signal?.addEventListener('abort',()=>this.handlers.set(name,(this.handlers.get(name)||[]).filter(x=>x!==fn)));}
   emit(name,data={}){for(const fn of this.handlers.get(name)||[])fn({target:this,preventDefault(){},stopPropagation(){},...data});}
-  getContext(){return {createRadialGradient:()=>({addColorStop(){}}),fillRect(){}};}
+  getContext(){return {createRadialGradient:()=>({addColorStop(){}}),fillRect(){},fillText(){}};}
  }
  const body=new Element(),canvas=new Element();body.appendChild(canvas);
  const doc={body,hidden:false,createElement:()=>new Element()},renderer={domElement:canvas,ratio:1.5,shadowMap:{enabled:true},toneMappingExposure:.78,

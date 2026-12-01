@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import * as Three from 'three';
 import '../Drift Drive/upgrade-core.js';
 import {createUpgradeGarage} from '../Drift Drive/upgrade-garage.js';
+import {createGarageMenu} from '../Drift Drive/garage-menu.js';
 import {createGarageShowroom} from '../Drift Drive/garage-showroom.js';
 import {createControllerHub} from '../Drift Drive/controller-input.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -32,7 +33,7 @@ export function loadGame(html=fs.readFileSync(new URL('../Drift Drive/index.html
     setPixelRatio(r){this.ratio=r;}getPixelRatio(){return this.ratio;}setSize(){}setScissorTest(){}setViewport(){}setScissor(){}render(scene,camera){this.lastCamera=camera;this.renderCalls=(this.renderCalls||0)+1;} }
   class Sky extends Three.Object3D {constructor(){super();this.material={uniforms:Object.fromEntries(
     ['turbidity','rayleigh','mieCoefficient','mieDirectionalG','sunPosition'].map(k=>[k,{value:new Three.Vector3()}]))};}}
-  const context={createUpgradeGarage,createGarageShowroom,createControllerHub:()=>createControllerHub(()=>context.navigator.getGamepads()),preloadSilvia:()=>{},createSilviaModel,updateSilviaWheel,createLiveEngineAudio:()=>null,THREE:{...Three,WebGLRenderer:Renderer,PMREMGenerator:class {fromScene(){return {texture:new Three.Texture()};}}},Sky,
+  const context={createGarageMenu,createUpgradeGarage,createGarageShowroom,createControllerHub:()=>createControllerHub(()=>context.navigator.getGamepads()),preloadSilvia:()=>{},createSilviaModel,updateSilviaWheel,createLiveEngineAudio:()=>null,THREE:{...Three,WebGLRenderer:Renderer,PMREMGenerator:class {fromScene(){return {texture:new Three.Texture()};}}},Sky,
     document,window:{reportStartupError:error=>{throw error;}},runPendingBoot:()=>{let count=0;while(timers.length){if(count++>1000)throw new Error('Startup did not settle');const before=performance.now();timers.shift()();if(process.env.DD_PROFILE)console.log('Startup stage',count,Math.round(performance.now()-before),'ms',Math.round(process.memoryUsage().heapUsed/1048576),'MB');}},innerWidth:1280,innerHeight:720,devicePixelRatio:2,
     localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)},addEventListener:noop,setTimeout:callback=>timers.push(callback),requestAnimationFrame:noop,
     navigator:{userAgent:'node-test',appName:'Netscape',getGamepads:()=>[]},Option:class{},console,performance,Uint8Array,Uint8ClampedArray,Float32Array,Int32Array,
