@@ -1052,3 +1052,16 @@ test('parked meet transforms upload at ten Hz and render budgets limit high-reso
  g.soloQuality.tier=1;g.applyRenderQuality();assert.ok(2560*1600*g.renderer.ratio**2<=1800001);g.soloQuality.tier=0;g.applyRenderQuality();assert.ok(2560*1600*g.renderer.ratio**2<=1100001);
  [context.innerWidth,context.innerHeight,context.devicePixelRatio]=old;g.setStarted(false);g.soloQuality.tier=1;g.applyRenderQuality();
 });
+
+
+test('rival clears the tight junction at speed without player kickdown changing its qualified controller',()=>{
+ const saved={...g.P},perf=context.performance;let now=0;
+ try{
+  g.endRace();g.setSplit(false);g.setStarted(true);g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset('street');Object.assign(g.P,{hp:600,torque:700,boost:20,mass:1250});context.performance={now:()=>now};
+  const arm=id=>{const e=g.EDGES[id],d=e.a===11?Math.min(180,e.length*.35):e.length-Math.min(180,e.length*.35);let i=0;while(i<e.n-1&&e.arc[i]<d)i++;return {x:g.arrays.RX[e.s+i],z:g.arrays.RZ[e.s+i],edge:id};};
+  g.race.cps=[arm(13),{x:g.world.NODES[11][0],z:g.world.NODES[11][1],node:11},arm(22)];g.race.loop=false;g.race.laps=1;g.prepareCourse();g.startRace({rival:true});now+=3001;g.updRace();g.placeCar(g.cars[0],-6800,6000,0);g.cars[0].frozen=true;
+  const bot=g.soloCareer.rival,p=g.race.players[1],speed=100/3.6,signature=JSON.stringify(g.P);Object.assign(bot,{vx:speed,vwx:Math.cos(bot.yaw)*speed,vwz:-Math.sin(bot.yaw)*speed,wR:speed/.32,gear:3,spool:1,driveBlend:1});bot.rpm=bot.wR*g.ratioOf(3)*60/(2*Math.PI);
+  for(let i=0;i<90*240&&!p.done&&!bot.ai.recoveries;i++){now+=1000/240;g.stepPlayers(1/240,now);if(i%4===0)g.updRace();}
+  assert.equal(p.done,true,'must pass every gate through junction 11');assert.equal(bot.ai.recoveries,0,'no teleport recovery');assert.equal(JSON.stringify(g.P),signature,'matched power and tune');assert.equal(bot.assistAx||0,0,'no artificial acceleration');
+ }finally{g.endRace();Object.assign(g.P,saved);context.performance=perf;g.setStarted(false);}
+});

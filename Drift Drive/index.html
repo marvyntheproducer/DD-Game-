@@ -9339,7 +9339,24 @@ function shift(c,dir){const g=clamp(c.gear+dir,-1,P.gears);if(g===c.gear||c.shif
   // A previous gear's limiter cut must not carry across the clutch handoff.
   c.cutT=0;c.limT=0;return true;
 }
+// Keep the physically qualified race controller independent from player kickdown.
+function updateRivalCruiseShift(c){
+  if(!AUTO||c.shiftT>0||c.shiftCooldown>0||c.gear<1||c.inp.hb||c.inp.clutch||!c.contact)return;
+  const speed=Math.abs(c.vx),ratio=ratioOf(c.gear),roadRPM=speed/R*Math.abs(ratio)*RAD2RPM;
+  const slip=Math.abs(c.wR*R-c.vx)/Math.max(speed,3),fx=Math.cos(c.yaw),fz=-Math.sin(c.yaw);
+  const uphill=Math.max(0,-(c.gfx*fx+c.gfz*fz)),resistance=uphill+.40*speed*speed+14*speed;
+  if(c.gear<P.gears&&roadRPM>P.redline-550&&slip<.20){
+    const nextRatio=ratioOf(c.gear+1),nextRPM=speed/R*nextRatio*RAD2RPM;
+    const nextForce=engineTorque(nextRPM,Math.max(.65,c.spool))*nextRatio*.85/R;
+    if(nextRPM>Math.max(IDLE+800,P.spoolRPM*.8)&&nextForce>resistance*(c.inp.thr>.6?1.18:.75))shift(c,1);
+  }else if(c.gear>1){
+    const lowerRPM=Math.abs(c.wR*ratioOf(c.gear-1)*RAD2RPM);
+    const threshold=c.inp.thr>.5?Math.max(1800,P.spoolRPM+(uphill>P.mass*.35?650:100)):IDLE+500;
+    if(roadRPM<threshold&&lowerRPM<P.redline-1000&&slip<.30)shift(c,-1);
+  }
+}
 function updateAutoShift(c){
+  if(c.isAI)return updateRivalCruiseShift(c);
   if(!AUTO||c.shiftT>0||c.shiftCooldown>0||c.gear<1||c.inp.hb||c.inp.clutch||!c.contact)return;
   const speed=Math.abs(c.vx),ratio=ratioOf(c.gear),roadRPM=speed/R*Math.abs(ratio)*RAD2RPM;
   const slip=Math.abs(c.wR*R-c.vx)/Math.max(speed,3),fx=Math.cos(c.yaw),fz=-Math.sin(c.yaw);
