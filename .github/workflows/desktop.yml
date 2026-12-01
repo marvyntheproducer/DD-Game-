@@ -28,6 +28,16 @@ jobs:
           git diff --exit-code -- "Drift Drive/engine-sim/core.js" "Drift Drive/engine-sim/core.wasm" tools/engine-runtime/build-manifest.json
       - run: npm run desktop:prepare
       - run: npm test
+      - name: Qualify hardware tiers and matched-tune rivals
+        run: npm run workshop:benchmark -- --out=workshop-ci.json
+      - name: Upload workshop physics evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Workshop-physics-qualification
+          path: workshop-ci.json
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Qualify rival corner and checkpoint regressions
         run: npm run ai:benchmark -- --filter='edge-(17|33|47)-|junction-(19|31|35)-' --baseline=docs/benchmarks/v655-map.json --out=rival-ci.json
       - name: Upload rival timing evidence

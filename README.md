@@ -1,3 +1,15 @@
+# V6.6.0 — hardware workshop prototype
+
+Earn shared XP across every solo mode, buy engine parts and independent Street /
+Drift setup tiers, then fine-tune within the fitted hardware's limits. Six tiers
+per track change real power, grip, braking, steering and weight transfer. Separate
+Street/Drift tunes are remembered per engine and car. Split-screen unlocks all
+hardware in its own saved session without spending solo XP.
+
+Ultimate engine + one Pro setup costs 6,300 XP (63 standard race wins before
+career bonuses). Older tunes are archived; existing career wins receive migration
+credit. See [tiers, rewards, saves and qualification](docs/V660_WORKSHOP.md).
+
 # V6.5.6 — matched-power rival control
 
 The high-power rival now has engine-RPM-aware racing shifts, physical low-speed

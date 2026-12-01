@@ -17,9 +17,9 @@ function courseKey(route){if(!route.length)return "";const a=route[0],b=route.at
 const blendConfig=(a,b,t)=>Object.fromEntries(Object.keys(defaults).map(k=>[k,typeof a[k]==='number'&&k!=='driveMode'&&k!=='speedFeed'?a[k]+(b[k]-a[k])*t:t<.5?a[k]:b[k]]));
 function mapProfiles(route,edges,rx,rz,tune={}){
  if(!calibrationEnabled||edges.length!==trainedMap.lengths.length||edges.some((e,i)=>Math.round(e.length)!==trainedMap.lengths[i]))return null;
- const mode=tune.handling==='drift'?'drift':'street',paceRoutes=Number(tune.hp)>400?(trainedPace.routes[mode]||{}):{};
+ const mode=(tune.setupMode||tune.handling)==='drift'?'drift':'street',paceRoutes=Number(tune.driveHp??tune.hp)>400?(trainedPace.routes[mode]||{}):{};
  const highOutput=Number(tune.torque)*(1+.035*Number(tune.boost||0))>1500,key=courseKey(route),courseName=(highOutput?trainedCourses.highOutputRoutes?.[mode]?.[key]:null)||trainedCourses.routes[mode]?.[key];
- const course=Number(tune.hp)>400?trainedCourses.profiles[courseName]:null;
+ const course=Number(tune.driveHp??tune.hp)>400?trainedCourses.profiles[courseName]:null;
  const adapt=config=>{if(highOutput&&course?.adaptive!==false&&!config.driveMode)Object.assign(config,{gearForce:true,driveMode:1,drivePhysical:true,pedalCap:true,turnTraction:true});return config;};
  const cfg=(name,id)=>adapt({...defaults,...trainedMap.profiles[name],...(paceEnabled&&course?.mapPace!==false?trainedPace.profiles[paceRoutes[id]]:{}),...(paceEnabled?course?.settings:{}),...mapOverrides});
  // A qualified whole-route controller can use generic turnaround geometry;
@@ -87,16 +87,16 @@ function sample(line,d){let lo=0,hi=line.length-1;d=clamp(d,0,line[hi].distance)
 function preview(line,distance,speed,slide=0){const plan=sample(line,distance),config=plan.config||settings,far=clamp(config.lookMin+speed*config.lookGain,config.lookMin,config.lookMax)*(1-smooth(.12,.4,Math.abs(slide))*.25);let curve=Math.abs(plan.curvature);for(const t of [.25,.5,.75,1])curve=Math.max(curve,Math.abs(sample(line,Math.min(line.at(-1).distance,distance+far*t)).curvature));const geometry=Math.sqrt(config.lookCurve/Math.max(.00001,curve));return {plan,look:Math.max(config.lookMin,Math.min(geometry,far*(1-smooth(.015,.09,curve)*config.lookTight)))};}
 
 // Invert the same tyre curve used by the vehicle: request yaw, not steering lock.
-function forceSteer(desiredYaw,vx,vy,r,muF,muR,mass,ax=0,slip=0,config=settings){
- const A=1.18,B=1.345,L=A+B,front=Math.max(600,mass*9.81*B/L-mass*ax*.48/L),rear=Math.max(600,mass*9.81*A/L+mass*ax*.48/L),den=Math.max(3,Math.abs(vx));
+function forceSteer(desiredYaw,vx,vy,r,muF,muR,mass,ax=0,slip=0,config=settings,cg=.48){
+ const A=1.18,B=1.345,L=A+B,front=Math.max(600,mass*9.81*B/L-mass*ax*cg/L),rear=Math.max(600,mass*9.81*A/L+mass*ax*cg/L),den=Math.max(3,Math.abs(vx));
  const sy=(vy-r*B)/den,sx=slip/den,s=Math.hypot(sx,sy),fy=s>1e-6?-muR*rear*Math.sin(1.35*Math.atan(16*s))*sy/s:0;
  const demand=(B*fy+mass*1.52*(desiredYaw-r)*config.yawGain)/A,capacity=Math.max(100,muF*front),use=clamp(demand/capacity,-config.frontUse,config.frontUse),angle=Math.tan(Math.asin(use)/1.35)/16;
  return Math.atan2(vy+r*A,Math.max(3,vx))+angle;
 }
 // Convert the rear tyre's combined-slip force budget into an ordinary pedal
 // request. Feedback releases wheelspin without starving the engine for seconds.
-function tractionThrottle(vx,vy,yaw,ax,mu,mass,wheelTorque,slip,previous,dt){
- const rear=Math.max(600,mass*9.81*1.18/2.525+mass*ax*.48/2.525),den=Math.max(3,Math.abs(vx)),sy=(vy-yaw*1.345)/den,sx=Math.max(0,slip),s=Math.hypot(sx,sy);
+function tractionThrottle(vx,vy,yaw,ax,mu,mass,wheelTorque,slip,previous,dt,cg=.48){
+ const rear=Math.max(600,mass*9.81*1.18/2.525+mass*ax*cg/2.525),den=Math.max(3,Math.abs(vx)),sy=(vy-yaw*1.345)/den,sx=Math.max(0,slip),s=Math.hypot(sx,sy);
  const force=mu*rear,fy=s>1e-6?force*Math.sin(1.35*Math.atan(16*s))*sy/s:0;
  const capacity=Math.sqrt(Math.max(force*force*.09,force*force-fy*fy));
  const feed=clamp(capacity*.32/Math.max(1,Math.abs(wheelTorque)),.08,1);
@@ -105,10 +105,10 @@ function tractionThrottle(vx,vy,yaw,ax,mu,mass,wheelTorque,slip,previous,dt){
 }
 // Invert the existing combined-slip tyre and rear brake torque for a pedal
 // command. It does not alter the vehicle's braking force or grip.
-function brakePedal(decel,vx,vy,yaw,steer,muF,muR,mass,ax){
- const front=Math.max(600,mass*9.81*1.345/2.525-mass*ax*.48/2.525),rear=Math.max(600,mass*9.81*1.18/2.525+mass*ax*.48/2.525),cd=Math.cos(steer),sd=Math.sin(steer),along=vx*cd+(vy+yaw*1.18)*sd,sy=(-vx*sd+(vy+yaw*1.18)*cd)/Math.max(3,Math.abs(along)),rearSide=(vy-yaw*1.345)/Math.max(3,Math.abs(vx));
+function brakePedal(decel,vx,vy,yaw,steer,muF,muR,mass,ax,cg=.48,rearBrake=900){
+ const front=Math.max(600,mass*9.81*1.345/2.525-mass*ax*cg/2.525),rear=Math.max(600,mass*9.81*1.18/2.525+mass*ax*cg/2.525),cd=Math.cos(steer),sd=Math.sin(steer),along=vx*cd+(vy+yaw*1.18)*sd,sy=(-vx*sd+(vy+yaw*1.18)*cd)/Math.max(3,Math.abs(along)),rearSide=(vy-yaw*1.345)/Math.max(3,Math.abs(vx));
  const fyRear=muR*rear*Math.sin(1.35*Math.atan(16*Math.abs(rearSide))),rearRoom=Math.sqrt(Math.max(0,(muR*rear)**2-fyRear**2));
- const force=b=>{const sx=.13*b*Math.min(1,Math.abs(along)/1.5),s=Math.hypot(sx,sy),f=muF*front*Math.sin(1.35*Math.atan(16*s));return (s>1e-8?f*(sx*cd-sy*sd)/s:0)+Math.min(rearRoom,b*900/.32);};
+ const force=b=>{const sx=.13*b*Math.min(1,Math.abs(along)/1.5),s=Math.hypot(sx,sy),f=muF*front*Math.sin(1.35*Math.atan(16*s));return (s>1e-8?f*(sx*cd-sy*sd)/s:0)+Math.min(rearRoom,b*rearBrake/.32);};
  let lo=0,hi=1;for(let i=0;i<10;i++){const mid=(lo+hi)/2;if(force(mid)<Math.max(0,decel)*mass)lo=mid;else hi=mid;}return (lo+hi)/2;
 }
 // A slide may carry speed only while its angle is bounded and its exit progress
