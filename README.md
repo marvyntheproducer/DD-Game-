@@ -1,3 +1,11 @@
+# V6.6.2 — driving and smoothness fixes
+
+Automatic gears downshift for hills, braking and throttle demand without engaging
+an unsafe gear. Exhaust pops now depend on recent load/heat and real cut events,
+with brief smaller flames and quieter closed-throttle coasting. Lower adaptive
+pixel/shadow budgets and fewer stationary-car uploads reduce rendering work while
+retaining the existing driving physics. See [changes and verification](docs/V662_DRIVING.md).
+
 # V6.6.1 — Night Workshop garage
 
 A full-screen 3D workshop puts your car at the center. Five clear sections separate

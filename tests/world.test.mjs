@@ -39,7 +39,7 @@ test('driving every road centre at 108 km/h does not launch at junctions',()=>{
 test('split-screen caps pixels and shadows, and restores solo settings',()=>{
   for(let i=0;i<3;i++){
     g.setSplit(true);assert.equal(g.cars.length,2);assert.equal(g.renderer.ratio,1);assert.equal(g.renderer.shadowMap.enabled,false);
-    g.setSplit(false);assert.equal(g.cars.length,1);assert.equal(g.renderer.ratio,1.5);assert.equal(g.renderer.shadowMap.enabled,true);
+    g.setSplit(false);assert.equal(g.cars.length,1);assert.equal(g.renderer.ratio,Math.min(1.5,Math.sqrt(1.8e6/(context.innerWidth*context.innerHeight))));assert.equal(g.renderer.shadowMap.enabled,true);
   }
 });
 test('camera frusta skip most terrain and tree geometry',()=>{
@@ -318,8 +318,8 @@ test('traffic has solid oriented contacts that stop frontal penetration without 
   g.placeCar(c,0,5,Math.PI/4);assert.equal(g.trafficContact(c,v),null);v.active=false;
 });
 test('solo backfire sound and flame use the same audio event and stay out of split-screen',()=>{
-  g.setStarted(true);g.setSplit(false);const c=g.cars[0],ac=g.state.AC;ac.currentTime=10;
-  c.nextBackfire=0;c.backfireArmed=false;c.lastFxGear=c.gear;c.lastFxCut=false;c.cutT=0;c.rpm=5000;c.inp.thr=1;g.updateBackfire(c);
+  g.setStarted(true);g.setSplit(false);g.initAudio();const c=g.cars[0],ac=g.state.AC;ac.currentTime=10;
+  c.nextBackfire=0;c.exhaustFuel=.8;c.exhaustHeat=.85;c.backfireClock=ac.currentTime;c.backfireArmed=false;c.lastFxGear=c.gear;c.lastFxCut=false;c.cutT=0;c.rpm=5000;c.inp.thr=1;g.updateBackfire(c);
   const before=c.backfireCount||0;c.inp.thr=0;g.updateBackfire(c);assert.equal(c.backfireCount,before+1);
   const event=c.backfireEvent;assert.ok(event.at>10);assert.equal(event.source.startedAt,event.at);g.updateSoloFX(0);assert.equal(c.fxFlame.visible,false);
   ac.currentTime=event.at+.02;g.updateSoloFX(0);assert.equal(c.fxFlame.visible,true);
@@ -458,14 +458,15 @@ test('solo grass throws bounded natural dust and clippings only from grounded un
   g.placeCar(c,0,0,0);g.updVisual(c,0);c.vwx=20;c.wR=70;assert.equal(g.updateGrassFX(c,.05),0);
   g.setSplit(true);assert.equal(g.updateGrassFX(c,.05),0);assert.equal(g.smokeMat.uniforms.uSolo.value,0);g.setSplit(false);g.setStarted(false);
 });
-test('solo limiter pops repeat at a bounded rate and retain physics hits between render frames',()=>{
+test('backfires retain real ignition-cut hits but never machine-gun at steady redline',()=>{
   g.setStarted(true);g.setSplit(false);g.initAudio();const c=g.cars[0],ac=g.state.AC;
   g.placeCar(c,0,0,0);Object.assign(c.inp,{thr:1,clutch:true,hb:false});c.rpm=g.P.redline+200;g.prePhys(c);g.step(c,1/240);
-  assert.equal(c.limiterPulse,true);c.cutT=0;c.rpm=g.P.redline-200;c.nextBackfire=0;ac.currentTime=30;const initial=c.backfireCount||0;
+  assert.equal(c.limiterPulse,true);c.cutT=0;c.rpm=g.P.redline-200;c.nextBackfire=0;c.exhaustFuel=.9;c.exhaustHeat=.85;c.backfireClock=30;ac.currentTime=30;const initial=c.backfireCount||0;
   g.updateBackfire(c);assert.equal(c.backfireCount,initial+1);assert.equal(c.limiterPulse,false);
   const event=c.backfireEvent;assert.equal(event.source.startedAt,event.at);ac.currentTime=event.at+.02;g.updateSoloFX(0);assert.equal(c.fxFlame.visible,true);
   for(let n=1;n<=120;n++){ac.currentTime=30+n/60;c.rpm=g.P.redline-40;g.updateBackfire(c);}
-  const pops=c.backfireCount-initial;assert.ok(pops>=7&&pops<=9,'bounded limiter pops: '+pops);
+  const pops=c.backfireCount-initial;assert.equal(pops,1,'steady redline without new cuts must not create more pops');
+  ac.currentTime+=2;c.exhaustFuel=.9;c.exhaustHeat=.85;c.limiterPulse=true;g.updateBackfire(c);assert.equal(c.backfireCount,initial+2,'a new hot ignition cut can still pop');
   const before=c.backfireCount;c.rpm=g.P.redline-500;c.backfireArmed=false;ac.currentTime+=1;g.updateBackfire(c);assert.equal(c.backfireCount,before);
   c.rpm=g.P.redline;c.shiftT=.1;g.updateBackfire(c);assert.equal(c.backfireCount,before);
   g.setSplit(true);c.shiftT=0;c.limiterPulse=true;g.updateBackfire(c);assert.equal(c.backfireCount,before);assert.equal(c.limiterPulse,false);
@@ -588,7 +589,7 @@ test('live 2JZ retains bass shaping, BOV and synchronized backfires',async()=>{
   g.endRace();g.setSplit(false);g.setStarted(true);g.initAudio();g.selectEngine('JZ2Tour','factory');const c=g.cars[0];
   assert.ok(c.au.engineLow.gain.value>0&&c.au.engineHigh.gain.value<0);c.rpm=3300;c.inp.thr=1;c.shiftT=0;c.inp.clutch=false;c.spool=1;g.updAudio(c,1/60,20,0);
   assert.ok(Number.isFinite(c.au.audioRPM));assert.equal(c.au.layers,undefined);
-  const count=c.au.bovCount||0;c.nextBackfire=0;c.backfireArmed=true;c.inp.thr=0;g.state.AC.currentTime+=1;g.updAudio(c,1/60,20,0);assert.equal(c.au.bovCount,count+1);
+  const count=c.au.bovCount||0;c.nextBackfire=0;c.backfireArmed=true;c.exhaustFuel=.9;c.exhaustHeat=.85;c.inp.thr=0;g.state.AC.currentTime+=1;g.updAudio(c,1/60,20,0);assert.equal(c.au.bovCount,count+1);
   assert.ok(c.au.lastBov.until-c.au.lastBov.at>.4);assert.ok(c.backfireEvent&&c.backfireEvent.source.buffer);const event=c.backfireEvent;g.state.AC.currentTime=event.at+.02;g.updateSoloFX(0);assert.equal(c.fxFlame.visible,true);g.setStarted(false);
 });
 test('each split viewport contains its own gauge and car-centred minimap at common window sizes',()=>{
@@ -1030,4 +1031,24 @@ test('trained rival retains matched power and clean progress on composed high-po
   for(let k=0;k<240*350&&!g.race.players[1].done&&!bot.ai.recoveries;k++){now+=1000/240;g.stepPlayers(1/240,now);boost=Math.max(boost,bot.assistAx||0);if(Math.hypot(bot.vwx,bot.vwz)>8&&Math.abs(Math.atan2(bot.vy,Math.max(.1,bot.vx)))>1.05)spin+=1/240;if(k%4===0)g.updRace();}
   const name=id+' '+mode+' '+hp+'hp';assert.equal(g.race.players[1].done,true,name+' finish');assert.equal(bot.ai.recoveries,0,name+' resets');assert.ok(spin<.5,name+' spin time '+spin);assert.equal(boost,0,name+' engine advantage');assert.equal(JSON.stringify(g.P),signature);assert.equal(bot.tuneSignature,signature);if(hp===600&&mode==='drift')assert.ok(g.race.players[1].time<=({'ren-run':66.47,'sora-run':96.84}[id]),name+' V6.5.5 time regression '+g.race.players[1].time);g.endRace();
  }}finally{g.endRace();Object.assign(g.P,saved);context.performance=perf;g.setStarted(false);}
+});
+
+
+test('automatic transmission kicks down on hills, braking and modest safe wheelspin without over-revving',()=>{
+ const c=g.cars[0],saved={...g.P};g.endRace();g.setSplit(false);g.selectEngine('JZ2Tour','factory');
+ try{for(const [speed,thr,brake,spin,hill]of [[14,1,0,1.25,true],[12,0,.7,1,false],[3,1,0,1,false],[24,1,0,1,false]]){
+  g.placeCar(c,0,0,0);Object.assign(c,{gear:6,vx:speed,wR:speed/.32*spin,spool:1,shiftCooldown:0,gfx:hill?-g.P.mass*2:0});Object.assign(c.inp,{thr,brk:brake,hb:false,clutch:false});g.updateAutoShift(c);assert.ok(c.gear<6,'must downshift '+speed);assert.ok(Math.max(speed/.32,c.wR)*g.ratioOf(c.gear)*60/(2*Math.PI)<g.P.redline-649,'safe engagement');
+ }
+ g.placeCar(c,0,0,0);Object.assign(c,{gear:2,vx:65,wR:65/.32,spool:1});Object.assign(c.inp,{thr:1,brk:0,hb:false,clutch:false});g.updateAutoShift(c);assert.ok(c.gear>=2,'no over-rev downshift');
+ }finally{Object.assign(g.P,saved);}
+});
+test('cold or sustained closed-throttle coasting produces neither pops nor flames',()=>{
+ g.setStarted(true);g.setSplit(false);const c=g.cars[0],ac=g.state.AC;g.placeCar(c,0,0,0);c.rpm=5000;c.inp.thr=0;const initial=c.backfireCount||0;
+ for(let i=0;i<120;i++){ac.currentTime+=1/60;g.updateBackfire(c);}assert.equal(c.backfireCount||0,initial);g.updateSoloFX(0);assert.equal(c.fxFlame.visible,false);g.setStarted(false);
+});
+test('parked meet transforms upload at ten Hz and render budgets limit high-resolution pixels',()=>{
+ g.endRace();g.setStarted(true);g.setSplit(false);const arrivals=g.meetFleet.vehicles.map(v=>v.arriving);g.meetFleet.vehicles.forEach(v=>v.arriving=false);const initial=g.meetFleet.uploads||0;g.meetFleet.visualClock=0;for(let i=0;i<600;i++)g.updateMeetFleet(1/60);const uploads=g.meetFleet.uploads-initial;assert.ok(uploads>=98&&uploads<=101,uploads+' uploads');console.log('PARKED CAR UPLOADS',uploads,'instead of 600');g.meetFleet.vehicles.forEach((v,i)=>v.arriving=arrivals[i]);
+ const old=[context.innerWidth,context.innerHeight,context.devicePixelRatio];context.innerWidth=2560;context.innerHeight=1600;context.devicePixelRatio=2;
+ g.soloQuality.tier=1;g.applyRenderQuality();assert.ok(2560*1600*g.renderer.ratio**2<=1800001);g.soloQuality.tier=0;g.applyRenderQuality();assert.ok(2560*1600*g.renderer.ratio**2<=1100001);
+ [context.innerWidth,context.innerHeight,context.devicePixelRatio]=old;g.setStarted(false);g.soloQuality.tier=1;g.applyRenderQuality();
 });
