@@ -129,3 +129,10 @@ Legacy rival driver comparisons can opt into `--match-hardware`: both releases
 then receive the same current 1,000 hp / 1,382.4 Nm JZ hard ceilings. The patch and
 resulting source hash are recorded. This compares driving under matched hardware;
 it does not relabel the unmodified previous release's performance.
+
+The capped high-output Street build retains the quicker existing control policy
+on the complete 31.27 km mountain circuit: 1,448.287 s versus 1,448.704 s for
+the initial candidate, with the same hardware ceilings and all 83 corner zones.
+It finishes with zero resets, teleportation or measured spin time. The change is
+limited to that route/build class; other policies remain. See
+[v660-mountain-retained.json](benchmarks/v660-mountain-retained.json).
