@@ -1,3 +1,15 @@
+# V6.6.1 — Night Workshop garage
+
+A full-screen 3D workshop puts your car at the center. Five clear sections separate
+My Cars, Driving Setups, Upgrades, Customize and Advanced tuning. Street/Drift
+selection and buying parts no longer mix with live tuning sliders. Paint, wheels,
+body parts and smoke have their own live-preview categories. Quick Race retains
+its route builder, and controller B / Escape backs out one panel at a time.
+
+The workshop reuses one renderer, adds no graphics work while driving, and keeps
+all V6.6.0 hardware limits, XP progression and separate setup saves. See
+[garage behavior and verification](docs/V661_GARAGE.md).
+
 # V6.6.0 — hardware workshop prototype
 
 Earn shared XP across every solo mode, buy engine parts and independent Street /

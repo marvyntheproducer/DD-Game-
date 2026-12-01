@@ -893,7 +893,7 @@ test('V6.1 career map exposes all twelve starts with distinct selectable markers
 test('V6.1 menu separates home, setup, garage and settings while keeping all driving modes',()=>{
  g.openMainMenu();const overlay=context.document.getElementById('overlay'),lobby=g.lobby;assert.equal(overlay.dataset.page,'home');assert.equal(lobby.style.display,'none');assert.equal(context.document.getElementById('load-panel').style.display,'none');
  for(const mode of ['solo','quick','split']){g.chooseLobbyMode(mode);assert.equal(overlay.dataset.page,'setup');assert.equal(lobby.style.display,'block');assert.match(lobby.innerHTML,/data-lobby="launch"/);assert.doesNotMatch(lobby.innerHTML,/<details open/);}
- g.showMenuPage('garage');assert.equal(g.state.split,false);assert.match(lobby.innerHTML,/<details open/);assert.match(lobby.innerHTML,/YOUR GARAGE/);
+ g.showMenuPage('garage');assert.equal(g.state.split,false);assert.match(lobby.innerHTML,/data-garage-page="advanced"/);assert.match(lobby.innerHTML,/YOUR GARAGE/);assert.match(lobby.innerHTML,/data-pane="overview"/);assert.doesNotMatch(lobby.innerHTML,/id="tune-hp"/);
  g.showMenuPage('settings');assert.match(lobby.innerHTML,/GRAPHICS/);assert.doesNotMatch(lobby.innerHTML,/lobby-car1/);g.showMenuPage('home');assert.equal(lobby.style.display,'none');
 });
 
