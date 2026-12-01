@@ -991,3 +991,43 @@ test('retired Supra saves migrate both player slots and cosmetics without overwr
  const stored=JSON.parse(f.context.localStorage.getItem('dd-vehicle-builds-v5'));assert.deepEqual(stored['0-s14'],builds['0-supra']);assert.deepEqual(stored['1-r34'],builds['1-r34']);assert.deepEqual(JSON.parse(f.context.localStorage.getItem('dd-garage-v5')).ids,['s14','r34']);assert.equal(f.game.selectVehicle(0,'supra'),false);
  const again=loadGame(undefined,Object.fromEntries(['dd-garage-v5','dd-vehicle-builds-v5','s14tune'].map(key=>[key,f.context.localStorage.getItem(key)])));assert.equal(again.game.P.mass,1250);assert.equal(again.game.P.hp,370);assert.deepEqual(Array.from(again.game.garage.ids),['s14','r34']);
 });
+
+test('high-power rival shifts off the engine limiter in both handling setups without changing the tune',()=>{
+ g.endRace();g.setSplit(false);g.setStarted(true);const saved={...g.P},RC=context.window.RIVAL_CORE;
+ try{for(const mode of ['street','drift']){
+  g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset(mode);Object.assign(g.P,{hp:600,torque:700,boost:20,mass:1250});g.presetCourse('highway');g.startRace({rival:true});g.race.state='run';
+  const c=g.soloCareer.rival,p=g.race.players[1],at=g.gateAtDistance(g.race.route,80),signature=JSON.stringify(g.P);
+  g.placeCar(g.cars[0],-6800,6000,0);g.cars[0].frozen=true;g.placeCar(c,at.x,at.z,Math.atan2(-at.tz,at.tx));c.frozen=false;p.next=g.race.course.findIndex(q=>q.distance>=80);
+  c.ai.line=c.ai.line.map(q=>({...q,speed:111,curvature:0,config:{...RC.settings,gearForce:true,driveMode:2,driveTarget:.14,driveGain:5,drivePhysical:true,pedalCap:true,turnTraction:true}}));c.ai.line.hairpins=[];
+  const wheel=(g.P.redline-100)/(g.ratioOf(2)*60/(2*Math.PI)),speed=wheel*.32/1.14;
+  Object.assign(c,{gear:2,rpm:g.P.redline-100,wR:wheel,vx:speed,vy:0,r:0,vwx:at.tx*speed,vwz:at.tz*speed,contact:1,shiftT:0,shiftCooldown:0,cutT:.05,spool:1,wallContact:0});
+  Object.assign(c.inp,{thr:1,brk:0,hb:false,clutch:false});Object.assign(c.ai,{lap:0,clock:0,turn:null,turnExit:null,stabilize:0});
+  assert.ok(speed/.32*g.ratioOf(2)*60/(2*Math.PI)<g.P.redline-550,'road RPM still below cruise shift threshold');
+  g.updateAutoShift(c);assert.equal(c.gear,2,'cruise gearbox reproduces the limiter gap');
+  g.readSoloRival(.05);assert.equal(c.gear,3,mode+' racing upshift');assert.ok(c.shiftT>0);assert.equal(c.cutT,0);assert.equal(JSON.stringify(g.P),signature);g.endRace();
+ }}finally{g.endRace();Object.assign(g.P,saved);g.setStarted(false);}
+});
+
+test('high-power rival measures low-speed wheel slip physically and respects traction during a committed turn',()=>{
+ g.endRace();g.setSplit(false);g.setStarted(true);const saved={...g.P},RC=context.window.RIVAL_CORE;
+ try{
+  g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset('drift');Object.assign(g.P,{hp:600,torque:700,boost:20});g.presetCourse('highway');g.startRace({rival:true});g.race.state='run';
+  const c=g.soloCareer.rival,p=g.race.players[1],at=g.gateAtDistance(g.race.route,80),signature=JSON.stringify(g.P);
+  g.placeCar(g.cars[0],-6800,6000,0);g.cars[0].frozen=true;g.placeCar(c,at.x,at.z,Math.atan2(-at.tz,at.tx));c.frozen=false;p.next=g.race.course.findIndex(q=>q.distance>=80);
+  c.ai.line=c.ai.line.map(q=>({...q,speed:111,curvature:0,config:{...RC.settings,driveMode:2,driveTarget:.14,driveGain:5,drivePhysical:true,pedalCap:true,turnTraction:true}}));c.ai.line.hairpins=[];
+  Object.assign(c,{gear:1,rpm:3500,wR:3.2/.32,vx:2,vy:0,r:0,vwx:at.tx*2,vwz:at.tz*2,contact:1,shiftT:0,shiftCooldown:0,wallContact:0});
+  Object.assign(c.ai,{lap:0,clock:0,turn:null,turnExit:null,stabilize:0,traction:.5});g.readSoloRival(.05);
+  assert.ok(c.ai.traction<.46,'physical slip is 0.4 rather than the old 0.15 estimate');
+  Object.assign(c.ai,{clock:0,traction:.12,turn:{corner:{yaw:c.yaw+2,distance:80},sign:1,clock:0}});g.readSoloRival(.05);
+  assert.equal(c.ai.mode,'hairpin');assert.ok(c.inp.thr>0&&c.inp.thr<=.15,'turn pedal remains inside the traction cap');assert.equal(JSON.stringify(g.P),signature);
+ }finally{g.endRace();Object.assign(g.P,saved);g.setStarted(false);}
+});
+
+test('trained rival retains matched power and clean progress on composed high-power career routes',()=>{
+ g.endRace();g.setSplit(false);g.setStarted(true);const saved={...g.P},perf=context.performance;let now=0;context.performance={now:()=>now};
+ try{for(const [hp,mode,id]of [[600,'drift','ren-run'],[600,'drift','sora-run'],[450,'street','ren-run'],[450,'drift','ren-run'],[850,'street','ren-run'],[850,'drift','ren-run'],[850,'street','sora-run'],[850,'drift','sora-run']]){
+  g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset(mode);Object.assign(g.P,{hp,torque:hp===850?1000:700,boost:hp===850?30:20,mass:1250});const signature=JSON.stringify(g.P);g.configureCareerRoute(g.careerEvent(id));g.startRace({rival:true});now+=3001;g.updRace();g.placeCar(g.cars[0],-6800,6000,0);g.cars[0].frozen=true;const bot=g.soloCareer.rival;let spin=0,boost=0;
+  for(let k=0;k<240*350&&!g.race.players[1].done&&!bot.ai.recoveries;k++){now+=1000/240;g.stepPlayers(1/240,now);boost=Math.max(boost,bot.assistAx||0);if(Math.hypot(bot.vwx,bot.vwz)>8&&Math.abs(Math.atan2(bot.vy,Math.max(.1,bot.vx)))>1.05)spin+=1/240;if(k%4===0)g.updRace();}
+  const name=id+' '+mode+' '+hp+'hp';assert.equal(g.race.players[1].done,true,name+' finish');assert.equal(bot.ai.recoveries,0,name+' resets');assert.ok(spin<.5,name+' spin time '+spin);assert.equal(boost,0,name+' engine advantage');assert.equal(JSON.stringify(g.P),signature);assert.equal(bot.tuneSignature,signature);if(hp===600&&mode==='drift')assert.ok(g.race.players[1].time<=({'ren-run':66.47,'sora-run':96.84}[id]),name+' V6.5.5 time regression '+g.race.players[1].time);g.endRace();
+ }}finally{g.endRace();Object.assign(g.P,saved);context.performance=perf;g.setStarted(false);}
+});

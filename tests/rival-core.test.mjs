@@ -74,10 +74,54 @@ test('map calibration selects direction and junction approaches, fills node anch
  const text=fs.readFileSync(new URL('../Drift Drive/rival-core.js',import.meta.url),'utf8'),atlas=JSON.parse(text.match(/const trainedMap=(.*);\n\/\/ END TRAINED MAP PROFILES/)[1]);
  const edges=atlas.lengths.map((length,i)=>({length,a:i,b:i+1,s:i*2,n:2})),rx=edges.flatMap((_,i)=>[i*1000,i*1000+100]),rz=rx.map(()=>0),edge=17,x=rx[edge*2];
  const r=[{x,z:0,edge,distance:0},{x:x+100,z:0,edge,distance:100}],forward=R.mapProfiles(r,edges,rx,rz),reverse=R.mapProfiles(r.slice().reverse().map((p,i)=>({...p,distance:i*100})),edges,rx,rz);
- const expected=id=>({...R.settings,...atlas.profiles[atlas.routes[id]]});assert.equal(forward[0].lateral,expected('edge-17-forward').lateral);assert.equal(reverse[0].brake,expected('edge-17-reverse').brake);
+ const pace=JSON.parse(text.match(/const trainedPace=(.*);\n\/\/ END TRAINED PACE POLICIES/)[1]);
+ const expected=id=>({...R.settings,...atlas.profiles[atlas.routes[id]],...pace.profiles[pace.routes[id]]});assert.equal(forward[0].lateral,expected('edge-17-forward').lateral);assert.equal(reverse[0].brake,expected('edge-17-reverse').brake);
  edges[8].b=8;edges[19].a=8;rx[16]=0;rx[17]=180;rx[38]=180;rx[39]=360;
  const join=[{x:0,z:0,edge:8,distance:0},{x:180,z:0,node:8,distance:180},{x:360,z:0,edge:19,distance:360}],profiles=R.mapProfiles(join,edges,rx,rz);
  assert.equal(profiles.length,3);assert.equal(profiles[1].lateral,expected('junction-8-8-19').lateral);
  assert.equal(R.mapProfiles([r[0],r[1],{...r[0],distance:200}],edges,rx,rz),null,'deliberate reversals must not reuse the forward profile');
  edges[0].length+=10;assert.equal(R.mapProfiles(r,edges,rx,rz),null);
+});
+
+test('high-power policies are tune-specific and leave matched engine data unchanged',()=>{
+ const text=fs.readFileSync(new URL('../Drift Drive/rival-core.js',import.meta.url),'utf8'),atlas=JSON.parse(text.match(/const trainedMap=(.*);\n\/\/ END TRAINED MAP PROFILES/)[1]),pace=JSON.parse(text.match(/const trainedPace=(.*);\n\/\/ END TRAINED PACE POLICIES/)[1]);
+ const edges=atlas.lengths.map((length,i)=>({length,a:i,b:i+1,s:i*2,n:2})),rx=edges.flatMap((_,i)=>[i*1000,i*1000+100]),rz=rx.map(()=>0);
+ for(const mode of ['street','drift']){
+  const id=Object.keys(pace.routes[mode]).find(id=>id.startsWith('edge-')&&pace.routes[mode][id]!=='v655');assert.ok(id,mode+' has trained edge policies');
+  const [,edgeText,direction]=id.split('-'),edge=Number(edgeText),x=rx[edge*2],route=[{x,z:0,edge,distance:0},{x:x+100,z:0,edge,distance:100}];if(direction==='reverse')route.reverse().forEach((p,i)=>p.distance=i*100);
+  const tune={hp:600,handling:mode,torque:700,boost:20},signature=JSON.stringify(tune),config=R.mapProfiles(route,edges,rx,rz,tune)[0],expected={...R.settings,...atlas.profiles[atlas.routes[id]],...pace.profiles[pace.routes[mode][id]]};
+  for(const key of Object.keys(R.settings))assert.equal(config[key],expected[key],mode+' '+key);assert.equal(JSON.stringify(tune),signature);
+  const standard=R.mapProfiles(route,edges,rx,rz,{...tune,hp:400})[0],old={...R.settings,...atlas.profiles[atlas.routes[id]]};for(const key of Object.keys(R.settings))assert.equal(standard[key],old[key],'lower-power '+mode+' '+key);
+ }
+});
+
+test('whole-race policy keys distinguish branches, endpoints and route length',()=>{
+ const route=[{x:0,z:0,distance:0,edge:2},{x:10,z:3,distance:12,edge:5},{x:20,z:0,distance:24,edge:8}],key=R.courseKey(route);
+ assert.equal(R.courseKey(route.map(p=>({...p}))),key);assert.equal(R.courseKey([]),'');
+ for(const replacement of [{...route[1],edge:6},{...route[2],x:23},{...route[2],distance:27}]){
+  const copy=route.map(p=>({...p}));copy[replacement.edge===6?1:2]=replacement;assert.notEqual(R.courseKey(copy),key);
+ }
+});
+
+test('qualified whole-route controls survive generic turnaround geometry while different routes remain generic',()=>{
+ const source=fs.readFileSync(new URL('../Drift Drive/rival-core.js',import.meta.url),'utf8'),atlas=JSON.parse(source.match(/const trainedMap=(.*);\n\/\/ END TRAINED MAP PROFILES/)[1]),courses=JSON.parse(source.match(/const trainedCourses=(.*);\n\/\/ END TRAINED COURSE POLICIES/)[1]);
+ const key=Object.keys(courses.routes.drift).find(k=>k.startsWith('route:31266:')),[,length,x,z,endX,endZ,...sequence]=key.split(':').map((v,i)=>i?Number(v):v),edge=sequence[0];
+ const route=[{x,z,edge,distance:0},{x:x+10,z,edge,distance:10},{x,z,edge,distance:20},...sequence.slice(1).map((edge,i)=>({x:x+i+2,z,edge,distance:30+i*10}))];Object.assign(route.at(-1),{x:endX,z:endZ,distance:length});
+ assert.equal(R.courseKey(route),key);const edges=atlas.lengths.map((length,i)=>({length,a:i,b:i+1,s:i*2,n:2})),rx=edges.flatMap((_,i)=>[i*1000,i*1000+100]),rz=rx.map(()=>0),profile=courses.profiles[courses.routes.drift[key]],tune={hp:600,torque:700,boost:20,handling:'drift'},result=R.mapProfiles(route,edges,rx,rz,tune);
+ assert.ok(result);for(const config of result)for(const [name,value]of Object.entries(profile.settings))assert.equal(config[name],value);
+ const changed=route.map(p=>({...p}));changed.at(-1).distance+=5;assert.equal(R.mapProfiles(changed,edges,rx,rz,tune),null);edges[0].length+=10;assert.equal(R.mapProfiles(route,edges,rx,rz,tune),null);
+});
+
+test('controller modes remain discrete when continuous road settings blend',()=>{
+ const line=[{x:0,z:0,distance:0,speed:20,curvature:0,tx:1,tz:0,config:{...R.settings,lateral:8,driveMode:0,speedFeed:0,gateFlow:false}},{x:10,z:0,distance:10,speed:20,curvature:0,tx:1,tz:0,config:{...R.settings,lateral:12,driveMode:2,speedFeed:2,gateFlow:true}}];
+ const a=R.sample(line,2.5).config,b=R.sample(line,7.5).config;
+ assert.equal(a.driveMode,0);assert.equal(b.driveMode,2);assert.equal(a.speedFeed,0);assert.equal(b.speedFeed,2);assert.equal(a.lateral,9);assert.equal(b.lateral,11);assert.equal(a.gateFlow,false);assert.equal(b.gateFlow,true);
+});
+
+test('high-output route choices retain the quicker verified controller without changing the tune',()=>{
+ const source=fs.readFileSync(new URL('../Drift Drive/rival-core.js',import.meta.url),'utf8'),atlas=JSON.parse(source.match(/const trainedMap=(.*);\n\/\/ END TRAINED MAP PROFILES/)[1]),courses=JSON.parse(source.match(/const trainedCourses=(.*);\n\/\/ END TRAINED COURSE POLICIES/)[1]),key=Object.keys(courses.highOutputRoutes.drift)[0];
+ const [,length,x,z,endX,endZ,...sequence]=key.split(':').map((v,i)=>i?Number(v):v),route=[{x,z,edge:sequence[0],distance:0},{x:x+10,z,edge:sequence[0],distance:10},...sequence.slice(1).map((edge,i)=>({x:x+20+i*10,z,edge,distance:20+i*10})),{x:endX,z:endZ,edge:sequence.at(-1),distance:length}],edges=atlas.lengths.map((length,i)=>({length,a:i,b:i+1,s:i*2,n:2})),rx=edges.flatMap((_,i)=>[i*1000,i*1000+100]),rz=rx.map(()=>0);
+ assert.equal(R.courseKey(route),key);
+ const tune={hp:850,torque:1000,boost:30,handling:'drift'},signature=JSON.stringify(tune),high=R.mapProfiles(route,edges,rx,rz,tune),normal=R.mapProfiles(route,edges,rx,rz,{hp:600,torque:700,boost:20,handling:'drift'});
+ assert.ok(high.every(p=>p.driveMode===0&&p.gearForce===false));assert.ok(normal.every(p=>p.driveMode===1&&p.gearForce===true));assert.equal(JSON.stringify(tune),signature);
 });

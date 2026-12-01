@@ -1,0 +1,100 @@
+name: Rival pace laboratory
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'Drift Drive/index.html'
+      - 'Drift Drive/rival-core.js'
+      - 'tools/**'
+      - 'tests/game-harness.mjs'
+      - 'docs/benchmarks/v656-training.json'
+      - '.github/workflows/rival-pace.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: rival-pace-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  physical-runs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        tune: [street, drift]
+        entry: [0, 100]
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        if: ${{ hashFiles('tools/rival-v656-refine.json') != '' }}
+        with:
+          name: Rival-V656-Run-${{ matrix.tune }}-${{ matrix.entry }}-${{ matrix.shard }}
+          run-id: 46506315691
+          github-token: ${{ github.token }}
+          path: rival-training
+      - name: Reproduce V6.5.5 with the same high-power tune
+        run: |
+          mkdir -p rival-training
+          if [ ! -f tools/rival-v656-refine.json ]; then
+          node tools/benchmark-rival.mjs --ref=467fd4c --power=600 --tune=${{ matrix.tune }} --entry-kmh=${{ matrix.entry }} --allow-rejected --shard=${{ matrix.shard }}/4 --out=rival-training/before-${{ matrix.tune }}-${{ matrix.entry }}-${{ matrix.shard }}.json
+          fi
+      - name: Test driving policies or requalify the selected driver
+        shell: bash
+        run: |
+          if [ -f tools/rival-v656-refine.json ]; then
+            node tools/benchmark-rival.mjs --power=600 --tune=${{ matrix.tune }} --entry-kmh=${{ matrix.entry }} --allow-rejected --variants=tools/rival-v656-refine.json --shard=${{ matrix.shard }}/4 --out=rival-training/sweep-${{ matrix.tune }}-${{ matrix.entry }}-${{ matrix.shard }}.json
+          elif [ -f docs/benchmarks/v656-training.json ]; then
+            node tools/benchmark-rival.mjs --power=600 --tune=${{ matrix.tune }} --entry-kmh=${{ matrix.entry }} --shard=${{ matrix.shard }}/4 --out=rival-training/qualified-${{ matrix.tune }}-${{ matrix.entry }}-${{ matrix.shard }}.json
+          else
+            node tools/benchmark-rival.mjs --power=600 --tune=${{ matrix.tune }} --entry-kmh=${{ matrix.entry }} --allow-rejected --variants=tools/rival-v656-profiles.json --shard=${{ matrix.shard }}/4 --out=rival-training/sweep-${{ matrix.tune }}-${{ matrix.entry }}-${{ matrix.shard }}.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rival-V656-Run-${{ matrix.tune }}-${{ matrix.entry }}-${{ matrix.shard }}
+          path: rival-training/*.json
+          overwrite: true
+          retention-days: 30
+  collect:
+    needs: physical-runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Rival-V656-Run-*
+          path: rival-training
+          merge-multiple: true
+      - name: Select or requalify the combined driver
+        shell: bash
+        run: |
+          if [ -f tools/rival-v656-refine.json ]; then
+            node tools/calibrate-rival-v656.mjs --refine
+          elif [ -f docs/benchmarks/v656-training.json ]; then
+            node tools/calibrate-rival-v656.mjs --qualify
+          else
+            node tools/calibrate-rival-v656.mjs
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rival-V656-Evidence
+          path: |
+            docs/benchmarks/v656-training.json
+            docs/benchmarks/v656-qualified.json
+            rival-training/pace-data.json
+          if-no-files-found: error
+          retention-days: 30

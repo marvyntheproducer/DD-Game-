@@ -1,0 +1,1165 @@
+{
+  "status": "Development checkpoint; experiments are disabled by default and not qualified for release. The additional 10% target has not yet been achieved.",
+  "baselineRef": "467fd4c751899a8fc4f1c6d1d245857bf9dc31f2",
+  "baselineCases": 406,
+  "baselineSeconds": 10203.913,
+  "trials": [
+    {
+      "experiment": "feed-sweep",
+      "name": "feed-only",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "speedFeed": 1,
+        "gateFlow": false
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "0b11b352b187ddfe6b33673a46e55cb978f5c9b065b14055144d688a10bccb7b",
+        "rivalSha256": "18402d2c569fe55d161ebfedd2f16aadd375b4aa845e4985a36e11b2a5ae03c2"
+      },
+      "expectedCases": 56,
+      "runCases": 56,
+      "complete": true,
+      "cleanCases": 56,
+      "cleanMatchedGainPercent": -0.403,
+      "rejected": []
+    },
+    {
+      "experiment": "feed-sweep",
+      "name": "feed-flow",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "speedFeed": 1,
+        "gateFlow": true
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "0b11b352b187ddfe6b33673a46e55cb978f5c9b065b14055144d688a10bccb7b",
+        "rivalSha256": "18402d2c569fe55d161ebfedd2f16aadd375b4aa845e4985a36e11b2a5ae03c2"
+      },
+      "expectedCases": 56,
+      "runCases": 56,
+      "complete": true,
+      "cleanCases": 56,
+      "cleanMatchedGainPercent": -0.403,
+      "rejected": []
+    },
+    {
+      "experiment": "feed-sweep",
+      "name": "feed-gentle",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "speedFeed": 1,
+        "gateFlow": true,
+        "gentleLateral": 11.6,
+        "brake": 7.5
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "0b11b352b187ddfe6b33673a46e55cb978f5c9b065b14055144d688a10bccb7b",
+        "rivalSha256": "18402d2c569fe55d161ebfedd2f16aadd375b4aa845e4985a36e11b2a5ae03c2"
+      },
+      "expectedCases": 56,
+      "runCases": 56,
+      "complete": true,
+      "cleanCases": 56,
+      "cleanMatchedGainPercent": 0.458,
+      "rejected": []
+    },
+    {
+      "experiment": "feed-sweep",
+      "name": "feed-elastic",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "speedFeed": 1,
+        "gateFlow": true,
+        "gentleLateral": 11.6,
+        "brake": 7.5,
+        "linePasses": 180,
+        "width": 4.8,
+        "clearance": 1
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "0b11b352b187ddfe6b33673a46e55cb978f5c9b065b14055144d688a10bccb7b",
+        "rivalSha256": "18402d2c569fe55d161ebfedd2f16aadd375b4aa845e4985a36e11b2a5ae03c2"
+      },
+      "expectedCases": 56,
+      "runCases": 56,
+      "complete": true,
+      "cleanCases": 55,
+      "cleanMatchedGainPercent": 2.213,
+      "rejected": [
+        "edge-33-forward"
+      ]
+    },
+    {
+      "experiment": "feed-sweep",
+      "name": "feed-strong",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "speedFeed": 1,
+        "gateFlow": true,
+        "gentleLateral": 12.2,
+        "brake": 8,
+        "linePasses": 300,
+        "width": 5.8,
+        "clearance": 0.9
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "0b11b352b187ddfe6b33673a46e55cb978f5c9b065b14055144d688a10bccb7b",
+        "rivalSha256": "18402d2c569fe55d161ebfedd2f16aadd375b4aa845e4985a36e11b2a5ae03c2"
+      },
+      "expectedCases": 56,
+      "runCases": 56,
+      "complete": true,
+      "cleanCases": 53,
+      "cleanMatchedGainPercent": 2.871,
+      "rejected": [
+        "edge-33-forward",
+        "edge-33-reverse",
+        "junction-8-9-8"
+      ]
+    },
+    {
+      "experiment": "gear-sweep",
+      "name": "current",
+      "settings": {
+        "keepMap": true
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "d8cb02953529cedce10a2b743258b46452e4e0c70139ae415dfea9c741663505",
+        "rivalSha256": "e7686943ec0294a90a631afa0518f315b48cbeb2720ab3db2861d14ebcf83b0f"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 12,
+      "cleanMatchedGainPercent": 0.0,
+      "rejected": []
+    },
+    {
+      "experiment": "gear-sweep",
+      "name": "gear",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "d8cb02953529cedce10a2b743258b46452e4e0c70139ae415dfea9c741663505",
+        "rivalSha256": "e7686943ec0294a90a631afa0518f315b48cbeb2720ab3db2861d14ebcf83b0f"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 12,
+      "cleanMatchedGainPercent": 0.81,
+      "rejected": []
+    },
+    {
+      "experiment": "gear-sweep",
+      "name": "gear-force",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 1
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "d8cb02953529cedce10a2b743258b46452e4e0c70139ae415dfea9c741663505",
+        "rivalSha256": "e7686943ec0294a90a631afa0518f315b48cbeb2720ab3db2861d14ebcf83b0f"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 12,
+      "cleanMatchedGainPercent": 0.575,
+      "rejected": []
+    },
+    {
+      "experiment": "gear-sweep",
+      "name": "gear-pi",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "d8cb02953529cedce10a2b743258b46452e4e0c70139ae415dfea9c741663505",
+        "rivalSha256": "e7686943ec0294a90a631afa0518f315b48cbeb2720ab3db2861d14ebcf83b0f"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 12,
+      "cleanMatchedGainPercent": 0.957,
+      "rejected": []
+    },
+    {
+      "experiment": "gear-sweep",
+      "name": "gear-faster",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 1,
+        "speedScale": 1.12
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "d8cb02953529cedce10a2b743258b46452e4e0c70139ae415dfea9c741663505",
+        "rivalSha256": "e7686943ec0294a90a631afa0518f315b48cbeb2720ab3db2861d14ebcf83b0f"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 10,
+      "cleanMatchedGainPercent": 2.446,
+      "rejected": [
+        "edge-33-forward",
+        "edge-33-reverse"
+      ]
+    },
+    {
+      "experiment": "early-sweep",
+      "name": "early",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "pedalCap": true,
+        "gateFlow": true,
+        "lookCurve": 16,
+        "lookTight": 0.08,
+        "lookMin": 8,
+        "lookGain": 0.55,
+        "lookMax": 36
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "c964751811e9101b85bb6b9561520f0a8cc0652158d91216846b3153fd24c1fd",
+        "rivalSha256": "5ea2267e94258f6d7ffc0181b27ce9bc293311725feddd42bff1fb6c5fabb7b7"
+      },
+      "expectedCases": 56,
+      "runCases": 56,
+      "complete": true,
+      "cleanCases": 56,
+      "cleanMatchedGainPercent": 0.99,
+      "rejected": []
+    },
+    {
+      "experiment": "early-sweep",
+      "name": "early-grip",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "pedalCap": true,
+        "gateFlow": true,
+        "lookCurve": 16,
+        "lookTight": 0.08,
+        "lookMin": 8,
+        "lookGain": 0.55,
+        "lookMax": 36,
+        "lateral": 12,
+        "brake": 7.5
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "c964751811e9101b85bb6b9561520f0a8cc0652158d91216846b3153fd24c1fd",
+        "rivalSha256": "5ea2267e94258f6d7ffc0181b27ce9bc293311725feddd42bff1fb6c5fabb7b7"
+      },
+      "expectedCases": 56,
+      "runCases": 56,
+      "complete": true,
+      "cleanCases": 55,
+      "cleanMatchedGainPercent": 2.854,
+      "rejected": [
+        "edge-33-reverse"
+      ]
+    },
+    {
+      "experiment": "early-sweep",
+      "name": "early-grip-feed",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "pedalCap": true,
+        "gateFlow": true,
+        "lookCurve": 16,
+        "lookTight": 0.08,
+        "lookMin": 8,
+        "lookGain": 0.55,
+        "lookMax": 36,
+        "lateral": 12,
+        "brake": 7.5,
+        "speedFeed": 2
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "c964751811e9101b85bb6b9561520f0a8cc0652158d91216846b3153fd24c1fd",
+        "rivalSha256": "5ea2267e94258f6d7ffc0181b27ce9bc293311725feddd42bff1fb6c5fabb7b7"
+      },
+      "expectedCases": 56,
+      "runCases": 56,
+      "complete": true,
+      "cleanCases": 55,
+      "cleanMatchedGainPercent": 1.668,
+      "rejected": [
+        "edge-33-reverse"
+      ]
+    },
+    {
+      "experiment": "early-sweep",
+      "name": "early-peak",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "pedalCap": true,
+        "gateFlow": true,
+        "lookCurve": 16,
+        "lookTight": 0.08,
+        "lookMin": 8,
+        "lookGain": 0.55,
+        "lookMax": 36,
+        "lateral": 13,
+        "brake": 8
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "c964751811e9101b85bb6b9561520f0a8cc0652158d91216846b3153fd24c1fd",
+        "rivalSha256": "5ea2267e94258f6d7ffc0181b27ce9bc293311725feddd42bff1fb6c5fabb7b7"
+      },
+      "expectedCases": 56,
+      "runCases": 36,
+      "complete": false,
+      "cleanCases": 33,
+      "cleanMatchedGainPercent": 4.305,
+      "rejected": [
+        "edge-33-forward",
+        "edge-33-reverse",
+        "junction-1-4-5"
+      ]
+    },
+    {
+      "experiment": "feed2-sweep",
+      "name": "pedal-cap",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "pedalCap": true,
+        "gateFlow": true
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "73ec74b286f2d5052a75071681d36cec37c44fa7f14848f9e2a31a2ac162c35e",
+        "rivalSha256": "e6be9e4966439611010ed3810ebd0ddb1f4d67cc522a30b112fd611c21fee882"
+      },
+      "expectedCases": 56,
+      "runCases": 56,
+      "complete": true,
+      "cleanCases": 56,
+      "cleanMatchedGainPercent": 0.718,
+      "rejected": []
+    },
+    {
+      "experiment": "feed2-sweep",
+      "name": "feed2",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "pedalCap": true,
+        "gateFlow": true,
+        "speedFeed": 2
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "73ec74b286f2d5052a75071681d36cec37c44fa7f14848f9e2a31a2ac162c35e",
+        "rivalSha256": "e6be9e4966439611010ed3810ebd0ddb1f4d67cc522a30b112fd611c21fee882"
+      },
+      "expectedCases": 56,
+      "runCases": 56,
+      "complete": true,
+      "cleanCases": 56,
+      "cleanMatchedGainPercent": -0.867,
+      "rejected": []
+    },
+    {
+      "experiment": "feed2-sweep",
+      "name": "feed2-gentle",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "pedalCap": true,
+        "gateFlow": true,
+        "speedFeed": 2,
+        "gentleLateral": 11.6,
+        "brake": 7.5
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "73ec74b286f2d5052a75071681d36cec37c44fa7f14848f9e2a31a2ac162c35e",
+        "rivalSha256": "e6be9e4966439611010ed3810ebd0ddb1f4d67cc522a30b112fd611c21fee882"
+      },
+      "expectedCases": 56,
+      "runCases": 56,
+      "complete": true,
+      "cleanCases": 56,
+      "cleanMatchedGainPercent": -0.059,
+      "rejected": []
+    },
+    {
+      "experiment": "feed2-sweep",
+      "name": "feed2-elastic",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "pedalCap": true,
+        "gateFlow": true,
+        "speedFeed": 2,
+        "gentleLateral": 11.6,
+        "brake": 7.5,
+        "linePasses": 180,
+        "width": 4.8,
+        "clearance": 1
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "73ec74b286f2d5052a75071681d36cec37c44fa7f14848f9e2a31a2ac162c35e",
+        "rivalSha256": "e6be9e4966439611010ed3810ebd0ddb1f4d67cc522a30b112fd611c21fee882"
+      },
+      "expectedCases": 56,
+      "runCases": 56,
+      "complete": true,
+      "cleanCases": 54,
+      "cleanMatchedGainPercent": 1.63,
+      "rejected": [
+        "edge-33-forward",
+        "junction-8-9-8"
+      ]
+    },
+    {
+      "experiment": "feed2-sweep",
+      "name": "feed2-fast",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "pedalCap": true,
+        "gateFlow": true,
+        "speedFeed": 2,
+        "gentleLateral": 12.4,
+        "brake": 8.5,
+        "linePasses": 400,
+        "width": 5.8,
+        "clearance": 0.8
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "73ec74b286f2d5052a75071681d36cec37c44fa7f14848f9e2a31a2ac162c35e",
+        "rivalSha256": "e6be9e4966439611010ed3810ebd0ddb1f4d67cc522a30b112fd611c21fee882"
+      },
+      "expectedCases": 56,
+      "runCases": 56,
+      "complete": true,
+      "cleanCases": 51,
+      "cleanMatchedGainPercent": 2.431,
+      "rejected": [
+        "edge-33-forward",
+        "edge-33-reverse",
+        "junction-1-4-5",
+        "junction-8-9-8",
+        "junction-8-19-9"
+      ]
+    },
+    {
+      "experiment": "line-sweep-v2",
+      "name": "gear-pi-edge",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a7094898ccd0863745e8f5aa04b7585e73108a056d2b7bc5b0c6ccacdf7a9e71",
+        "rivalSha256": "f5a1cd2f64470c31535c0bf2ac7ff02282c14c750ee74ca6efb623872dee5df1"
+      },
+      "expectedCases": 58,
+      "runCases": 58,
+      "complete": true,
+      "cleanCases": 58,
+      "cleanMatchedGainPercent": 0.717,
+      "rejected": []
+    },
+    {
+      "experiment": "line-sweep-v2",
+      "name": "gentle-v0",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "gentleLateral": 11.6,
+        "brake": 7.5
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a7094898ccd0863745e8f5aa04b7585e73108a056d2b7bc5b0c6ccacdf7a9e71",
+        "rivalSha256": "f5a1cd2f64470c31535c0bf2ac7ff02282c14c750ee74ca6efb623872dee5df1"
+      },
+      "expectedCases": 58,
+      "runCases": 58,
+      "complete": true,
+      "cleanCases": 57,
+      "cleanMatchedGainPercent": 1.39,
+      "rejected": [
+        "edge-33-reverse"
+      ]
+    },
+    {
+      "experiment": "line-sweep-v2",
+      "name": "gate-v0",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "gentleLateral": 11.6,
+        "brake": 7.5,
+        "gateFlow": true
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a7094898ccd0863745e8f5aa04b7585e73108a056d2b7bc5b0c6ccacdf7a9e71",
+        "rivalSha256": "f5a1cd2f64470c31535c0bf2ac7ff02282c14c750ee74ca6efb623872dee5df1"
+      },
+      "expectedCases": 58,
+      "runCases": 58,
+      "complete": true,
+      "cleanCases": 57,
+      "cleanMatchedGainPercent": 1.39,
+      "rejected": [
+        "edge-33-reverse"
+      ]
+    },
+    {
+      "experiment": "line-sweep-v2",
+      "name": "elastic-v0",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "gentleLateral": 11.6,
+        "brake": 7.5,
+        "gateFlow": true,
+        "linePasses": 180,
+        "width": 4.8,
+        "clearance": 1
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a7094898ccd0863745e8f5aa04b7585e73108a056d2b7bc5b0c6ccacdf7a9e71",
+        "rivalSha256": "f5a1cd2f64470c31535c0bf2ac7ff02282c14c750ee74ca6efb623872dee5df1"
+      },
+      "expectedCases": 58,
+      "runCases": 58,
+      "complete": true,
+      "cleanCases": 54,
+      "cleanMatchedGainPercent": 3.089,
+      "rejected": [
+        "edge-33-forward",
+        "edge-33-reverse",
+        "junction-1-5-4",
+        "junction-8-41-20"
+      ]
+    },
+    {
+      "experiment": "line-sweep-v2",
+      "name": "elastic-strong-v0",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "gentleLateral": 12.4,
+        "brake": 8,
+        "gateFlow": true,
+        "linePasses": 400,
+        "width": 5.8,
+        "clearance": 0.8
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a7094898ccd0863745e8f5aa04b7585e73108a056d2b7bc5b0c6ccacdf7a9e71",
+        "rivalSha256": "f5a1cd2f64470c31535c0bf2ac7ff02282c14c750ee74ca6efb623872dee5df1"
+      },
+      "expectedCases": 58,
+      "runCases": 58,
+      "complete": true,
+      "cleanCases": 52,
+      "cleanMatchedGainPercent": 3.638,
+      "rejected": [
+        "edge-33-forward",
+        "edge-33-reverse",
+        "junction-1-4-5",
+        "junction-1-5-4",
+        "junction-8-20-41",
+        "junction-8-41-20"
+      ]
+    },
+    {
+      "experiment": "line-sweep-v2",
+      "name": "elastic-only",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "gateFlow": true,
+        "linePasses": 250,
+        "width": 4.8,
+        "clearance": 1
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a7094898ccd0863745e8f5aa04b7585e73108a056d2b7bc5b0c6ccacdf7a9e71",
+        "rivalSha256": "f5a1cd2f64470c31535c0bf2ac7ff02282c14c750ee74ca6efb623872dee5df1"
+      },
+      "expectedCases": 58,
+      "runCases": 58,
+      "complete": true,
+      "cleanCases": 55,
+      "cleanMatchedGainPercent": 2.424,
+      "rejected": [
+        "edge-33-forward",
+        "junction-1-5-4",
+        "junction-8-20-41"
+      ]
+    },
+    {
+      "experiment": "steer-sweep",
+      "name": "gear-force",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 1
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "d628861a7708c6f5e3ae705941fd5a76d9680405431cb4adee1a3fdc5f29be25",
+        "rivalSha256": "935c746531cc8b028639aaf3c5cc97fa5f607b812d247dfb0be3520fd2d15bfb"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 12,
+      "cleanMatchedGainPercent": 0.575,
+      "rejected": []
+    },
+    {
+      "experiment": "steer-sweep",
+      "name": "velocity-half",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 1,
+        "velocityAim": 0.5
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "d628861a7708c6f5e3ae705941fd5a76d9680405431cb4adee1a3fdc5f29be25",
+        "rivalSha256": "935c746531cc8b028639aaf3c5cc97fa5f607b812d247dfb0be3520fd2d15bfb"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 12,
+      "cleanMatchedGainPercent": 0.557,
+      "rejected": []
+    },
+    {
+      "experiment": "steer-sweep",
+      "name": "velocity-full",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 1,
+        "velocityAim": 1
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "d628861a7708c6f5e3ae705941fd5a76d9680405431cb4adee1a3fdc5f29be25",
+        "rivalSha256": "935c746531cc8b028639aaf3c5cc97fa5f607b812d247dfb0be3520fd2d15bfb"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 12,
+      "cleanMatchedGainPercent": -2.677,
+      "rejected": []
+    },
+    {
+      "experiment": "steer-sweep",
+      "name": "velocity-fast",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 1,
+        "velocityAim": 1,
+        "speedScale": 1.15
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "d628861a7708c6f5e3ae705941fd5a76d9680405431cb4adee1a3fdc5f29be25",
+        "rivalSha256": "935c746531cc8b028639aaf3c5cc97fa5f607b812d247dfb0be3520fd2d15bfb"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 10,
+      "cleanMatchedGainPercent": -1.078,
+      "rejected": [
+        "edge-33-forward",
+        "edge-33-reverse"
+      ]
+    },
+    {
+      "experiment": "steer-sweep",
+      "name": "velocity-attack",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 1,
+        "velocityAim": 1,
+        "speedScale": 1.15,
+        "contactAttack": true,
+        "lookGain": 0.55,
+        "lookMax": 32,
+        "frontUse": 0.98,
+        "brake": 8
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "d628861a7708c6f5e3ae705941fd5a76d9680405431cb4adee1a3fdc5f29be25",
+        "rivalSha256": "935c746531cc8b028639aaf3c5cc97fa5f607b812d247dfb0be3520fd2d15bfb"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 10,
+      "cleanMatchedGainPercent": 2.892,
+      "rejected": [
+        "edge-33-forward",
+        "edge-33-reverse"
+      ]
+    },
+    {
+      "experiment": "line-sweep",
+      "name": "gear",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 1,
+        "velocityAim": 0,
+        "contactAttack": true
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a7094898ccd0863745e8f5aa04b7585e73108a056d2b7bc5b0c6ccacdf7a9e71",
+        "rivalSha256": "9d3a03c8be6096517eb33ba82a333f1b693942d5dda18931518a6597c3341aed"
+      },
+      "expectedCases": 58,
+      "runCases": 58,
+      "complete": true,
+      "cleanCases": 58,
+      "cleanMatchedGainPercent": -0.235,
+      "rejected": []
+    },
+    {
+      "experiment": "line-sweep",
+      "name": "velocity",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 1,
+        "velocityAim": 1,
+        "contactAttack": true
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a7094898ccd0863745e8f5aa04b7585e73108a056d2b7bc5b0c6ccacdf7a9e71",
+        "rivalSha256": "9d3a03c8be6096517eb33ba82a333f1b693942d5dda18931518a6597c3341aed"
+      },
+      "expectedCases": 58,
+      "runCases": 58,
+      "complete": true,
+      "cleanCases": 58,
+      "cleanMatchedGainPercent": -0.67,
+      "rejected": []
+    },
+    {
+      "experiment": "line-sweep",
+      "name": "gentle",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 1,
+        "velocityAim": 1,
+        "contactAttack": true,
+        "gentleLateral": 11.6,
+        "brake": 7.5
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a7094898ccd0863745e8f5aa04b7585e73108a056d2b7bc5b0c6ccacdf7a9e71",
+        "rivalSha256": "9d3a03c8be6096517eb33ba82a333f1b693942d5dda18931518a6597c3341aed"
+      },
+      "expectedCases": 58,
+      "runCases": 58,
+      "complete": true,
+      "cleanCases": 57,
+      "cleanMatchedGainPercent": -0.101,
+      "rejected": [
+        "edge-33-reverse"
+      ]
+    },
+    {
+      "experiment": "line-sweep",
+      "name": "gate-flow",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 1,
+        "velocityAim": 1,
+        "contactAttack": true,
+        "gateFlow": true,
+        "gentleLateral": 11.6,
+        "brake": 7.5
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a7094898ccd0863745e8f5aa04b7585e73108a056d2b7bc5b0c6ccacdf7a9e71",
+        "rivalSha256": "9d3a03c8be6096517eb33ba82a333f1b693942d5dda18931518a6597c3341aed"
+      },
+      "expectedCases": 58,
+      "runCases": 58,
+      "complete": true,
+      "cleanCases": 57,
+      "cleanMatchedGainPercent": -0.101,
+      "rejected": [
+        "edge-33-reverse"
+      ]
+    },
+    {
+      "experiment": "line-sweep",
+      "name": "elastic",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 1,
+        "velocityAim": 1,
+        "contactAttack": true,
+        "gateFlow": true,
+        "gentleLateral": 11.6,
+        "brake": 7.5,
+        "linePasses": 180,
+        "width": 4.8,
+        "clearance": 1
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a7094898ccd0863745e8f5aa04b7585e73108a056d2b7bc5b0c6ccacdf7a9e71",
+        "rivalSha256": "9d3a03c8be6096517eb33ba82a333f1b693942d5dda18931518a6597c3341aed"
+      },
+      "expectedCases": 58,
+      "runCases": 58,
+      "complete": true,
+      "cleanCases": 57,
+      "cleanMatchedGainPercent": 0.95,
+      "rejected": [
+        "edge-33-forward"
+      ]
+    },
+    {
+      "experiment": "line-sweep",
+      "name": "elastic-strong",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 1,
+        "velocityAim": 1,
+        "contactAttack": true,
+        "gateFlow": true,
+        "gentleLateral": 12.4,
+        "brake": 8,
+        "linePasses": 400,
+        "width": 5.8,
+        "clearance": 0.8
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a7094898ccd0863745e8f5aa04b7585e73108a056d2b7bc5b0c6ccacdf7a9e71",
+        "rivalSha256": "9d3a03c8be6096517eb33ba82a333f1b693942d5dda18931518a6597c3341aed"
+      },
+      "expectedCases": 58,
+      "runCases": 58,
+      "complete": true,
+      "cleanCases": 54,
+      "cleanMatchedGainPercent": 1.609,
+      "rejected": [
+        "edge-33-forward",
+        "edge-33-reverse",
+        "junction-1-4-5",
+        "junction-1-5-4"
+      ]
+    },
+    {
+      "experiment": "drive-sweep",
+      "name": "current",
+      "settings": {
+        "keepMap": true
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a6e29d2c3f1a9dcd126196fc31c560d4a668b8f7671614633105cbc4b68eb33c",
+        "rivalSha256": "e7686943ec0294a90a631afa0518f315b48cbeb2720ab3db2861d14ebcf83b0f"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 12,
+      "cleanMatchedGainPercent": 0.0,
+      "rejected": []
+    },
+    {
+      "experiment": "drive-sweep",
+      "name": "force",
+      "settings": {
+        "keepMap": true,
+        "driveMode": 1
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a6e29d2c3f1a9dcd126196fc31c560d4a668b8f7671614633105cbc4b68eb33c",
+        "rivalSha256": "e7686943ec0294a90a631afa0518f315b48cbeb2720ab3db2861d14ebcf83b0f"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 12,
+      "cleanMatchedGainPercent": -0.245,
+      "rejected": []
+    },
+    {
+      "experiment": "drive-sweep",
+      "name": "slip-integral",
+      "settings": {
+        "keepMap": true,
+        "driveMode": 2
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a6e29d2c3f1a9dcd126196fc31c560d4a668b8f7671614633105cbc4b68eb33c",
+        "rivalSha256": "e7686943ec0294a90a631afa0518f315b48cbeb2720ab3db2861d14ebcf83b0f"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 12,
+      "cleanMatchedGainPercent": 0.098,
+      "rejected": []
+    },
+    {
+      "experiment": "drive-sweep",
+      "name": "full-throttle",
+      "settings": {
+        "keepMap": true,
+        "driveMode": 3
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a6e29d2c3f1a9dcd126196fc31c560d4a668b8f7671614633105cbc4b68eb33c",
+        "rivalSha256": "e7686943ec0294a90a631afa0518f315b48cbeb2720ab3db2861d14ebcf83b0f"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 12,
+      "cleanMatchedGainPercent": 0.013,
+      "rejected": []
+    },
+    {
+      "experiment": "drive-sweep",
+      "name": "slip-feedback",
+      "settings": {
+        "keepMap": true,
+        "driveMode": 4
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a6e29d2c3f1a9dcd126196fc31c560d4a668b8f7671614633105cbc4b68eb33c",
+        "rivalSha256": "e7686943ec0294a90a631afa0518f315b48cbeb2720ab3db2861d14ebcf83b0f"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 12,
+      "cleanMatchedGainPercent": 0.162,
+      "rejected": []
+    },
+    {
+      "experiment": "drive-sweep",
+      "name": "force-faster",
+      "settings": {
+        "keepMap": true,
+        "driveMode": 1,
+        "speedScale": 1.12
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a6e29d2c3f1a9dcd126196fc31c560d4a668b8f7671614633105cbc4b68eb33c",
+        "rivalSha256": "e7686943ec0294a90a631afa0518f315b48cbeb2720ab3db2861d14ebcf83b0f"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 10,
+      "cleanMatchedGainPercent": 2.09,
+      "rejected": [
+        "edge-33-forward",
+        "edge-33-reverse"
+      ]
+    },
+    {
+      "experiment": "drive-sweep",
+      "name": "slip-high",
+      "settings": {
+        "keepMap": true,
+        "driveMode": 2,
+        "driveTarget": 0.22,
+        "driveGain": 5
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "a6e29d2c3f1a9dcd126196fc31c560d4a668b8f7671614633105cbc4b68eb33c",
+        "rivalSha256": "e7686943ec0294a90a631afa0518f315b48cbeb2720ab3db2861d14ebcf83b0f"
+      },
+      "expectedCases": 12,
+      "runCases": 12,
+      "complete": true,
+      "cleanCases": 12,
+      "cleanMatchedGainPercent": 0.076,
+      "rejected": []
+    },
+    {
+      "experiment": "cubic-sweep",
+      "name": "cubic",
+      "settings": {
+        "keepMap": true,
+        "gearForce": true,
+        "driveMode": 2,
+        "driveTarget": 0.14,
+        "driveGain": 5,
+        "contactAttack": true,
+        "pedalCap": true,
+        "gateFlow": true,
+        "linePasses": 250,
+        "width": 4.8,
+        "clearance": 1,
+        "lineCubic": true
+      },
+      "source": {
+        "ref": "working-tree",
+        "htmlSha256": "c964751811e9101b85bb6b9561520f0a8cc0652158d91216846b3153fd24c1fd",
+        "rivalSha256": "a6ad5a953aa645936ff240f9d1710e65d090bc2039cfd07de7c843388f5a1604"
+      },
+      "expectedCases": 56,
+      "runCases": 27,
+      "complete": false,
+      "cleanCases": 25,
+      "cleanMatchedGainPercent": 4.613,
+      "rejected": [
+        "edge-33-forward",
+        "junction-1-5-4"
+      ]
+    }
+  ]
+}
