@@ -383,7 +383,7 @@ test('V4 weather changes lighting and rain budgets without taking tyre grip away
   assert.equal(g.setCruiseEnvironment('night',false),true);assert.equal(g.stars.visible,true);assert.ok(c.headlights.some(l=>l.visible&&l.intensity>0));
   g.setSplit(true);assert.ok(g.cars.every(c=>c.headlights.every(l=>!l.visible)));g.setCruiseEnvironment('night',true);g.updateWeatherFX(1/60);
   assert.equal(g.stars.visible,false);assert.ok(g.rainEffect.geometry.drawRange.count<=1200);assert.ok(g.roadRenderMats.every(m=>m.roughness<.6));
-  assert.deepEqual([g.P.gripF,g.P.gripR],grip);assert.equal(g.setCruiseEnvironment('invalid'),false);g.setSplit(false);g.setCruiseEnvironment('day',false);
+  const splitGrip=[g.P.gripF,g.P.gripR];g.setCruiseEnvironment('day',false);g.setCruiseEnvironment('night',true);assert.deepEqual([g.P.gripF,g.P.gripR],splitGrip);assert.equal(g.setCruiseEnvironment('invalid'),false);g.setSplit(false);assert.deepEqual([g.P.gripF,g.P.gripR],grip);g.setCruiseEnvironment('day',false);
 });
 test('all seven cruise stops have connected paved driveways and persist one postcard per stop',()=>{
   g.race.active=false;g.cruiseProgress.visited={};assert.equal(g.CRUISE_SITES.length,7);

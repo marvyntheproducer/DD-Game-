@@ -33,17 +33,17 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Run identical-power V6.5.5 reference races
+      - name: Run V6.5.5 driver with matched current hardware ceilings
         run: |
           mkdir -p course-training
-          node tools/benchmark-rival.mjs --courses --ref=467fd4c --power=${{ matrix.power }} --torque=${{ matrix.power == 850 && 1000 || 700 }} --boost=${{ matrix.power == 850 && 30 || 20 }} --tune=${{ matrix.tune }} --allow-rejected --out=course-training/before-${{ matrix.tune }}-${{ matrix.power }}.json
+          node tools/benchmark-rival.mjs --match-hardware --courses --ref=467fd4c --power=${{ matrix.power }} --torque=${{ matrix.power == 850 && 1000 || 700 }} --boost=${{ matrix.power == 850 && 30 || 20 }} --tune=${{ matrix.tune }} --allow-rejected --out=course-training/before-${{ matrix.tune }}-${{ matrix.power }}.json
       - name: Train or qualify the actual composed race driver
         shell: bash
         run: |
           if [ -f docs/benchmarks/v656-courses-training.json ]; then
-            node tools/benchmark-rival.mjs --courses --power=${{ matrix.power }} --torque=${{ matrix.power == 850 && 1000 || 700 }} --boost=${{ matrix.power == 850 && 30 || 20 }} --tune=${{ matrix.tune }} --out=course-training/qualified-${{ matrix.tune }}-${{ matrix.power }}.json
+            node tools/benchmark-rival.mjs --match-hardware --courses --power=${{ matrix.power }} --torque=${{ matrix.power == 850 && 1000 || 700 }} --boost=${{ matrix.power == 850 && 30 || 20 }} --tune=${{ matrix.tune }} --out=course-training/qualified-${{ matrix.tune }}-${{ matrix.power }}.json
           else
-            node tools/benchmark-rival.mjs --courses --power=${{ matrix.power }} --torque=${{ matrix.power == 850 && 1000 || 700 }} --boost=${{ matrix.power == 850 && 30 || 20 }} --tune=${{ matrix.tune }} --allow-rejected --variants=tools/rival-v656-courses.json --out=course-training/sweep-${{ matrix.tune }}-${{ matrix.power }}.json
+            node tools/benchmark-rival.mjs --match-hardware --courses --power=${{ matrix.power }} --torque=${{ matrix.power == 850 && 1000 || 700 }} --boost=${{ matrix.power == 850 && 30 || 20 }} --tune=${{ matrix.tune }} --allow-rejected --variants=tools/rival-v656-courses.json --out=course-training/sweep-${{ matrix.tune }}-${{ matrix.power }}.json
           fi
       - uses: actions/upload-artifact@v4
         if: always()

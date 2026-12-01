@@ -9,6 +9,8 @@ app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
 app.commandLine.appendSwitch('enable-unsafe-swiftshader');
 app.commandLine.appendSwitch('use-gl','angle');app.commandLine.appendSwitch('use-angle','swiftshader');
 const root=path.resolve(__dirname,'..');
+// Never reuse the user's app profile or a preceding smoke run's XP.
+const smokeProfile=require('node:fs').mkdtempSync(path.join(require('node:os').tmpdir(),'dd-smoke-'));app.setPath('userData',smokeProfile);
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let win;
 (async()=>{
@@ -24,7 +26,7 @@ let win;
     console.log('Testing packaged ASAR:',appRoot);
   }else{game=await prepareDesktop();html=await fs.readFile(path.join(root,'Drift Drive/index.html'),'utf8');}
 
-  html=html.replace('\n</script>\n</body>',`\nwindow.__DD_SMOKE={showMenuPage,chooseLobbyMode,selectEngine,replaceVehicle,startMode,setSplit,setSoloGraphics,openMainMenu,createAnalyser:(slot=0)=>{const a=AC.createAnalyser();a.fftSize=2048;cars[slot].au.engBus.connect(a);window.__DD_ANALYSER=a;},measure:()=>{const a=window.__DD_ANALYSER;if(!a)return 0;const d=new Float32Array(a.fftSize);a.getFloatTimeDomainData(d);return Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length);},snapshot:()=>({showroom:menuShowroom&&{active:menuShowroom.active,id:menuShowroom.id,draws:menuShowroom.counters.draws,rebuilds:menuShowroom.counters.rebuilds,paint:menuShowroom.model?.paint.color.getHexString(),spoiler:menuShowroom.model?.bodyOptions?.spoiler.gt.visible,frontBumper:menuShowroom.model?.bodyOptions?.frontBumper.drift.visible,smoke:menuShowroom.smokeColor,canvasHost:renderer.domElement.parentElement?.id},builds:cars.map(c=>({id:c.carId,paint:c.build?.paint,spoiler:c.build?.spoiler})),engine:P.engine,focused:document.hasFocus(),hidden:document.hidden,menuPage,controllers:controllerHub.frames.map(f=>f&&({index:f.index,armed:f.armed,held:f.held})),ready:window.gameReady,started,split,live:liveEngine&&{ready:liveEngine.ready,failed:liveEngine.failed,phase:liveEngine.phase,quality:liveEngine.quality,error:liveEngine.error,stats:liveEngine.stats},context:AC?.state,sampleRate:AC?.sampleRate,cars:cars.map(c=>({model:c.root.userData.model,detail:c.root.userData.detail,slot:c.playerSlot,throttle:c.inp.thr,steer:c.rawSteer,audio:!!c.au,recordedLayers:c.au?.layers??null,wheels:c.wheels.length})),modelTriangles:renderer.info.render.triangles,draws:renderer.info.render.calls})};\n</script>\n</body>`);
+  html=html.replace('\n</script>\n</body>',`\nwindow.__DD_SMOKE={upgradeGarage,openLobbyTuning,showMenuPage,chooseLobbyMode,selectEngine,replaceVehicle,startMode,setSplit,setSoloGraphics,openMainMenu,createAnalyser:(slot=0)=>{const a=AC.createAnalyser();a.fftSize=2048;cars[slot].au.engBus.connect(a);window.__DD_ANALYSER=a;},measure:()=>{const a=window.__DD_ANALYSER;if(!a)return 0;const d=new Float32Array(a.fftSize);a.getFloatTimeDomainData(d);return Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length);},snapshot:()=>({showroom:menuShowroom&&{active:menuShowroom.active,id:menuShowroom.id,draws:menuShowroom.counters.draws,rebuilds:menuShowroom.counters.rebuilds,paint:menuShowroom.model?.paint.color.getHexString(),spoiler:menuShowroom.model?.bodyOptions?.spoiler.gt.visible,frontBumper:menuShowroom.model?.bodyOptions?.frontBumper.drift.visible,smoke:menuShowroom.smokeColor,canvasHost:renderer.domElement.parentElement?.id},builds:cars.map(c=>({id:c.carId,paint:c.build?.paint,spoiler:c.build?.spoiler})),engine:P.engine,focused:document.hasFocus(),hidden:document.hidden,menuPage,controllers:controllerHub.frames.map(f=>f&&({index:f.index,armed:f.armed,held:f.held})),ready:window.gameReady,started,split,live:liveEngine&&{ready:liveEngine.ready,failed:liveEngine.failed,phase:liveEngine.phase,quality:liveEngine.quality,error:liveEngine.error,stats:liveEngine.stats},context:AC?.state,sampleRate:AC?.sampleRate,cars:cars.map(c=>({model:c.root.userData.model,detail:c.root.userData.detail,slot:c.playerSlot,throttle:c.inp.thr,steer:c.rawSteer,audio:!!c.au,recordedLayers:c.au?.layers??null,wheels:c.wheels.length})),modelTriangles:renderer.info.render.triangles,draws:renderer.info.render.calls})};\n</script>\n</body>`);
   const bytes=Buffer.from(makeDesktopHTML(html));
   protocol.handle('drift',request=>new URL(request.url).pathname==='/index.html'?new Response(bytes,{headers:{'Content-Type':'text/html; charset=utf-8'}}):assetResponse(game,request));
   // CI has a software GPU. Bound its pixel/CPU budget so graphics emulation does
@@ -62,6 +64,24 @@ let win;
   assert.equal(await evaluate(`document.querySelector('#garage-car-stage canvas')===window.__DD_ORIGINAL_CANVAS`),true);
   await evaluate(`window.__DD_SMOKE.showMenuPage('home');void 0;`);await menuWait(s=>s.showroom.id==='s14'&&s.showroom.canvasHost==='menu-car-stage');
   console.log('PASS: real 3D S14 menu, all garage cars, live paint/parts/smoke, isolated player builds and reused WebGL canvas.');
+  // Real DOM purchases and controls, using a fresh profile in Electron's test
+  // session. Funding uses the same receipt API as races; no production cheat.
+  await evaluate(`window.__DD_SMOKE.chooseLobbyMode('solo');window.__DD_SMOKE.openLobbyTuning();void 0;`);
+  const workshop=()=>evaluate(`(()=>{const u=window.__DD_SMOKE.upgradeGarage;return {xp:u.state.xp,solo:JSON.stringify(u.solo),parts:u.state.street.fitted,mode:u.mode,text:document.getElementById('workshop-parts').textContent}})()`);
+  assert.equal((await workshop()).xp,0);
+  assert.equal(await evaluate(`document.querySelector('[data-workshop=fit][data-component=all]').disabled`),true);
+  await evaluate(`window.__DD_SMOKE.upgradeGarage.credit('smoke:race-reward',1000);document.querySelector('[data-workshop=track][data-track=street]').click();document.querySelector('[data-workshop=tier][data-tier="1"]').click();document.querySelector('[data-workshop=fit][data-component=all]').click();void 0;`);
+  const bought=await workshop();assert.equal(bought.xp,900);assert.deepEqual(bought.parts,[1,1,1]);assert.equal(bought.mode,'street');
+  await evaluate(`{const hp=document.getElementById('tune-hp');hp.value=100000;hp.dispatchEvent(new Event('input',{bubbles:true}));hp.dispatchEvent(new Event('change',{bubbles:true}));}void 0;`);
+  assert.ok(await evaluate(`Number(document.getElementById('tune-hp').value)<=Number(document.getElementById('tune-hp').max)`));
+  await evaluate(`document.getElementById('workshop-parts').scrollIntoView({block:'start'});void 0;`);await capture('workshop-parts');
+  const savedSolo=(await workshop()).solo;
+  await evaluate(`window.__DD_SMOKE.setSplit(true);document.querySelector('[data-workshop=track][data-track=drift]').click();document.querySelector('[data-workshop=tier][data-tier="5"]').click();document.querySelector('[data-workshop=fit][data-component=all]').click();void 0;`);
+  assert.equal((await workshop()).mode,'drift');assert.equal((await workshop()).solo,savedSolo);
+  await evaluate(`window.__DD_SMOKE.setSplit(false);document.getElementById('tclose').click();void 0;`);
+  assert.equal((await workshop()).xp,900);assert.equal((await workshop()).mode,'street');
+  console.log('PASS: real workshop DOM, XP purchase, hardware-bounded slider and isolated unlocked split-screen.');
+
   if(process.env.DD_MENU_CAPTURE_DIR){await win.webContents.debugger.sendCommand('Emulation.clearDeviceMetricsOverride');win.webContents.debugger.detach();}
   if(process.env.DD_MENU_REVIEW_ONLY==='1'){assert.deepEqual(errors,[]);app.exit(0);return;}
   if(process.env.DD_SMOKE_RETRY==='1')await evaluate(`window.__DD_FAIL_COUNT=0;const NativeWorker=window.Worker;window.Worker=class{constructor(...args){if(window.__DD_FAIL_COUNT++===0)throw new Error('Simulated worker startup interruption');return new NativeWorker(...args);}};void 0;`);
