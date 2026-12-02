@@ -20,7 +20,7 @@ the approximately three-hour overall career are not yet implemented.
 | The Long Way Home | Follow the arrival route to Valley Works; untimed | Start Story | 75 | Workshop, both lessons |
 | Workshop Shakedown | Complete a valley time attack within the bronze target | Arrival | 125 | Starter Street hardware |
 | Finding the Balance | Bank 1,800 drift points before the finish | Arrival | 125 | Starter Drift hardware |
-| Follow the Lights | Beat Hana from a 40 km/h rolling start | Both lessons | 150 | Workshop meet and appearance preset |
+| Follow the Lights | Beat Hana from a 40 km/h rolling start | Both lessons | 150 | Workshop meet and Ren introduction |
 | The Invitation | Beat Hana on a full-valley loop | Rolling race | 225 | Street engine hardware and crew livery |
 
 The two lessons may be completed in either order. Both rivals use the player's
