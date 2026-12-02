@@ -39,7 +39,9 @@ let win;
   const evaluate=code=>win.webContents.executeJavaScript(code,true);
   const capture=async name=>{if(!process.env.DD_MENU_CAPTURE_DIR)return;await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');await delay(250);await fs.mkdir(process.env.DD_MENU_CAPTURE_DIR,{recursive:true});await fs.writeFile(path.join(process.env.DD_MENU_CAPTURE_DIR,name+'.png'),(await win.webContents.capturePage()).toPNG());};
   await win.loadURL('drift://game/index.html');
-  if(process.env.DD_MENU_CAPTURE_DIR){win.webContents.debugger.attach('1.3');await win.webContents.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{width:process.env.DD_SMOKE_COMPACT==='1'?640:1280,height:process.env.DD_SMOKE_COMPACT==='1'?400:800,deviceScaleFactor:1,mobile:false});}
+  // Headless Electron can expose a 1px viewport despite BrowserWindow dimensions.
+  // Use actual desktop-sized device metrics for all UI checks, including CI.
+  win.webContents.debugger.attach('1.3');await win.webContents.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{width:process.env.DD_MENU_CAPTURE_DIR&&process.env.DD_SMOKE_COMPACT!=='1'?1280:640,height:process.env.DD_MENU_CAPTURE_DIR&&process.env.DD_SMOKE_COMPACT!=='1'?800:400,deviceScaleFactor:1,mobile:false});
   if(process.env.DD_MENU_CAPTURE_DIR){await delay(300);await capture('loading');}
   const deadline=Date.now()+240000;
   while(!(await evaluate('window.gameReady===true'))){if(Date.now()>deadline)throw new Error('Game startup timed out');await delay(1000);}
