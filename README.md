@@ -1,3 +1,26 @@
+# V6.7.0 — First Keys, Chapter 1
+
+A new story begins with your first Silvia and a room above Valley Works. Meet Aki,
+Hana and Ren through illustrated dialogue with original AI-generated anime
+portraits. Five connected events introduce Street driving, scored drifting,
+rolling-start rivalry and a full-valley duel. This release contains **Chapter 1
+only**; the six-chapter, roughly three-hour career remains a future goal.
+
+Driver XP is permanent reputation: fitting or swapping earned parts never spends
+it. Story milestones unlock Starter Street, Starter Drift and Street engine
+hardware. Advanced tuning stays separate and respects the installed parts.
+All solo modes share progression; split-screen keeps all hardware unlocked.
+Existing earned XP and valid owned parts migrate, with pre-story builds archived.
+
+Drift events reward moving slides, clean transitions and clipping zones through
+points, not seconds. Portraits load offline, dialogue pauses driving and live
+audio, and keyboard/controller controls support advance, skip and cancel.
+The existing matched-power rival, driving physics, cameras and live Engine
+Simulator audio are preserved. See [chapter details and validation](docs/story/FIRST_KEYS.md).
+
+The following sections describe earlier releases; their spendable-XP economy and
+old career have been replaced by First Keys.
+
 # V6.6.2 — driving and smoothness fixes
 
 Automatic gears downshift for hills, braking and throttle demand without engaging

@@ -2,7 +2,7 @@
 // functions; only terrain/colliders are replaced. No renderer or fake forces.
 export function measureUpgrades(g){
  g.endRace();g.setStarted(false);g.setSplit(false);
- for(let i=0;i<24;i++)g.upgradeGarage.credit('qualification-funds:'+i,1000);
+ // The isolated test profile carries valid pre-earned hardware; no purchase economy.
  const output={engines:[],setups:[]},c=g.cars[0],R=.32,dt=1/240;
  const fit=(track,tier)=>{if(!g.upgradeGarage.fit(track,tier))throw Error('Could not fit '+track+' '+tier);};
  for(const id of g.UC.engines){g.selectEngine(id,'factory');for(let tier=0;tier<=5;tier++){fit('engine',tier);let peakHP=0,peakNm=0;

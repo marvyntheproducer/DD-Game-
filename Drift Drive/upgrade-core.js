@@ -12,32 +12,36 @@
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),number=(v,f=0)=>Number.isFinite(v)?v:f,level=v=>clamp(Math.floor(number(v)),0,5);
  const cleanTune=raw=>Object.fromEntries(tuneKeys.filter(k=>Number.isFinite(raw?.[k])).map(k=>[k,raw[k]]));
  const partSet=()=>({owned:[0,0,0],fitted:[0,0,0]});
- function create(credit=0){credit=clamp(Math.floor(number(credit)),0,100000);return {version:1,mode:'drift',engine:'JZ2Tour',xp:credit,earned:credit,engines:Object.fromEntries(engines.map(id=>[id,partSet()])),street:partSet(),drift:partSet(),tunes:{},legacy:null,receipts:[],visits:[]};}
- function normalize(raw){const state=create();if(!raw||raw.version!==1)return state;
-  state.mode=raw.mode==='street'?'street':'drift';state.engine=engines.includes(raw.engine)?raw.engine:'JZ2Tour';
-  state.earned=clamp(Math.floor(number(raw.earned)),0,10000000);let spent=0;
+ function create(credit=0){credit=clamp(Math.floor(number(credit)),0,100000);return {version:2,story:null,legacyUnlocks:{engines:Object.fromEntries(engines.map(id=>[id,[0,0,0]])),street:[0,0,0],drift:[0,0,0]},mode:'street',engine:'JZ2Tour',xp:credit,earned:credit,engines:Object.fromEntries(engines.map(id=>[id,partSet()])),street:partSet(),drift:partSet(),tunes:{},legacy:null,receipts:[],visits:[]};}
+ function normalize(raw){const state=create();if(!raw||![1,2].includes(raw.version))return state;
+  state.mode=raw.mode==='drift'?'drift':'street';state.engine=engines.includes(raw.engine)?raw.engine:'JZ2Tour';state.earned=clamp(Math.floor(number(raw.earned)),0,10000000);state.xp=state.earned;
+  if(root.CAREER_CORE)state.story=root.CAREER_CORE.normalize(raw.story);
+  let legacySpent=0;for(const track of tracks)for(const id of track==='engine'?engines:[null]){const saved=id?raw.engines?.[id]:raw[track],levels=raw.version===1?saved?.owned:id?raw.legacyUnlocks?.engines?.[id]:raw.legacyUnlocks?.[track],target=id?state.legacyUnlocks.engines[id]:state.legacyUnlocks[track];
+   for(let c=0;c<3;c++){target[c]=level(levels?.[c]);for(let t=1;t<=target[c];t++)legacySpent+=historicalPrice(track,c,t);}}
+  if(legacySpent>state.earned)state.legacyUnlocks=create().legacyUnlocks;
   for(const track of tracks)for(const id of track==='engine'?engines:[null]){const target=id?state.engines[id]:state[track],saved=id?raw.engines?.[id]:raw[track];
-   for(let c=0;c<3;c++){target.owned[c]=level(saved?.owned?.[c]);target.fitted[c]=Math.min(target.owned[c],level(saved?.fitted?.[c]));for(let t=1;t<=target.owned[c];t++)spent+=price(track,c,t);}}
-  // Derive the spendable balance from earned points and owned hardware.
-  state.xp=Math.max(0,state.earned-spent);if(spent>state.earned)return create(state.earned);
+   for(let c=0;c<3;c++){const permitted=unlockedTier(state,track,id||'JZ2Tour',c);target.owned[c]=Math.min(permitted,level(saved?.owned?.[c]));target.fitted[c]=Math.min(target.owned[c],level(saved?.fitted?.[c]));}}
   for(const id of slots){state.tunes[id]={};for(const mode of ['street','drift'])if(raw.tunes?.[id]?.[mode])state.tunes[id][mode]=cleanTune(raw.tunes[id][mode]);}
   if(engines.includes(raw.legacy?.engine))state.legacy={engine:raw.legacy.engine,tune:cleanTune(raw.legacy.tune),engines:Object.fromEntries(engines.map(id=>[id,cleanTune(raw.legacy.engines?.[id])]))};
-  state.receipts=Array.isArray(raw.receipts)?raw.receipts.filter(s=>typeof s==='string'&&s.length<100).slice(-64):[];
+  state.receipts=Array.isArray(raw.receipts)?[...new Set(raw.receipts.filter(s=>typeof s==='string'&&s.length<100))].slice(-64):[];
   state.visits=Array.isArray(raw.visits)?[...new Set(raw.visits.filter(s=>typeof s==='string'&&s.length<60))].slice(0,64):[];return state;
  }
+ const milestone={engine:'the-invitation',street:'workshop-shakedown',drift:'finding-the-balance'};
+ const milestoneLabel={engine:'The Invitation',street:'Workshop Shakedown',drift:'Finding the Balance'};
+ function unlockedTier(state,track,id='JZ2Tour',component=0){const legacy=level(track==='engine'?state.legacyUnlocks?.engines?.[id]?.[component]:state.legacyUnlocks?.[track]?.[component]),story=state.story?.results?.[milestone[track]]?.complete?1:0,rank=gates.reduce((n,v,i)=>state.earned>=v?i:n,0);return Math.max(legacy,Math.min(rank,story));}
+ function rank(state){const i=gates.reduce((n,v,j)=>state.earned>=v?j:n,0);return {level:i+1,name:['Newcomer','Local','Crew','Established','Contender','Master'][i],xp:state.earned,next:gates[i+1]??null};}
  function parts(state,track,id='JZ2Tour'){return track==='engine'?state.engines[id]:state[track];}
- function price(track,component,tier){return component===2?costs[track][tier]-Math.round(costs[track][tier]*weights[0])-Math.round(costs[track][tier]*weights[1]):Math.round(costs[track][tier]*weights[component]);}
- function quote(state,track,id,tier,component=null,sandbox=false){if(!tracks.includes(track)||!engines.includes(id)||!Number.isInteger(tier)||tier<0||tier>5||component!==null&&(!Number.isInteger(component)||component<0||component>2))return {ok:false,message:'Choose a valid part.'};
-  const p=parts(state,track,id),indexes=component===null?[0,1,2]:[component];let cost=0;
-  for(const c of indexes)for(let t=p.owned[c]+1;t<=tier;t++)cost+=price(track,c,t);
-  if(sandbox)cost=0;const unlocked=sandbox||state.earned>=gates[tier],affordable=cost<=state.xp;
-  return {ok:unlocked&&affordable,cost,unlocked,affordable,message:!unlocked?'Earn '+gates[tier]+' lifetime XP to unlock this tier.':!affordable?'Earn '+(cost-state.xp)+' more XP.':cost?'Buy & fit for '+cost+' XP':'Fit owned hardware'};
+ // Historical prices are retained only to validate already-earned V1 ownership.
+ function historicalPrice(track,component,tier){return component===2?costs[track][tier]-Math.round(costs[track][tier]*weights[0])-Math.round(costs[track][tier]*weights[1]):Math.round(costs[track][tier]*weights[component]);}
+ function price(){return 0;}
+ function quote(state,track,id,tier,component=null,sandbox=false){if(!tracks.includes(track)||!engines.includes(id)||!Number.isInteger(tier)||tier<0||tier>5||component!==null&&(!Number.isInteger(component)||component<0||component>2))return {ok:false,cost:0,message:'Choose a valid part.'};
+  const indexes=component===null?[0,1,2]:[component],unlocked=sandbox||indexes.every(c=>tier<=unlockedTier(state,track,id,c)),rankReady=state.earned>=gates[tier];
+  return {ok:unlocked,cost:0,unlocked,affordable:true,message:unlocked?'Unlocked hardware · free to fit':tier>1?'Later-chapter hardware · minimum '+gates[tier]+' permanent Driver XP.':'Complete '+milestoneLabel[track]+' and reach '+gates[tier]+' permanent Driver XP.'};
  }
  function fit(state,track,id,tier,component=null,sandbox=false){state=normalize(state);const q=quote(state,track,id,tier,component,sandbox);if(!q.ok)return {ok:false,state,...q};const next=normalize(state),p=parts(next,track,id);
-  for(const c of component===null?[0,1,2]:[component]){if(!sandbox)p.owned[c]=Math.max(p.owned[c],tier);p.fitted[c]=tier;}
-  if(!sandbox)next.xp-=q.cost;return {ok:true,state:next,cost:q.cost};
+  for(const c of component===null?[0,1,2]:[component]){if(!sandbox)p.owned[c]=Math.max(p.owned[c],tier);p.fitted[c]=tier;}return {ok:true,state:next,cost:0};
  }
- function award(state,receipt,amount){state=normalize(state);if(typeof receipt!=='string'||!receipt||receipt.length>=100||state.receipts.includes(receipt)||!Number.isInteger(amount)||amount<=0||amount>1000)return {ok:false,state};const next=normalize(state);next.xp+=amount;next.earned+=amount;next.receipts.push(receipt);next.receipts=next.receipts.slice(-64);return {ok:true,state:next};}
+ function award(state,receipt,amount){state=normalize(state);if(typeof receipt!=='string'||!receipt||receipt.length>=100||state.receipts.includes(receipt)||!Number.isInteger(amount)||amount<=0||amount>1000)return {ok:false,state};const next=normalize(state);next.earned+=amount;next.xp=next.earned;next.receipts.push(receipt);next.receipts=next.receipts.slice(-64);return {ok:true,state:next};}
  function hardware(state,id,mode,profile,mass=1250,sandbox=false){const [air,fuel,block]=parts(state,'engine',id).fitted,[tyres,chassis,drive]=parts(state,mode).fitted,base=profile.tune;
   const airHP=hp[id][air],fuelHP=hp[id][Math.min(5,fuel+1)]*1.08,blockHP=hp[id][Math.min(5,block+2)]*1.08,capacity=Math.min(airHP,fuelHP,blockHP),boost=Math.min(base.boost+air*4.8,base.boost+7+fuel*5,base.boost+10+block*5,35);
   const torqueCapacity=base.torque*[1.28,1.58,1.95,2.35,2.75,3.2][Math.min(fuel,block+1)],redline=base.redline+Math.min(air*250+200,block*350);
@@ -59,5 +63,5 @@
   return {hw,handling:values,engine:{boost:hw.boost,hp:hw.capacity/((1+.035*hw.boost)/(1+.035*base.boost)),torque:base.torque*[1,1.20,1.45,1.75,2.15,2.55][air],redline:hw.redline,spoolRate:base.spoolRate+air*1.1}};
  }
  function saveTune(state,id,mode,tune){const next=normalize(state);if(!slots.includes(id)||!['street','drift'].includes(mode))return next;next.tunes[id]??={};next.tunes[id][mode]=cleanTune(tune);return next;}
- root.UPGRADE_CORE={engineNames,setupNames,tracks,engines,components,costs,gates,handlingKeys,tuneKeys,create,normalize,parts,price,quote,fit,award,hardware,constrain,recommended,saveTune,cleanTune,slots};
+ root.UPGRADE_CORE={unlockedTier,rank,milestone,engineNames,setupNames,tracks,engines,components,costs,gates,handlingKeys,tuneKeys,create,normalize,parts,price,quote,fit,award,hardware,constrain,recommended,saveTune,cleanTune,slots};
 })(typeof window==='object'?window:globalThis);

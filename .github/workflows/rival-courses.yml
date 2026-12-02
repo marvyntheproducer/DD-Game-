@@ -5,6 +5,7 @@ on:
     paths:
       - 'Drift Drive/rival-core.js'
       - 'Drift Drive/index.html'
+      - 'tests/fixtures/rival-courses.json'
       - 'tools/benchmark-rival.mjs'
       - 'tools/calibrate-rival-courses.mjs'
       - 'tools/rival-v656-courses.json'

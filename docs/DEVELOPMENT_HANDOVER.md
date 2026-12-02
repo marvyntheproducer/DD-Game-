@@ -1,3 +1,39 @@
+# Current handover — V6.7.0 / 2 December 2026
+
+This release is Chapter 1 only, by Marvyn's explicit choice. Do not imply that
+later chapters or a three-hour campaign have shipped. The old career is removed
+from production. Read [First Keys](story/FIRST_KEYS.md) and
+[character art provenance](story/character-art.md) before extending it.
+
+Canonical story/scoring: `Drift Drive/career-core.js`; dialogue component:
+`Drift Drive/story-dialogue.js`; permanent XP, milestone hardware and atomic
+story/profile persistence: `upgrade-core.js` and `upgrade-garage.js`. HTML contains
+world integration. Run `npm run game:bundle` after changing bundled modules.
+
+Five first clears award 700 permanent XP total. Fitting is free. Only tier 1 is
+newly earnable here; tiers 2+ await later story chapters. Preserve legitimately
+owned migrated hardware. Chapter 1 begins with a factory Silvia, archives the
+previous solo profile and never deletes the old save. Split-screen remains a
+separate fully unlocked sandbox. Save failures must not grant progress/rewards;
+the result can be retried from the board.
+
+The existing matched-power rival driver is unchanged. `updateRivalCruiseShift`
+keeps its qualified shift behavior separate from human automatic kickdown.
+Historical AI courses now live in `tests/fixtures/rival-courses.json`; keep this
+coverage even though those events are no longer playable career content.
+The desktop workflow also drives all five new routes in both setup modes with
+installed tiers 0 and 1. Do not weaken benchmarks or increase rival power.
+
+Original generated portraits are shipped as three compressed local WebPs. No
+runtime generation, online image fetching, video or SVG character substitutes.
+Use the recorded prompts to retain visual consistency.
+
+Source is 6.7.0. Confirm native artifacts against the exact PR head SHA before
+sharing downloads. A queued macOS runner is not a passed build. Leave merging to
+Marvyn unless he explicitly authorizes it. Historical handovers follow below.
+
+---
+
 # Latest handover — V6.5.2 / 29 November 2026
 
 Controller integration lives in `Drift Drive/controller-input.js` (canonical,
