@@ -1,0 +1,446 @@
+{
+  "version": 1,
+  "source": {
+    "index.html": "d509557a1ddb7b41d39e4cd3fecbc55ddf6d0d7dcce72063849fe816cb0b1a8a",
+    "upgrade-core.js": "77596de0ecf90a55003fabfd00d6d65013496611819150acf6e03793da227a60",
+    "upgrade-garage.js": "2b75fba20dba113d32f7889bc762c3b47a4692d4817f5ebe82e112fa67f229f1",
+    "rival-core.js": "c240a36c5ade0ba7eda3a615d2fcbcffc6abc8df5eb005562d21040491aec97b"
+  },
+  "method": "Actual 240 Hz drivetrain, tyres and rigid body. Stopping/steering on flat ground; rival races on the complete normal map. No rendering benchmark.",
+  "engines": [
+    {
+      "id": "JZ2Tour",
+      "tier": 0,
+      "hp": 276.00000000000006,
+      "torque": 431.8289592760181,
+      "ceiling": 276,
+      "revLimit": 6800
+    },
+    {
+      "id": "JZ2Tour",
+      "tier": 1,
+      "hp": 350.0000000000001,
+      "torque": 581.1722930421425,
+      "ceiling": 350,
+      "revLimit": 7150
+    },
+    {
+      "id": "JZ2Tour",
+      "tier": 2,
+      "hp": 450.00000000000006,
+      "torque": 778.3641877256318,
+      "ceiling": 450,
+      "revLimit": 7500
+    },
+    {
+      "id": "JZ2Tour",
+      "tier": 3,
+      "hp": 575,
+      "torque": 1014.9816774193548,
+      "ceiling": 575,
+      "revLimit": 7750
+    },
+    {
+      "id": "JZ2Tour",
+      "tier": 4,
+      "hp": 750.0000000000001,
+      "torque": 1187.5716346153847,
+      "ceiling": 750,
+      "revLimit": 8000
+    },
+    {
+      "id": "JZ2Tour",
+      "tier": 5,
+      "hp": 1000.0000000000002,
+      "torque": 1382.0777622377625,
+      "ceiling": 1000,
+      "revLimit": 8250
+    },
+    {
+      "id": "JZStroker",
+      "tier": 0,
+      "hp": 294.422656723758,
+      "torque": 500,
+      "ceiling": 320,
+      "revLimit": 6100
+    },
+    {
+      "id": "JZStroker",
+      "tier": 1,
+      "hp": 400.00000000000006,
+      "torque": 672.7797833935018,
+      "ceiling": 400,
+      "revLimit": 6450
+    },
+    {
+      "id": "JZStroker",
+      "tier": 2,
+      "hp": 510.00000000000006,
+      "torque": 900.8844765342961,
+      "ceiling": 510,
+      "revLimit": 6800
+    },
+    {
+      "id": "JZStroker",
+      "tier": 3,
+      "hp": 650.0000000000001,
+      "torque": 1175,
+      "ceiling": 650,
+      "revLimit": 7050
+    },
+    {
+      "id": "JZStroker",
+      "tier": 4,
+      "hp": 850.0000000000001,
+      "torque": 1375,
+      "ceiling": 850,
+      "revLimit": 7300
+    },
+    {
+      "id": "JZStroker",
+      "tier": 5,
+      "hp": 1000.0000000000002,
+      "torque": 1600,
+      "ceiling": 1000,
+      "revLimit": 7550
+    },
+    {
+      "id": "BigSix",
+      "tier": 0,
+      "hp": 271.68001911260234,
+      "torque": 550,
+      "ceiling": 300,
+      "revLimit": 5500
+    },
+    {
+      "id": "BigSix",
+      "tier": 1,
+      "hp": 375.00000000000006,
+      "torque": 746.4122863247862,
+      "ceiling": 375,
+      "revLimit": 5850
+    },
+    {
+      "id": "BigSix",
+      "tier": 2,
+      "hp": 480.0000000000001,
+      "torque": 1006.302436155914,
+      "ceiling": 480,
+      "revLimit": 6200
+    },
+    {
+      "id": "BigSix",
+      "tier": 3,
+      "hp": 600,
+      "torque": 1291.8320413436693,
+      "ceiling": 600,
+      "revLimit": 6450
+    },
+    {
+      "id": "BigSix",
+      "tier": 4,
+      "hp": 780,
+      "torque": 1511.7475124378109,
+      "ceiling": 780,
+      "revLimit": 6700
+    },
+    {
+      "id": "BigSix",
+      "tier": 5,
+      "hp": 1000.0000000000002,
+      "torque": 1759.15587529976,
+      "ceiling": 1000,
+      "revLimit": 6950
+    }
+  ],
+  "setups": [
+    {
+      "mode": "street",
+      "tier": 0,
+      "stopDistance": 36.33224011076855,
+      "stopSeconds": 2.5666666666666664,
+      "peakSlip": 0.01832227275890415,
+      "yawTravel": 0.9670040716025592,
+      "spinSeconds": 0,
+      "rackAngle": 0.33999999999999997,
+      "mass": 1250,
+      "steering": 42,
+      "gripF": 1.2,
+      "gripR": 1.28
+    },
+    {
+      "mode": "street",
+      "tier": 1,
+      "stopDistance": 34.352660347571906,
+      "stopSeconds": 2.4291666666666667,
+      "peakSlip": 0.018592983508606022,
+      "yawTravel": 1.0155232195620858,
+      "spinSeconds": 0,
+      "rackAngle": 0.3672000000000001,
+      "mass": 1230,
+      "steering": 43.6,
+      "gripF": 1.244,
+      "gripR": 1.32
+    },
+    {
+      "mode": "street",
+      "tier": 2,
+      "stopDistance": 32.583355749915135,
+      "stopSeconds": 2.3041666666666667,
+      "peakSlip": 0.018935199356554445,
+      "yawTravel": 1.0646031264203044,
+      "spinSeconds": 0,
+      "rackAngle": 0.3943999999999999,
+      "mass": 1210,
+      "steering": 45.2,
+      "gripF": 1.288,
+      "gripR": 1.36
+    },
+    {
+      "mode": "street",
+      "tier": 3,
+      "stopDistance": 30.99676739211035,
+      "stopSeconds": 2.1916666666666664,
+      "peakSlip": 0.01931087196294462,
+      "yawTravel": 1.1143279842107572,
+      "spinSeconds": 0,
+      "rackAngle": 0.4215999999999999,
+      "mass": 1190,
+      "steering": 46.8,
+      "gripF": 1.3319999999999999,
+      "gripR": 1.4
+    },
+    {
+      "mode": "street",
+      "tier": 4,
+      "stopDistance": 29.56838906490699,
+      "stopSeconds": 2.091666666666667,
+      "peakSlip": 0.019727974329955343,
+      "yawTravel": 1.1647169369088342,
+      "spinSeconds": 0,
+      "rackAngle": 0.4488,
+      "mass": 1170,
+      "steering": 48.4,
+      "gripF": 1.376,
+      "gripR": 1.44
+    },
+    {
+      "mode": "street",
+      "tier": 5,
+      "stopDistance": 28.27789446808549,
+      "stopSeconds": 2,
+      "peakSlip": 0.02019579269879091,
+      "yawTravel": 1.2157978163945102,
+      "spinSeconds": 0,
+      "rackAngle": 0.4759999999999999,
+      "mass": 1150,
+      "steering": 50,
+      "gripF": 1.42,
+      "gripR": 1.48
+    },
+    {
+      "mode": "drift",
+      "tier": 0,
+      "stopDistance": 39.87312713777772,
+      "stopSeconds": 2.8291666666666666,
+      "peakSlip": 0.04899726773163877,
+      "yawTravel": 1.2402976482809687,
+      "spinSeconds": 0,
+      "rackAngle": 0.33999999999999997,
+      "mass": 1250,
+      "steering": 58,
+      "gripF": 1.08,
+      "gripR": 1.1
+    },
+    {
+      "mode": "drift",
+      "tier": 1,
+      "stopDistance": 38.038894866957335,
+      "stopSeconds": 2.7,
+      "peakSlip": 0.059937690428071545,
+      "yawTravel": 1.324976286359106,
+      "spinSeconds": 0,
+      "rackAngle": 0.3672000000000001,
+      "mass": 1230,
+      "steering": 60,
+      "gripF": 1.12,
+      "gripR": 1.124
+    },
+    {
+      "mode": "drift",
+      "tier": 2,
+      "stopDistance": 36.37630327986605,
+      "stopSeconds": 2.5833333333333335,
+      "peakSlip": 0.09147741622947218,
+      "yawTravel": 1.4366409168192171,
+      "spinSeconds": 0,
+      "rackAngle": 0.3943999999999999,
+      "mass": 1210,
+      "steering": 62,
+      "gripF": 1.1600000000000001,
+      "gripR": 1.1480000000000001
+    },
+    {
+      "mode": "drift",
+      "tier": 3,
+      "stopDistance": 34.863270792277355,
+      "stopSeconds": 2.475,
+      "peakSlip": 0.2354393177263726,
+      "yawTravel": 1.6525720009037748,
+      "spinSeconds": 0,
+      "rackAngle": 0.4215999999999999,
+      "mass": 1190,
+      "steering": 64,
+      "gripF": 1.2000000000000002,
+      "gripR": 1.1720000000000002
+    },
+    {
+      "mode": "drift",
+      "tier": 4,
+      "stopDistance": 33.4843567943156,
+      "stopSeconds": 2.3791666666666664,
+      "peakSlip": 0.5682287064579559,
+      "yawTravel": 2.0298336373618615,
+      "spinSeconds": 0,
+      "rackAngle": 0.4488,
+      "mass": 1170,
+      "steering": 66,
+      "gripF": 1.24,
+      "gripR": 1.1960000000000002
+    },
+    {
+      "mode": "drift",
+      "tier": 5,
+      "stopDistance": 32.22163693680612,
+      "stopSeconds": 2.2875,
+      "peakSlip": 0.9340377468835732,
+      "yawTravel": 2.4235637987622622,
+      "spinSeconds": 0,
+      "rackAngle": 0.4759999999999999,
+      "mass": 1150,
+      "steering": 68,
+      "gripF": 1.28,
+      "gripR": 1.2200000000000002
+    }
+  ],
+  "races": [
+    {
+      "id": "ren-run",
+      "mode": "street",
+      "tier": 0,
+      "hp": 276,
+      "time": 63.721,
+      "done": true,
+      "recoveries": 0,
+      "teleported": false,
+      "spinSeconds": 0,
+      "maxAssist": 0,
+      "maxKmh": 150.73,
+      "tuneMatched": true
+    },
+    {
+      "id": "sora-run",
+      "mode": "street",
+      "tier": 0,
+      "hp": 276,
+      "time": 112.054,
+      "done": true,
+      "recoveries": 0,
+      "teleported": false,
+      "spinSeconds": 0,
+      "maxAssist": 0,
+      "maxKmh": 242.049,
+      "tuneMatched": true
+    },
+    {
+      "id": "ren-run",
+      "mode": "street",
+      "tier": 5,
+      "hp": 1000,
+      "time": 57.471,
+      "done": true,
+      "recoveries": 0,
+      "teleported": false,
+      "spinSeconds": 0,
+      "maxAssist": 0,
+      "maxKmh": 191.806,
+      "tuneMatched": true
+    },
+    {
+      "id": "sora-run",
+      "mode": "street",
+      "tier": 5,
+      "hp": 1000,
+      "time": 80.671,
+      "done": true,
+      "recoveries": 0,
+      "teleported": false,
+      "spinSeconds": 0,
+      "maxAssist": 0,
+      "maxKmh": 345.492,
+      "tuneMatched": true
+    },
+    {
+      "id": "ren-run",
+      "mode": "drift",
+      "tier": 0,
+      "hp": 276,
+      "time": 66.804,
+      "done": true,
+      "recoveries": 0,
+      "teleported": false,
+      "spinSeconds": 0,
+      "maxAssist": 0,
+      "maxKmh": 147.875,
+      "tuneMatched": true
+    },
+    {
+      "id": "sora-run",
+      "mode": "drift",
+      "tier": 0,
+      "hp": 276,
+      "time": 112.954,
+      "done": true,
+      "recoveries": 0,
+      "teleported": false,
+      "spinSeconds": 0,
+      "maxAssist": 0,
+      "maxKmh": 239.507,
+      "tuneMatched": true
+    },
+    {
+      "id": "ren-run",
+      "mode": "drift",
+      "tier": 5,
+      "hp": 1000,
+      "time": 63.188,
+      "done": true,
+      "recoveries": 0,
+      "teleported": false,
+      "spinSeconds": 0,
+      "maxAssist": 0,
+      "maxKmh": 172.31,
+      "tuneMatched": true
+    },
+    {
+      "id": "sora-run",
+      "mode": "drift",
+      "tier": 5,
+      "hp": 1000,
+      "time": 87.921,
+      "done": true,
+      "recoveries": 0,
+      "teleported": false,
+      "spinSeconds": 0,
+      "maxAssist": 0,
+      "maxKmh": 335.423,
+      "tuneMatched": true
+    }
+  ],
+  "summary": {
+    "engineSweeps": 18,
+    "setupMeasurements": 12,
+    "races": 8,
+    "failed": []
+  }
+}

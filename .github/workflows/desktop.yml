@@ -28,6 +28,16 @@ jobs:
           git diff --exit-code -- "Drift Drive/engine-sim/core.js" "Drift Drive/engine-sim/core.wasm" tools/engine-runtime/build-manifest.json
       - run: npm run desktop:prepare
       - run: npm test
+      - name: Qualify hardware tiers and matched-tune rivals
+        run: npm run workshop:benchmark -- --out=workshop-ci.json
+      - name: Upload workshop physics evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Workshop-physics-qualification
+          path: workshop-ci.json
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Qualify rival corner and checkpoint regressions
         run: npm run ai:benchmark -- --filter='edge-(17|33|47)-|junction-(19|31|35)-' --baseline=docs/benchmarks/v655-map.json --out=rival-ci.json
       - name: Upload rival timing evidence
@@ -40,9 +50,32 @@ jobs:
           retention-days: 30
       - name: Verify live audio in offline Electron
         run: npm run desktop:smoke
+  chapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        tune: [street, drift]
+        tier: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Drive every First Keys route with installed hardware
+        run: node tools/benchmark-rival.mjs --story --installed-tier=${{ matrix.tier }} --tune=${{ matrix.tune }} --out=story-${{ matrix.tune }}-${{ matrix.tier }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: First-Keys-${{ matrix.tune }}-T${{ matrix.tier }}
+          path: story-*.json
+          retention-days: 30
   package:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
-    needs: verify
+    needs: [verify, chapter]
     strategy:
       fail-fast: false
       matrix:
@@ -50,7 +83,7 @@ jobs:
           - os: macos-15-intel
             platform: mac
             arch: x64
-          - os: macos-15
+          - os: macos-26
             platform: mac
             arch: arm64
           - os: windows-latest
