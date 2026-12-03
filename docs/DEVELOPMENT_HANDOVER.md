@@ -1,3 +1,7 @@
+# V6.9.2 — keep all earned drift points
+
+Drift interruptions now bank pending points rather than deleting them. Every valid run total is non-decreasing, including through collisions, resets, off-road and airborne states. Invalid movement still earns nothing and a new attempt starts fresh. Regression tests cover all interruption paths and repeated banking.
+
 # V6.9.1 — forgiving drift scoring, generated navigation art and race return
 
 See [DRIFT_FLOW.md](DRIFT_FLOW.md). Event targets remain unchanged. Scoring gains are roughly 2–2.5× on the documented fixtures; moving 360s/high angles preserve combos and corrections get 2.5 seconds. Free-roam drift HUD is opt-in. Finished races return automatically after both participants finish; Escape exits immediately. Do not change matched-power rival tuning or previous soundtrack/atmosphere integration while reviewing this patch.
