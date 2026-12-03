@@ -1,3 +1,7 @@
+## V6.9.2 · Keep earned drift points
+
+Drift interruptions bank the live combo instead of deleting points. Earned totals stay intact through spins, impacts, road departures and recoveries. A new event attempt still starts fresh.
+
 ## V6.9.1 · Drift flow
 
 More generous drift points, twice-as-fast multiplier steps, high-angle/360 recovery, optional free-roam scoring, automatic race return, and generated anime navigation artwork. Event targets and progression are preserved. [Details and scoring comparison](docs/DRIFT_FLOW.md).

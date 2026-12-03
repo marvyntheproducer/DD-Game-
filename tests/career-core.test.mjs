@@ -29,9 +29,9 @@ test('drift scoring follows new route metres, angle, speed, combos and clean tra
 test('standing burnouts, repeated ground, reverse travel and teleports cannot farm drift score',()=>{
  for(const kind of ['stationary','backtracking','reverse','teleport']){const s=C.driftState();for(let i=0;i<120;i++)C.stepDrift(s,{x:kind==='stationary'?0:kind==='teleport'?i*100:i,z:0,progress:kind==='backtracking'?0:i,speed:15,vx:kind==='reverse'?-10:10,angle:kind==='reverse'?Math.PI:.6,onRoad:true,grounded:true},1/60);assert.equal(s.total,0,kind);}
 });
-test('collisions lose the live combo but keep already banked points',()=>{
- const s=drift(C.driftState());C.bankDrift(s);const banked=s.total;drift(s,{metres:60,progress:120,x:120});assert.ok(s.pending>0);
- C.stepDrift(s,{x:180,z:0,progress:180,speed:15,vx:10,angle:.5,onRoad:true,grounded:true,hit:true},1/60);assert.equal(s.total,banked);assert.equal(s.pending,0);
+test('collisions bank the live combo without losing any earned points',()=>{
+ const s=drift(C.driftState());C.bankDrift(s);const banked=s.total;drift(s,{metres:60,progress:120,x:120});assert.ok(s.pending>0);const earned=s.total;
+ C.stepDrift(s,{x:180,z:0,progress:180,speed:15,vx:10,angle:.5,onRoad:true,grounded:true,hit:true},1/60);assert.ok(earned>banked);assert.equal(s.total,earned);assert.equal(Math.floor(s.banked),earned);assert.equal(s.pending,0);
 });
 test('each visible clipping zone pays once and score survives a normal record round trip',()=>{
  const a=drift(C.driftState(),{clip:'zone-a'}),b=drift(C.driftState());assert.ok(a.total>=b.total+150);const before=a.zones.length;drift(a,{metres:80,progress:120,x:120,clip:'zone-a'});assert.equal(a.zones.length,before);
@@ -82,4 +82,12 @@ test('jobs unlock with XP, rotate without spending it and never contain story sp
 test('time trials have a finite deadline and penalties consume time remaining',()=>{for(const e of C.events.filter(e=>e.type==='time')){const deadline=C.deadline(e,100);assert.ok(deadline>=100&&deadline<=125);assert.equal(C.timeLeft(deadline,deadline+1),0);assert.equal(C.timeLeft(deadline,deadline-10,2),8);}assert.equal(C.deadline(C.events[3],100),0);});
 test('V6.7 records, XP milestones and valid lower-score clears survive expanded chapter migration',()=>{
  const results=Object.fromEntries(['long-way-home','workshop-shakedown','finding-the-balance','follow-the-lights','the-invitation'].map(id=>[id,{complete:true,time:100,score:id==='finding-the-balance'?4800:0,medal:3,wins:1}]));const p=C.normalize({version:2,chapter:'first-keys',started:true,results,seen:{}});assert.equal(Object.keys(p.results).length,5);assert.equal(p.results['finding-the-balance'].score,4800);assert.equal(C.chapterComplete(p,0),false);assert.equal(Object.keys(C.normalize(JSON.parse(JSON.stringify(p))).results).length,5);const invalid=C.normalize({version:2,chapter:'first-keys',results:{'the-invitation':results['the-invitation']}});assert.equal(Object.keys(invalid.results).length,0);
+});
+
+test('all drift interruptions preserve points, never pay twice and never score invalid movement',()=>{
+ const base={x:120,z:0,progress:120,speed:15,vx:10,angle:.5,onRoad:true,grounded:true};
+ for(const extra of [{hit:true},{onRoad:false},{grounded:false},{reset:true},{x:10000,progress:10000}]){const s=drift(C.driftState()),earned=s.total;assert.ok(s.pending>0);const m={...base,...extra};C.stepDrift(s,m,1/60);assert.equal(s.total,earned,JSON.stringify(extra));assert.equal(s.pending,0);assert.equal(s.multiplier,1);assert.doesNotMatch(s.feedback,/LOST|SPIN/);for(let i=0;i<20;i++)C.stepDrift(s,m,1/60);C.bankDrift(s);assert.equal(s.total,earned,'no duplicated banking');}
+});
+test('drift totals never decrease through a mixed run with stops, impacts, recoveries and high angles',()=>{
+ const s=C.driftState();let previous=0;for(let i=0;i<1200;i++){const stopped=i%170>150,angle=Math.sin(i*.08)*2.5;C.stepDrift(s,{x:i*.3,z:0,progress:i*.3,speed:stopped?0:18,vx:18*Math.cos(angle),angle,onRoad:i%111!==0,grounded:i%77!==0,hit:i%131===0,reset:i%251===0},1/60);assert.ok(s.total>=previous,'total fell on frame '+i);previous=s.total;}assert.ok(s.total>500);const before=s.total;C.bankDrift(s);assert.equal(s.total,before);
 });

@@ -1,4 +1,4 @@
-# V6.9.1 — drift flow and race return
+# V6.9.2 — retained drift points and drift flow
 
 Event targets, medal thresholds, saved clears and permanent Driver XP are unchanged.
 
@@ -9,7 +9,7 @@ Event targets, medal thresholds, saved clears and permanent Driver XP are unchan
 - Transitions and clipping zones: 200 instead of 150 base points, multiplied by the current combo. Each clipping zone still pays once.
 - Correction/link allowance: 2.5 seconds instead of 0.9. No extra points accumulate while straight, stationary or reusing already-covered route metres.
 - High-angle slides no longer trigger an automatic spin rejection. The scorer uses the real signed longitudinal velocity, allowing moving 360s to pass through backward-facing phases without losing the chain. The fully backward-facing phase preserves the combo but does not generate points. A short actual stop (0.45 seconds below 7.2 km/h) banks the existing points and ends the live counter.
-- Hard impacts, resets, leaving the road and airborne states still lose unbanked points; banked points remain safe.
+- Earned points never decrease within a run. Hard impacts, resets, leaving the road and airborne states now bank the pending combo instead of deleting it. The multiplier resets when the combo banks. Invalid movement earns no extra points, and clipping zones still pay once. Starting or retrying an event begins a new score.
 
 ### Deterministic comparison
 
