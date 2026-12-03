@@ -18,3 +18,11 @@ body #overlay[data-world-garage=true] #lobby .workshop-categories{grid-template-
 
 @media(max-height:520px){.flat-modal{padding:18px 8vw;overflow:auto;align-items:start}.pause-rail h1{font-size:34px;margin:10px 0}.pause-rail button{font-size:13px;padding:7px 0;gap:12px}.pause-rail svg{width:20px;height:20px;flex-basis:20px}}
 #cruise-hud{background:none!important;border:0!important;border-radius:0!important;text-shadow:0 2px 8px #000}
+
+/* Generated anime automotive imagery; one cached atlas, no animation or GPU pass. */
+.drive-art{display:inline-block;width:42px;height:42px;flex:0 0 42px;vertical-align:middle;background-image:url('./touge-navigation.png');background-size:300% 300%;background-repeat:no-repeat;border-radius:3px;box-shadow:0 0 0 1px #e0d4ae30;pointer-events:none}
+.art-0{background-position:0 0}.art-1{background-position:50% 0}.art-2{background-position:100% 0}.art-3{background-position:0 50%}.art-4{background-position:50% 50%}.art-5{background-position:100% 50%}.art-6{background-position:0 100%}.art-7{background-position:50% 100%}.art-8{background-position:100% 100%}
+.pause-rail button{padding:6px 0}.pause-rail .drive-art{width:46px;height:42px;flex-basis:46px}.workshop-categories .drive-art{width:64px;height:54px;flex-basis:64px}#tune .setup-cards .drive-art{width:110px;height:78px;display:block;margin:0 auto 8px}.job-row{grid-template-columns:52px minmax(120px,1fr) auto auto}.job-row>.drive-art{width:48px;height:48px}#career-map-info .drive-art{width:25px;height:25px;margin-right:6px}#career-hud .drive-art{width:24px;height:24px}
+#run-result-return{display:block;color:#bac7bd;margin:14px 0 8px;font:12px system-ui;letter-spacing:1px}.flat-result button .drive-art{width:30px;height:30px;flex-basis:30px}
+@media(max-width:700px){.job-row{grid-template-columns:42px minmax(100px,1fr) auto}.job-row>.drive-art{width:38px;height:38px}.workshop-categories .drive-art{width:42px;height:38px;flex-basis:42px}}
+@media(max-height:520px){.pause-rail .drive-art{width:26px;height:26px;flex-basis:26px}.pause-rail button{padding:4px 0}.pause-rail h1{margin:8px 0}}

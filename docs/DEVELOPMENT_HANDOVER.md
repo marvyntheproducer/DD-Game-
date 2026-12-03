@@ -1,3 +1,7 @@
+# V6.9.1 — forgiving drift scoring, generated navigation art and race return
+
+See [DRIFT_FLOW.md](DRIFT_FLOW.md). Event targets remain unchanged. Scoring gains are roughly 2–2.5× on the documented fixtures; moving 360s/high angles preserve combos and corrections get 2.5 seconds. Free-roam drift HUD is opt-in. Finished races return automatically after both participants finish; Escape exits immediately. Do not change matched-power rival tuning or previous soundtrack/atmosphere integration while reviewing this patch.
+
 # Current handover — V6.9.0 / 3 December 2026
 
 Read [Soundtrack and automatic atmosphere](SOUNDTRACK_ATMOSPHERE.md). Canonical new

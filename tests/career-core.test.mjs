@@ -27,9 +27,9 @@ test('drift scoring follows new route metres, angle, speed, combos and clean tra
  const first=a.total;drift(a,{metres:80,progress:120,x:120,angle:-.5});assert.ok(a.total>first+150);assert.ok(a.feedback.includes('TRANSITION')||a.feedback==='CONTROLLED SLIDE');
 });
 test('standing burnouts, repeated ground, reverse travel and teleports cannot farm drift score',()=>{
- for(const kind of ['stationary','backtracking','reverse','teleport']){const s=C.driftState();for(let i=0;i<120;i++)C.stepDrift(s,{x:kind==='stationary'?0:kind==='teleport'?i*100:i,z:0,progress:kind==='backtracking'?0:i,speed:15,vx:kind==='reverse'?-10:10,angle:.6,onRoad:true,grounded:true},1/60);assert.equal(s.total,0,kind);}
+ for(const kind of ['stationary','backtracking','reverse','teleport']){const s=C.driftState();for(let i=0;i<120;i++)C.stepDrift(s,{x:kind==='stationary'?0:kind==='teleport'?i*100:i,z:0,progress:kind==='backtracking'?0:i,speed:15,vx:kind==='reverse'?-10:10,angle:kind==='reverse'?Math.PI:.6,onRoad:true,grounded:true},1/60);assert.equal(s.total,0,kind);}
 });
-test('collisions and spins lose the live combo but keep already banked points',()=>{
+test('collisions lose the live combo but keep already banked points',()=>{
  const s=drift(C.driftState());C.bankDrift(s);const banked=s.total;drift(s,{metres:60,progress:120,x:120});assert.ok(s.pending>0);
  C.stepDrift(s,{x:180,z:0,progress:180,speed:15,vx:10,angle:.5,onRoad:true,grounded:true,hit:true},1/60);assert.equal(s.total,banked);assert.equal(s.pending,0);
 });

@@ -45,7 +45,7 @@
   'first-delivery:after':[['aki','On time. That is the first favour paid back.'],['aki','Bring that rhythm to the shakedown loop. There is a proper Street kit in it for you.']],
   'workshop-shakedown:before':[['aki','A clean valley loop, against the clock.'],['aki','Check the time remaining at the top. Running out ends the attempt; we can try again without losing your XP.']],
   'workshop-shakedown:after':[['aki','The Starter Street kit is yours. Fit it for free whenever you like.'],['hana','Meet me inside the garage. Let us keep that grip tune and make a separate Drift setup.']],
-  'finding-the-balance:before':[['hana','Twelve thousand points. This is a full drift run, not one little slide.'],['hana','The live combo follows the back of your car. Your total and target stay at the top. Straighten briefly to bank a combo.'],['hana','Speed, angle and distance build points. Link direction changes and pass the amber clipping zones. A spin, hard impact or off-road excursion loses the unbanked combo.']],
+  'finding-the-balance:before':[['hana','Twelve thousand points. This is a full drift run, not one little slide.'],['hana','The live combo follows the back of your car. Your total and target stay at the top. You have two and a half seconds to correct or link your next slide. A longer straight banks the combo.'],['hana','Speed, angle and distance build points. Link direction changes and pass the amber clipping zones. High angles and moving 360s keep your combo. Stop to bank it; hard impacts or leaving the road lose the unbanked points.']],
   'finding-the-balance:after':[['hana','That is a run you can build on. The Starter Drift kit is yours.'],['hana','I have a longer set of bends for you. Save the big angle for where you can hold it.']],
   'sakura-links:before':[['hana','Twenty-four thousand this time. A clean chain matters more than one wild corner.'],['hana','Build your multiplier, bank good sections, and use the clipping zones. There is no clock on this run.']],
   'sakura-links:after':[['hana','Now you can put the car where you want it.'],['aki','Come back into the garage. We need your Street setup for the ridge.']],
@@ -82,23 +82,30 @@
   const old=p.results[id];p.results[id]={complete:true,time:old?Math.min(old.time,result.time):result.time,score:Math.max(old?.score||0,finite(result.score)),medal:Math.max(old?.medal||0,result.medal),wins:Math.min(999,(old?.wins||0)+1),clean:old?.clean||result.clean===true};p.selected=next(p).id;return true;
  }
  function conversation(id,p){const lines=(scenes[id]||[]).map(([speaker,text])=>({speaker,text}));if(id.endsWith(':after')){const eventId=id.slice(0,-6),r=p.results?.[eventId];if(r){const speaker=events.find(e=>e.id===eventId)?.contact||'aki';lines.unshift({speaker,text:r.medal===3&&r.clean?'That was a proper clean run. You made it look like you knew the road already.':r.clean?'Clean and complete. That is how you build something you can repeat.':'You got it done. We can work on the rough edges next time.'});}}return {id,title:id==='prologue'?'FIRST KEYS / ARRIVAL':id==='chapterEnd'?'FIRST KEYS / CHAPTER COMPLETE':'FIRST KEYS / '+(events.find(e=>id.startsWith(e.id))?.name||'THE WORKSHOP'),lines};}
- function driftState(){return {banked:0,pending:0,total:0,multiplier:1,comboDistance:0,gap:0,maxProgress:0,last:null,side:0,transitionAt:-100,zones:[],feedback:'',feedbackLife:0};}
- function bankDrift(s){if(s.pending>0){s.feedback='BANKED +'+Math.floor(s.pending).toLocaleString();s.feedbackLife=1.2;}s.banked+=s.pending;s.pending=0;s.comboDistance=0;s.multiplier=1;s.gap=0;s.side=0;s.total=Math.floor(s.banked);return s;}
- function breakDrift(s,reason){s.pending=0;s.comboDistance=0;s.multiplier=1;s.side=0;s.gap=0;s.feedback=reason;s.feedbackLife=1.2;s.total=Math.floor(s.banked);}
+ // Reward new road metres, never stationary tyre spin or repeated ground.
+ // Large angles and brief reversals during a moving 360 preserve the combo.
+ const driftRules={pointsPerMetre:4.5,multiplierMetres:35,correctionSeconds:2.5,stopSeconds:.45};
+ function driftState(){return {banked:0,pending:0,total:0,multiplier:1,comboDistance:0,gap:0,stopped:0,maxProgress:0,last:null,side:0,transitionAt:-100,zones:[],feedback:'',feedbackLife:0};}
+ function bankDrift(s){if(s.pending>0){s.feedback='BANKED +'+Math.floor(s.pending).toLocaleString();s.feedbackLife=1.2;}s.banked+=s.pending;s.pending=0;s.comboDistance=0;s.multiplier=1;s.gap=0;s.stopped=0;s.side=0;s.total=Math.floor(s.banked);return s;}
+ function breakDrift(s,reason){s.pending=0;s.comboDistance=0;s.multiplier=1;s.side=0;s.gap=0;s.stopped=0;s.feedback=reason;s.feedbackLife=1.2;s.total=Math.floor(s.banked);}
  function stepDrift(s,m,dt){if(!Number.isFinite(dt)||dt<=0||dt>.15||![m.x,m.z,m.progress,m.speed,m.angle,m.vx].every(Number.isFinite))return s;
   s.feedbackLife=Math.max(0,s.feedbackLife-dt);const previous=s.last;s.last={x:m.x,z:m.z};const advance=Math.max(0,m.progress-s.maxProgress);s.maxProgress=Math.max(s.maxProgress,m.progress);const distance=previous?Math.hypot(m.x-previous.x,m.z-previous.z):0;
   if(m.reset||distance>m.speed*dt*1.8+2){breakDrift(s,'COMBO LOST / RESET');return s;}
-  const angle=Math.abs(m.angle);if(m.hit||angle>1.15&&m.speed>5||!m.onRoad||!m.grounded){breakDrift(s,m.hit?'COMBO LOST / IMPACT':!m.onRoad?'COMBO LOST / OFF ROAD':'COMBO LOST / SPIN');return s;}
-  const sliding=m.vx>5&&m.speed>=7.5&&angle>=.16&&angle<=1.12&&distance>.001&&advance>.001;
-  if(!sliding){s.gap+=dt;if(s.gap>.9&&s.pending)bankDrift(s);s.total=Math.floor(s.banked+s.pending);return s;}
-  const metres=Math.min(distance,advance*1.8),side=Math.sign(m.angle);s.gap=0;s.comboDistance+=metres;s.multiplier=Math.min(3,1+Math.floor(s.comboDistance/70)*.25);
-  s.pending+=metres*2.5*clamp(m.speed/15,.7,2)*clamp(angle/.45,.65,1.5)*s.multiplier;if(s.feedbackLife<=0)s.feedback='CONTROLLED SLIDE';
-  if(s.side&&side!==s.side&&m.progress-s.transitionAt>30){s.pending+=150*s.multiplier;s.transitionAt=m.progress;s.feedback='CLEAN TRANSITION +150';s.feedbackLife=1.2;}s.side=side;
-  if(typeof m.clip==='string'&&!s.zones.includes(m.clip)){s.zones.push(m.clip);s.pending+=150*s.multiplier;s.feedback='CLIPPING ZONE +150';s.feedbackLife=1.2;}s.total=Math.floor(s.banked+s.pending);return s;
+  if(m.hit||!m.onRoad||!m.grounded){breakDrift(s,m.hit?'COMBO LOST / IMPACT':!m.onRoad?'COMBO LOST / OFF ROAD':'COMBO LOST / AIRBORNE');return s;}
+  const angle=Math.abs(Math.atan2(Math.sin(m.angle),Math.cos(m.angle)));
+  const sliding=m.speed>=6&&angle>=.14&&angle<=2.6&&distance>.001&&advance>.001;
+  s.stopped=m.speed<2?(s.stopped||0)+dt:0;
+  if(!sliding){s.gap+=dt;if((s.gap>=driftRules.correctionSeconds||s.stopped>=driftRules.stopSeconds)&&s.pending)bankDrift(s);s.total=Math.floor(s.banked+s.pending);return s;}
+  const metres=Math.min(distance,advance*1.8),side=Math.sign(m.angle);s.gap=0;s.comboDistance+=metres;s.multiplier=Math.min(3,1+Math.floor(s.comboDistance/driftRules.multiplierMetres)*.25);
+  s.pending+=metres*driftRules.pointsPerMetre*clamp(m.speed/15,.7,2)*clamp(angle/.45,.65,1.5)*s.multiplier;if(s.feedbackLife<=0)s.feedback='CONTROLLED SLIDE';
+  // Only a forward-facing change of drift side is a clean transition. Crossing
+  // +/-pi in a 360 must not award repeated artificial transition bonuses.
+  if(angle<1.4){if(s.side&&side!==s.side&&m.progress-s.transitionAt>30){s.pending+=200*s.multiplier;s.transitionAt=m.progress;s.feedback='CLEAN TRANSITION +200';s.feedbackLife=1.2;}s.side=side;}
+  if(typeof m.clip==='string'&&!s.zones.includes(m.clip)){s.zones.push(m.clip);s.pending+=200*s.multiplier;s.feedback='CLIPPING ZONE +200';s.feedbackLife=1.2;}s.total=Math.floor(s.banked+s.pending);return s;
  }
  function driftZones(route){const candidates=[];for(let i=8;i<route.length-8;i+=4){const a=route[i-6],p=route[i],b=route[i+6],cross=(p.x-a.x)*(b.z-p.z)-(p.z-a.z)*(b.x-p.x),turn=Math.abs(Math.atan2(cross,(p.x-a.x)*(b.x-p.x)+(p.z-a.z)*(b.z-p.z)));if(turn>.12)candidates.push({p,turn,side:Math.sign(cross)});}const selected=[];for(const c of candidates.sort((a,b)=>b.turn-a.turn)){if(selected.some(q=>Math.abs(q.distance-c.p.distance)<150))continue;const offset=Math.min(2.5,(c.p.width||5)*.4)*c.side;selected.push({id:'clip-'+selected.length,x:c.p.x-c.p.tz*offset,z:c.p.z+c.p.tx*offset,distance:c.p.distance});if(selected.length===5)break;}return selected.sort((a,b)=>a.distance-b.distance);}
  function ghostValid(raw,key){if(typeof key!=='string'||key.length>20000||!raw||raw.key!==key||!Array.isArray(raw.samples)||raw.samples.length<2||raw.samples.length>6001)return false;let last=-1;for(const s of raw.samples){if(!Array.isArray(s)||s.length!==5||!s.every(Number.isFinite)||s[0]<0||s[0]<=last||s[0]>900||Math.abs(s[1])>7100||Math.abs(s[2])>2000||Math.abs(s[3])>7100||Math.abs(s[4])>10000)return false;last=s[0];}return true;}
  function ghostPose(samples,t){if(!samples?.length||t<samples[0][0]||t>samples.at(-1)[0])return null;let lo=0,hi=samples.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(samples[m][0]<t)lo=m;else hi=m;}const a=samples[lo],b=samples[hi],u=clamp((t-a[0])/Math.max(.001,b[0]-a[0]),0,1),yaw=Math.atan2(Math.sin(b[4]-a[4]),Math.cos(b[4]-a[4]));return {x:a[1]+(b[1]-a[1])*u,y:a[2]+(b[2]-a[2])*u,z:a[3]+(b[3]-a[3])*u,yaw:a[4]+yaw*u};}
  const navigationArrow=angle=>Math.abs(angle)<.4?'↑':Math.abs(angle)>2.4?'↶':angle>0?'↱':'↰';
- root.CAREER_CORE={chapters,characters,events,jobs,lessons,scenes,objective,availableJobs,deadline,timeLeft,normalize,unlocked,next,chapterComplete,reputation,medal,award,conversation,driftState,stepDrift,bankDrift,driftZones,ghostValid,ghostPose,navigationArrow};
+ root.CAREER_CORE={chapters,characters,events,jobs,lessons,scenes,objective,availableJobs,deadline,timeLeft,normalize,unlocked,next,chapterComplete,reputation,medal,award,conversation,driftRules,driftState,stepDrift,bankDrift,driftZones,ghostValid,ghostPose,navigationArrow};
 })(typeof window==='object'?window:globalThis);
