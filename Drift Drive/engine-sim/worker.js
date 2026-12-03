@@ -20,7 +20,9 @@ function state(slot,value){
 }
 function setActive(slots){
   const next=new Set(slots.filter(s=>s===0||s===1));
-  for(const slot of active)if(!next.has(slot))core._dd_destroy(slot);
+  for(const slot of active)if(!next.has(slot)){
+    core._dd_destroy(slot);states[slot]=null;Object.assign(limiterEdges[slot],{serial:0,pending:0,hold:0,gap:0});lastSamples[slot]=0;fades[slot]=256;
+  }
   for(const slot of next)if(!active.has(slot)){
     core._dd_init(slot);voices[slot]=0;core._dd_quality(slot,quality);active.add(slot);state(slot,states[slot]||{rpm:950,throttle:0,load:0,boost:0,cut:false});
     // Prime intake/fuel and exhaust pressure before the first audible block.

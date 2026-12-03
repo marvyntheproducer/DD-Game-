@@ -27,6 +27,8 @@ jobs:
           EMXX="$PWD/.engine-build/emsdk/upstream/emscripten/em++" npm run engine:build
           git diff --exit-code -- "Drift Drive/engine-sim/core.js" "Drift Drive/engine-sim/core.wasm" tools/engine-runtime/build-manifest.json
       - run: npm run desktop:prepare
+      - name: Verify live audio in offline Electron
+        run: npm run desktop:smoke
       - run: npm test
       - name: Qualify hardware tiers and matched-tune rivals
         run: npm run workshop:benchmark -- --out=workshop-ci.json
@@ -48,8 +50,6 @@ jobs:
           path: rival-ci.json
           if-no-files-found: ignore
           retention-days: 30
-      - name: Verify live audio in offline Electron
-        run: npm run desktop:smoke
   chapter:
     runs-on: ubuntu-latest
     timeout-minutes: 15
