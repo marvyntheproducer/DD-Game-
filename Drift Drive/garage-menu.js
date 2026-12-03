@@ -1,7 +1,7 @@
 // Garage presentation only. Physics, owned parts and saves stay with their cores.
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const icons={cars:'<path d="m3 12 2-6h14l2 6M3 12h18v7h-3v-2H6v2H3zm3 1h2m8 0h2M6 6l2-3h8l2 3"/>',setups:'<path d="M8 2 3 22m13-20 5 20M12 3v4m0 3v4m0 3v4"/>',upgrades:'<path d="M7 7h10v3h4v8h-4v3H7v-3H3v-8h4zm3 0V3h4v4M1 11v6"/>',customize:'<path d="m15 3 6 6-10 10-8 2 2-8zM13 5l6 6M5 14l5 5"/>',advanced:'<path d="M5 3v18M12 3v18M19 3v18M2 7h6m1 10h6m1-6h6"/>'};
-const icon=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';
+const art={cars:1,setups:0,upgrades:6,customize:7,advanced:6};
+const icon=name=>'<i class="drive-art art-'+(art[name]??1)+'" aria-hidden="true"></i>';
 export const GARAGE_PAGES=['overview','cars','setups','upgrades','customize','advanced','race'];
 export function garageMarkup(s,page='overview',appearance='paint'){
  const car=s.car,build=s.build,e=escape,button=(id,label,small)=>'<button type="button" id="garage-nav-'+id+'" data-garage-page="'+id+'" aria-pressed="'+(page===id)+'">'+icon(id)+'<span>'+label+'<small>'+small+'</small></span></button>';

@@ -1,3 +1,7 @@
+## V6.9.1 · Drift flow
+
+More generous drift points, twice-as-fast multiplier steps, high-angle/360 recovery, optional free-roam scoring, automatic race return, and generated anime navigation artwork. Event targets and progression are preserved. [Details and scoring comparison](docs/DRIFT_FLOW.md).
+
 # V6.9.0 — An evolving world and your soundtrack
 
 Time and weather now change automatically: a 30-minute driving day, gradual
