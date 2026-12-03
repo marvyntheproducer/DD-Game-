@@ -22,3 +22,7 @@ test('names are escaped and racing stays a separate destination from setup and t
  assert.match(garageMarkup({...snapshot,car:{...snapshot.car,name:'<script>alert(1)</script>'}},'cars'),/&lt;script&gt;/);assert.match(garageMarkup(snapshot,'cars'),/Driver &lt;1&gt;/);
  const html=garageMarkup({...snapshot,quick:true,routeName:'Aoi & coast'},'race');assert.match(html,/Aoi &amp; coast/);assert.match(html,/>RACE<\/span>/);assert.match(html,/data-garage-page="race"/);
 });
+
+test('the drive-in garage exits to the road and hides car swapping; crew livery is earned',()=>{
+ const html=garageMarkup({...snapshot,world:true,crewLivery:true},'customize');assert.match(html,/EXIT/);assert.doesNotMatch(html,/data-garage-page="cars"/);assert.match(html,/data-crew-livery/);assert.doesNotMatch(garageMarkup(snapshot,'customize'),/data-crew-livery/);
+});

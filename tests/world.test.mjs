@@ -858,14 +858,8 @@ test('V6.2 pro rival completes career, Quick Race, multi-lap and high-power drif
  Object.assign(g.P,saved);context.performance=perf;g.setStarted(false);
 });
 
-test('V6.1 career map exposes all five starts with distinct selectable markers and lock states',()=>{
- g.endRace();g.setSplit(false);g.setStarted(true);const saved=g.soloCareer.progress;g.soloCareer.progress=g.CC.normalize({});
- const T=(x,z)=>[(x+7000)/14000*700,(z+7000)/14000*700],markers=g.careerMapMarkers(700,T);
- assert.equal(markers.length,5);assert.equal(markers.filter(m=>m.state==='ready').length,1);assert.equal(new Set(markers.map(m=>m.x+','+m.y)).size,5);
- for(const m of markers)assert.equal(g.careerMapHit(m.x,m.y,700,T).event.id,m.event.id);
- g.openMap(false);g.renderCareerMapInfo('long-way-home');let html=context.document.getElementById('career-map-info').innerHTML;assert.match(html,/GPS TO EVENT START/);assert.match(html,/press F/);assert.match(html,/below 11/);assert.doesNotMatch(html,/<button[^>]*disabled/);
- g.renderCareerMapInfo('the-invitation');html=context.document.getElementById('career-map-info').innerHTML;assert.match(html,/Complete the previous/);assert.match(html,/<button[^>]*disabled/);
- g.closeMap();g.setSplit(true);assert.equal(g.careerMapMarkers(700,T).length,0);g.setSplit(false);g.soloCareer.progress=saved;g.setStarted(false);
+test('career GPS exposes one active contact and the garage, without a list of upcoming races',()=>{
+ g.endRace();g.setSplit(false);g.setStarted(true);const saved=g.soloCareer.progress;g.soloCareer.progress=g.CC.normalize();g.soloCareer.progress.started=true;g.syncStoryNav();const T=(x,z)=>[(x+7000)/14000*700,(z+7000)/14000*700],markers=g.careerMapMarkers(700,T);assert.equal(markers.length,1);assert.equal(markers[0].event.name,'Aki');assert.equal(g.careerMapHit(markers[0].x,markers[0].y,700,T).event.id,'long-way-home');g.renderCareerMapInfo();const html=context.document.getElementById('career-map-info').innerHTML;assert.match(html,/Garage/);assert.doesNotMatch(html,/The Invitation|Finding the Balance|map-career-event/);g.setSplit(true);assert.equal(g.careerMapMarkers(700,T).length,0);g.setSplit(false);g.soloCareer.progress=saved;g.soloCareer.nav=null;g.setStarted(false);
 });
 
 test('V6.1 menu separates home, setup, garage and settings while keeping all driving modes',()=>{

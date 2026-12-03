@@ -1,3 +1,30 @@
+# V6.8.0 — Follow the road
+
+Chapter 1 now unfolds through world contacts and a drive-in Valley Works garage.
+Follow the gold road GPS to meet Aki and Hana; their portrait dialogue teaches
+Street and Drift through real garage selections. Nine road events and three
+workshop lessons replace the five-event chapter flow. Only the next contact is
+shown. The event board instead offers rotating, XP-unlocked optional local jobs.
+Later chapters and the roughly three-hour full campaign remain future work.
+
+Time trials now have enforced deadlines, a visible clock and an audible final-ten
+countdown. Pause freezes the clock. Drift events require 12,000 / 24,000 points;
+a live combo follows the car, with the total at the top and large feedback text.
+Flat icon menus reduce repeated instructions and framed cards. The world garage
+retains your position and supports live customization; either split-screen driver
+can park there and enter with F. Advanced tuning stays separate from setups.
+
+The live Engine Simulator follows physical ignition cuts and RPM recovery at
+redline instead of sustaining one high note. Its audio worker preserves short
+limiter events through buffering. Backfire and BOV remain; the qualified rival's
+physics, matched engine power and camera behavior are preserved.
+
+First clears award 1,225 permanent Driver XP; unlocked parts are free to fit.
+Valid V6.7 chapter results, owned hardware and earned XP migrate safely.
+See [behavior, controls and validation](docs/story/WORLD_CAREER.md).
+
+The following sections describe earlier releases.
+
 # V6.7.0 — First Keys, Chapter 1
 
 A new story begins with your first Silvia and a room above Valley Works. Meet Aki,

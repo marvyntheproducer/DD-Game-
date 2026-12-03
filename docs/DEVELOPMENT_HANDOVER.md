@@ -1,3 +1,41 @@
+# Current handover — V6.8.0 / 3 December 2026
+
+Read [World Career](story/WORLD_CAREER.md) for current behavior. V6.7 notes below
+are historical: nine road events, three garage lessons and six optional local
+jobs supersede the old five-event/list-based flow. Later chapters and the full
+three-hour campaign have not shipped. Chapter first clears now total 1,225
+permanent XP. XP is never spent. Preserve legitimate migrated completions,
+historical lower drift scores, parts and earned XP.
+
+Canonical new modules: `Drift Drive/drive-overlay.js`, `rev-limiter.js`,
+`ui/drive.css`; expanded story data in `career-core.js`. World garage, contact GPS,
+shared pause clock, enforced race deadlines and HUD projection live in index.html.
+The existing workshop/showroom is reused, including the single renderer. Always
+run `npm run game:bundle` after bundled-module edits. Do not manually edit the
+bundled copies in HTML.
+
+The player's rev limiter uses physical ignition cuts with hysteresis. Audio
+worker edge serials prevent cuts disappearing between state snapshots / buffered
+PCM. The actual live simulator remains the only engine source; backfire/BOV stay
+intact. No C++ / WASM core change. Preserve the AI-specific original limiter and
+`updateRivalCruiseShift`: these protect previously qualified matched-power pace.
+
+Desktop CI now drives all 15 current chapter/job routes in Street/Drift at tiers
+0/1, checks time deadlines, and gates all three native installers. Historical
+1,624 map cases and 60 composed races retain fixtures and prior thresholds.
+New node tests include actual world lessons, pause/deadline failures, saved
+progression and both split-screen garage entrants. Electron smoke also holds
+physical throttle+clutch until several real limiter cycles occur; allow its
+bounded wall-time wait on software renderers instead of changing driving physics.
+It also checks live audio for both players and all three voices.
+
+Check native artifacts against the exact PR head before sharing downloads.
+Leave merging to Marvyn. Headless tests do not prove FPS on his Mac, physical
+controller compatibility or human drift-score difficulty. Review score feel on
+the actual hardware after installing.
+
+---
+
 # Current handover — V6.7.0 / 2 December 2026
 
 This release is Chapter 1 only, by Marvyn's explicit choice. Do not imply that

@@ -1,5 +1,7 @@
 # First Keys — Chapter 1 / V6.7.0
 
+> Historical release notes. Current chapter flow, targets and controls are documented in [V6.8 World Career](WORLD_CAREER.md).
+
 ## Scope and story
 
 You arrive in rural Japan with a second-hand Silvia. Aki offers a room above
