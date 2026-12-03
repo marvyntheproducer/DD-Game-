@@ -1,3 +1,19 @@
+# V6.9.0 — An evolving world and your soundtrack
+
+Time and weather now change automatically: a 30-minute driving day, gradual
+sunsets/nights/dawn, and smooth clear/overcast/rain transitions. The old weather
+selectors and hub radio are removed. Open the compact music player with **I**
+(or controller D-pad Down): previous, pause/play, next, seeking and volume.
+Driving and race time pause safely while you use it; music keeps playing.
+
+Seven supplied songs replace every procedural station: five eligible driving
+tracks and four race tracks, including two shared songs. Mixes switch with races
+and remember their positions; manual pause is preserved. Original local MP3s
+stream one at a time, with no full-playlist decode or online service.
+See [controls, playlists, world behavior and validation](docs/SOUNDTRACK_ATMOSPHERE.md).
+
+The following sections describe earlier releases.
+
 # V6.8.0 — Follow the road
 
 Chapter 1 now unfolds through world contacts and a drive-in Valley Works garage.
@@ -276,8 +292,8 @@ body visually and preserves tyre/contact physics. Exhaust character filters
 the existing engine bank rather than claiming to be a new recording.
 
 Radio music is original procedural synthesis, embedded for direct-file playback.
-See `Drift Drive/audio/radio/CREDITS.md` and its reproducible manifest.
-Regeneration uses `tools/generate-cruise-radio.py` with NumPy and FFmpeg.
+Those stations were retired in V6.9; see `Drift Drive/audio/music/CREDITS.md`.
+V6.9 uses the supplied originals and their recorded SHA-256 hashes.
 Night/rain use bounded particle pools, no rain physics and no headlight shadows.
 The existing automatic graphics and traffic fallbacks remain active.
 

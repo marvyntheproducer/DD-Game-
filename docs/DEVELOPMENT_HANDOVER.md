@@ -1,3 +1,29 @@
+# Current handover — V6.9.0 / 3 December 2026
+
+Read [Soundtrack and automatic atmosphere](SOUNDTRACK_ATMOSPHERE.md). Canonical new
+modules are `world-atmosphere.js`, `music-player.js`, `soundtrack.js`, `ui/music.css`.
+No player weather/time selection remains. One native media element streams the
+seven original supplied MP3s; never decode/cache the whole playlist. The old
+procedural station assets, script and generator are removed. Native byte ranges
+in `desktop/assets.cjs` must keep seeking bounded and CSP/offline rules intact.
+
+I / controller D-pad Down opens the small player. It freezes driving and the
+actual race clock via the shared pause reasons while music continues. Preserve
+manual pause across context/overlay changes, shared-track continuity, independent
+mix positions and proper shutdown/visibility behavior. Atmosphere runs only while
+driving; never advance it through a long background/garage interval. Rendering
+uses the existing sky/rain buffers, no environment rebake and unchanged grip.
+
+Engine Simulator, redline ignition/cut recovery, recycled-slot reset, backfire,
+BOV, qualified rival physics, cameras and approved car models stay intact.
+Run `npm run game:bundle` after canonical bundled-module edits. Keep historical
+AI qualification fixtures and thresholds. Only Chapter 1 currently ships.
+
+Verify final-source tests and packaged Mac Intel / ARM64 / Windows apps before
+sharing matching artifacts. Leave merging to Marvyn. Earlier handovers follow.
+
+---
+
 # Current handover — V6.8.0 / 3 December 2026
 
 Read [World Career](story/WORLD_CAREER.md) for current behavior. V6.7 notes below

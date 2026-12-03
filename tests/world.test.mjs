@@ -425,20 +425,12 @@ test('exploration saves distance and unlocks a banner without changing car perfo
   g.setStarted(true);g.closeCruisePanel();g.cruiseProgress.visited={};g.cruiseProgress.distance=0;assert.equal(g.normalizedBuild({decal:'postcard'}).decal,'works');
   for(const id of ['store','fuel','seaside'])g.visitCruiseSite(id);assert.equal(g.normalizedBuild({decal:'postcard'}).decal,'postcard');const c=g.cars[0];c.vwx=10;c.vwz=0;g.updateCruiseLife(1);assert.equal(g.cruiseProgress.distance,10);g.saveCruiseProgress();assert.equal(JSON.parse(context.localStorage.getItem('dd-progress-v4')).distance,10);g.setStarted(false);
 });
-test('radio stations use original embedded audio, release old sources and keep independent volumes',async()=>{
-  g.setStarted(true);g.closeCruisePanel();const originalFetch=context.fetch;context.fetch=async()=>{throw new Error('Radio must not fetch external media');};
-  assert.equal(await g.setRadioStation('lofi'),true);const first=g.radio.source;assert.equal(await g.setRadioStation('ambient'),true);assert.equal(first.stopped,true);assert.equal(first.connections.length,0);
-  await Promise.all([g.setRadioStation('jazz'),g.setRadioStation('lofi')]);assert.equal(g.radio.station,'lofi');assert.ok(g.radio.source);assert.ok(g.radio.buffers.size<=3);
-  g.P.engineVolume=.3;g.P.musicVolume=.5;g.updateCruiseAudio();assert.equal(g.radio.gain.gain.value,.5);assert.equal(await g.setRadioStation('missing'),false);assert.equal(g.radio.source,null);
-  const manifest=JSON.parse(fs.readFileSync(new URL('../Drift Drive/audio/radio/manifest.json',import.meta.url),'utf8'));assert.equal(manifest.length,3);
-  for(const item of manifest){const bytes=fs.readFileSync(new URL('../Drift Drive/audio/radio/'+item.file,import.meta.url));assert.equal(bytes.toString('ascii',0,4),'OggS');assert.equal(createHash('sha256').update(bytes).digest('hex'),item.sha256);assert.ok(item.seconds>50);}
-  await g.setRadioStation('off');context.fetch=originalFetch;g.P.engineVolume=.8;g.P.musicVolume=.2;g.setStarted(false);
+test('streamed soundtrack follows race context, pauses independently and never uses the retired station bank',async()=>{
+ g.setStarted(true);g.closeCruisePanel();g.endRace();g.soundtrack.setPaused(false);g.syncSoundtrack();assert.equal(g.soundtrack.snapshot().mode,'drive');assert.ok(g.soundtrack.snapshot().track.contexts.includes('drive'));assert.equal(g.soundtrack.media.paused,false);
+ g.presetCourse('coast');g.startRace();assert.equal(g.soundtrack.snapshot().mode,'race');assert.ok(g.soundtrack.snapshot().track.contexts.includes('race'));g.soundtrack.setPaused(true);g.endRace();assert.equal(g.soundtrack.snapshot().mode,'drive');assert.equal(g.soundtrack.media.paused,true);g.soundtrack.setPaused(false);g.openMainMenu();assert.equal(g.soundtrack.media.paused,true);g.startMode(false);assert.equal(g.soundtrack.media.paused,false);g.openMainMenu();
 });
-test('personal music is local, revokes replaced object URLs and pauses with the menu',async()=>{
-  const urls=[],revoked=[];context.URL={createObjectURL:file=>{const url='blob:local-'+urls.length;urls.push(url);return url;},revokeObjectURL:url=>revoked.push(url)};
-  context.Audio=class{constructor(url){this.src=url;this.paused=true;}play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}};
-  g.setStarted(true);assert.equal(g.importPersonalMusic({name:'not-a-song.txt',type:'text/plain'}),false);assert.equal(g.importPersonalMusic({name:'My cruise.mp3',type:'audio/mpeg'}),true);await Promise.resolve();assert.equal(g.radio.station,'personal');assert.equal(g.radio.personal.paused,false);
-  g.openMainMenu();assert.equal(g.radio.personal.paused,true);g.startMode(false);assert.equal(g.radio.personal.paused,false);assert.equal(g.importPersonalMusic({name:'Another song.ogg',type:'audio/ogg'}),true);assert.deepEqual(revoked,['blob:local-0']);await g.setRadioStation('off');g.radio.personal=null;g.radio.personalURL=null;g.setStarted(false);
+test('the small music overlay pauses driving and the actual race clock, while music can keep playing',()=>{
+ g.setStarted(true);g.soundtrack.setPaused(false);g.presetCourse('coast');g.startRace();g.race.state='run';g.race.tStart=context.performance.now()-1000;assert.equal(g.openMusicPlayer(),true);assert.equal(g.musicPopup.active,true);assert.ok(g.runPause.reasons.has('music'));assert.equal(g.soundtrack.media.paused,false);const at=g.cars[0].x;g.frame();assert.equal(g.cars[0].x,at);assert.equal(g.controllerPanel(),g.musicUI.root);g.controllerBack();assert.equal(g.musicPopup.active,false);assert.equal(g.runPause.reasons.has('music'),false);g.endRace();g.openMainMenu();
 });
 test('photo mode freezes physics, traffic, challenge progress and mileage while orbiting and exporting',()=>{
   g.setStarted(true);g.closeCruisePanel();g.startCruiseChallenge('coast');const c=g.cars[0];c.vwx=20;const state={x:c.x,z:c.z,distance:g.cruiseProgress.distance,next:g.cruiseChallenge.next,traffic:g.traffic.aiSteps};
@@ -553,11 +545,8 @@ test('live engine receives player RPM, boost and ignition cuts with no sample pl
   for(const slot of [0,1]){const sent=messages.filter(m=>m.slot===slot);assert.ok(sent.length>0);assert.ok(sent.every(m=>Number.isFinite(m.state.rpm)&&m.state.boost>0));assert.equal(sent.at(-1).state.cut,slot===1);}
   g.setLiveEngine(null);g.setSplit(false);g.setStarted(false);
 });
-test('V5 radio starts on first mode entry and respects an explicit Off choice on resume',async()=>{
-  g.openMainMenu();await g.setRadioStation('off');g.radio.autoStarted=false;g.radio.userSelected=false;g.startMode(false);
-  await Promise.resolve();await Promise.resolve();await Promise.resolve();assert.equal(g.radio.station,'lofi');assert.equal(g.radio.autoStarted,true);
-  await g.setRadioStation('off');g.openMainMenu();g.startMode(false);assert.equal(g.radio.station,'off');
-  g.radio.autoStarted=false;g.startMode(false);assert.equal(g.radio.station,'off');g.openMainMenu();
+test('soundtrack starts with driving and respects user pause across mode resumes',()=>{
+ g.openMainMenu();g.soundtrack.setPaused(false);g.startMode(false);assert.equal(g.soundtrack.media.paused,false);g.soundtrack.setPaused(true);g.openMainMenu();g.startMode(false);assert.equal(g.soundtrack.media.paused,true);g.openMainMenu();g.soundtrack.setPaused(false);
 });
 
 test('camera code is exactly the original V4 implementation',()=>{

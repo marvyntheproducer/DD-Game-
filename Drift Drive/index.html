@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drift Drive V6.8.0 — After Hours</title>
+<title>Drift Drive V6.9.0 — After Hours</title>
 <style>
 .workshop-upgrades{margin:14px 0;padding:12px;background:#142534;border:1px solid #668475;border-radius:9px;font:12px/1.5 system-ui}.upgrade-balance strong,.upgrade-balance small,.upgrade-part small{display:block}.upgrade-balance strong{color:#f1d396}.upgrade-balance small,.upgrade-part small{color:#b4c9c4}.upgrade-tabs,.upgrade-tiers{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}.workshop-upgrades button{padding:7px 9px;border:1px solid #68817c;background:#243e49;color:#e8efdc;border-radius:5px;cursor:pointer}.workshop-upgrades button[aria-pressed=true]{border-color:#f1d396;background:#39594d}.workshop-upgrades button:disabled{opacity:.45;cursor:default}.upgrade-part{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #38505a;padding:8px 0}.workshop-upgrades h4{margin:10px 0 4px;color:#f1d396}.upgrade-preview{color:#bde9d1}.workshop-upgrades p{margin:7px 0}.workshop-upgrades [role=alert]{color:#ffd09c}#tune .workshop-upgrades button{width:auto;margin:0;padding:7px 9px;border:1px solid #68817c;background:#243e49}#tune .workshop-upgrades button[aria-pressed=true]{border-color:#f1d396;background:#39594d}#tune .workshop-upgrades>button{width:100%;margin-top:7px}#tune .upgrade-tabs,#tune .upgrade-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#tune .upgrade-part button{flex:0 0 112px;font-size:11px}
 
@@ -58,11 +58,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:syste
 @media(max-width:700px){#overlay{padding:24px!important}#menu-hero{right:0;top:20%;width:44vw}#overlay .mode-grid{width:48vw}#overlay .arcade-mode{padding:10px 8px!important;font-size:17px}#menu-hero .career-count{font-size:9px;letter-spacing:0}#lobby .lobby-grid{grid-template-columns:1fr!important}#overlay .arcade-kicker{letter-spacing:1px}}
 </style>
 <style>#bigmap{z-index:40!important;top:40%!important}#bpanel{z-index:41}#maptoolbar{z-index:42;max-height:27vh!important} @media(max-height:760px){#overlay{justify-content:flex-start!important;padding:24px 40px!important}#overlay .arcade-logo{font-size:48px!important}#overlay .arcade-mode{padding:9px 16px!important}} #career-map-info{flex-basis:100%;background:#101a17ed;border-top:1px solid #89985c;padding:10px 14px;font:12px/1.4 system-ui;color:#e6e9d8;text-align:left}#career-map-info label{display:inline-flex;gap:8px;margin:8px 16px}#career-map-info p{margin:5px 0}.map-legend{color:#bbc3a2;font:10px monospace;margin-left:12px}#maptoolbar{flex-wrap:wrap;max-height:35vh;overflow:auto}#maptoolbar select{max-width:60vw}</style><link rel="stylesheet" href="./ui/garage.css"><link rel="stylesheet" href="./ui/workshop.css"><link rel="stylesheet" href="./ui/drive.css">
+<link rel="stylesheet" href="./ui/music.css">
 </head>
 <body>
 <div id="overlay" role="dialog" aria-label="Drift Drive main menu">
 <div id="loading-cinema" aria-hidden="true"><video id="loading-film" autoplay loop muted playsinline preload="auto" poster="./ui/s14-drift-poster.webp"><source src="./ui/s14-drift-loop.webm" type="video/webm"></video><div class="cinema-haze haze-one"></div><div class="cinema-haze haze-two"></div><div class="cinema-vignette"></div></div>
-<div class="arcade-kicker">JDM NIGHTS / AFTER HOURS / V6.8.0</div><div class="arcade-logo">DRIFT <span>DRIVE</span></div><div class="arcade-tag">山道 — THE ROAD IS YOURS</div>
+<div class="arcade-kicker">JDM NIGHTS / AFTER HOURS / V6.9.0</div><div class="arcade-logo">DRIFT <span>DRIVE</span></div><div class="arcade-tag">山道 — THE ROAD IS YOURS</div>
 <div id="ovtext">WAKING THE VALLEY</div><small id="ovsub">Preparing your drive</small>
 <section id="load-panel" aria-label="Loading the game"><div class="load-road" aria-hidden="true"><i></i></div><div id="load-track" role="progressbar" aria-label="World preparation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="load-fill"></div></div><div class="load-meta"><span id="load-stage">WORLD PREPARATION</span><span id="load-percent">0%</span></div><p id="load-tip">Career: find a gold event on the map, drive to its start, stop and press F.</p><button id="load-retry" hidden>RETRY STARTUP</button></section>
 <div id="menu-controls"><div class="mode-grid">
@@ -7740,7 +7741,7 @@ window.addEventListener('unhandledrejection',event=>window.reportStartupError(ev
 <script src="upgrade-core.js"></script>
 <script src="rival-core.js"></script>
 <script src="sounds.js"></script>
-<script src="cruise-radio.js"></script>
+<script src="soundtrack.js"></script>
 <script src="jdm-audio.js"></script>
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
@@ -8240,12 +8241,12 @@ function createStoryDialogue({document:doc,events,characters,onPause,onResume}){
 }
 
 // Flat driving UI. DOM text is updated only when it changes; no extra WebGL pass.
-const driveIcons={resume:'M8 5v14l11-7z',pause:'M8 5v14M16 5v14',map:'m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16',garage:'m3 10 9-7 9 7v11H3zm4 11V11h10v10M7 15h10',jobs:'M5 4h14v17H5zm4-2h6v4H9zm0 9h6m-6 5h6',story:'M5 3h14v18H5zm4 5h6m-6 5h6m-6 5h3',help:'M9 8a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 4v1M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20',exit:'M9 3H3v18h6m5-15 6 6-6 6M7 12h13',retry:'M4 10a8 8 0 1 1 1 8M4 3v7h7',time:'M9 2h6m-3 0v3m0 3v5l3 2M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16',drift:'m4 11 3-5h10l3 5v7H4zm0 2h16M7 18v3m10-3v3M2 5l3-2m14 0 3 2M1 20l2 2m18-2 2 2',street:'M8 2 4 22m12-20 4 20M12 3v4m0 3v4m0 3v4',flag:'M5 22V3m0 0c5-5 9 5 15 0v10c-6 5-10-5-15 0',check:'m4 12 5 5L21 5',route:'M4 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4m0-4V9a4 4 0 0 1 4-4h8m0-3 4 3-4 3',parts:'M8 4h8v4h5v10h-5v3H7v-3H3V8h5zm3 0V1h3v3',paint:'m4 19 2-5L17 3l4 4-11 11zm2-5 4 4',tune:'M5 3v18M12 3v18M19 3v18M2 8h6m1 8h6m1-5h6'};
+const driveIcons={music:'M9 18V5l11-2v13m-11-5 11-2M9 18a3 3 0 1 1-3-3c2 0 3 1 3 3m11-2a3 3 0 1 1-3-3c2 0 3 1 3 3',resume:'M8 5v14l11-7z',pause:'M8 5v14M16 5v14',map:'m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16',garage:'m3 10 9-7 9 7v11H3zm4 11V11h10v10M7 15h10',jobs:'M5 4h14v17H5zm4-2h6v4H9zm0 9h6m-6 5h6',story:'M5 3h14v18H5zm4 5h6m-6 5h6m-6 5h3',help:'M9 8a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 4v1M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20',exit:'M9 3H3v18h6m5-15 6 6-6 6M7 12h13',retry:'M4 10a8 8 0 1 1 1 8M4 3v7h7',time:'M9 2h6m-3 0v3m0 3v5l3 2M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16',drift:'m4 11 3-5h10l3 5v7H4zm0 2h16M7 18v3m10-3v3M2 5l3-2m14 0 3 2M1 20l2 2m18-2 2 2',street:'M8 2 4 22m12-20 4 20M12 3v4m0 3v4m0 3v4',flag:'M5 22V3m0 0c5-5 9 5 15 0v10c-6 5-10-5-15 0',check:'m4 12 5 5L21 5',route:'M4 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4m0-4V9a4 4 0 0 1 4-4h8m0-3 4 3-4 3',parts:'M8 4h8v4h5v10h-5v3H7v-3H3V8h5zm3 0V1h3v3',paint:'m4 19 2-5L17 3l4 4-11 11zm2-5 4 4',tune:'M5 3v18M12 3v18M19 3v18M2 8h6m1 8h6m1-5h6'};
 function driveIcon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(driveIcons[name]||driveIcons.flag)+'"/></svg>';}
 function createDriveOverlay({document:doc,onAction}){
  const add=(id,cls,html)=>{const e=doc.createElement('section');e.id=id;e.className=cls;e.innerHTML=html;e.style.display='none';doc.body.appendChild(e);return e;};
  const button=(action,label,icon=action)=>'<button id="drive-'+action+'" data-drive="'+action+'" title="'+label+'" aria-label="'+label+'">'+driveIcon(icon)+'<span>'+label+'</span></button>';
- const pause=add('drive-pause','flat-modal','<div class="pause-rail"><small>DD / AFTER HOURS</small><h1>PAUSED</h1><nav aria-label="Pause">'+button('resume','Resume')+button('story','Follow story')+button('map','Map')+button('garage','Garage')+button('jobs','Events')+button('help','Guide')+button('exit','Main menu')+'</nav></div>');pause.setAttribute('role','dialog');pause.setAttribute('aria-modal','true');pause.setAttribute('aria-label','Pause menu');
+ const pause=add('drive-pause','flat-modal','<div class="pause-rail"><small>DD / AFTER HOURS</small><h1>PAUSED</h1><nav aria-label="Pause">'+button('resume','Resume')+button('story','Follow story')+button('map','Map')+button('garage','Garage')+button('jobs','Events')+button('music','Music')+button('help','Guide')+button('exit','Main menu')+'</nav></div>');pause.setAttribute('role','dialog');pause.setAttribute('aria-modal','true');pause.setAttribute('aria-label','Pause menu');
  const result=add('drive-result','flat-result','<small id="run-result-kind"></small><h1 id="run-result-title"></h1><p id="run-result-score"></p><nav>'+button('retry','Retry')+button('continue','Continue','route')+'</nav>');result.setAttribute('aria-live','polite');
  const timer=add('run-clock','run-clock','<small>TIME LEFT</small><strong id="run-time-left"></strong><i id="run-pressure"></i>');timer.setAttribute('role','timer');
  const drift=[];for(let i=0;i<2;i++)drift.push(add('drift-layer-'+i,'drift-layer','<div class="drift-total"><small>DRIFT SCORE</small><strong id="drift-total-'+i+'"></strong><span id="drift-goal-'+i+'"></span><div class="drift-progress"><i id="drift-bar-'+i+'"></i></div></div><div id="drift-combo-'+i+'" class="drift-combo"><strong id="drift-live-'+i+'"></strong><span id="drift-mult-'+i+'"></span></div><div id="drift-status-'+i+'" class="drift-status"></div>'));
@@ -8267,6 +8268,54 @@ function updateRevLimiter(car,rpm,redline,dt){
  else if(rpm>=redline){car.revCut=true;car.revHold=.045;car.revSerial=(car.revSerial||0)+1;car.limiterPulse=true;}
  if(car.revCut)car.cutT=Math.max(car.cutT||0,dt*2);
  return car.revCut?0:1;
+}
+
+// Bounded, saved world clock. Driving time only; no timers or graphics allocation.
+function createWorldAtmosphere(raw={},seed=0x5a14d3){
+ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),finite=(n,f)=>Number.isFinite(n)?n:f;
+ const valid=raw?.version===1;
+ const s={version:1,phase:valid?clamp(finite(raw.phase,.32),0,1):.32,seed:valid?(finite(raw.seed,seed)>>>0)||seed:seed>>>0,weather:valid&&['clear','overcast','rain'].includes(raw.weather)?raw.weather:'clear',remaining:valid?clamp(finite(raw.remaining,300),1,480):300,wet:valid?clamp(finite(raw.wet,0),0,1):0,cloud:valid?clamp(finite(raw.cloud,0),0,1):0};
+ const random=()=>{let x=s.seed;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0;return s.seed/4294967296;};
+ function step(dt){if(!Number.isFinite(dt)||dt<=0)return sample();dt=Math.min(dt,5);s.phase=(s.phase+dt/1800)%1;s.remaining-=dt;
+  if(s.remaining<=0){const r=random();s.weather=s.weather==='clear'?(r<.7?'overcast':'rain'):s.weather==='rain'?(r<.65?'overcast':'clear'):(r<.6?'rain':'clear');s.remaining=(s.weather==='rain'?180:240)+random()*(s.weather==='rain'?180:240);}
+  const cloud=s.weather==='clear'?0:s.weather==='overcast'?.55:1,wet=s.weather==='rain'?1:0,k=1-Math.exp(-dt/18);s.cloud+=(cloud-s.cloud)*k;s.wet+=(wet-s.wet)*k;return sample();
+ }
+ const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+ function sample(){const p=s.phase,night=p<.24?1-smooth(.13,.24,p):smooth(.68,.8,p),gold=(smooth(.58,.67,p)*(1-smooth(.7,.8,p)))+(smooth(.12,.18,p)*(1-smooth(.2,.27,p)))*.6;
+  return {phase:p,night,gold:clamp(gold,0,1),cloud:s.cloud,wet:s.wet,time:night>.7?'night':gold>.35?'sunset':'day',rain:s.wet>.05,weather:s.weather,sunY:Math.sin((p-.17)*Math.PI*2)*.72};
+ }
+ return {step,sample,save:()=>({...s})};
+}
+
+// One streamed media element, independent saved positions, no decoded-song cache.
+function createSoundtrack({tracks,media,onChange=()=>{},random=Math.random,paused=false}){
+ const modes=['drive','race'],orders=Object.fromEntries(modes.map(mode=>[mode,tracks.filter(t=>t.contexts.includes(mode)).map(t=>t.id)])),positions={drive:{id:null,time:0},race:{id:null,time:0}},failed=new Set();
+ for(const order of Object.values(orders))for(let i=order.length-1;i>0;i--){const j=Math.min(i,Math.floor(random()*(i+1)));[order[i],order[j]]=[order[j],order[i]];}
+ let mode='drive',current=null,userPaused=paused,blocked=true,serial=0,seeking=0,status='',disposed=false;
+ media.preload='metadata';media.loop=false;
+ const track=id=>tracks.find(t=>t.id===id),emit=()=>onChange(api.snapshot()),remember=()=>{if(current)positions[mode]={id:current.id,time:Number.isFinite(media.currentTime)?media.currentTime:0};};
+ async function play(){if(disposed||blocked||userPaused||!current)return;const id=serial;try{await media.play();if(id===serial){status='';emit();}}catch(e){if(id===serial&&e.name!=='AbortError'){status=e.name==='NotAllowedError'?'Press play to start':'Track could not play';emit();}}}
+ function load(id,time=0){const t=track(id);if(!t)return false;serial++;media.pause();current=t;seeking=Math.max(0,time);status='';media.src=t.src;media.load();positions[mode]={id,time:seeking};play();emit();return true;}
+ function advance(direction){if(disposed)return;remember();const list=orders[mode];if(!list.length)return;const start=list.indexOf(current?.id);for(let n=1;n<=list.length;n++){const id=list[(Math.max(0,start)+direction*n+list.length*2)%list.length];if(!failed.has(id)){load(id);return;}}status='Music unavailable · press play to retry';media.pause();emit();}
+ const handlers={loadedmetadata(){if(seeking){media.currentTime=Math.min(seeking,Math.max(0,(media.duration||Infinity)-.1));seeking=0;}emit();},timeupdate(){if(!seeking)remember();emit();},playing(){status='';emit();},pause:()=>emit(),ended(){advance(1);},error(){if(!media.error||!current)return;failed.add(current.id);advance(1);}};
+ const api={media,
+  setContext(value){if(!modes.includes(value)||value===mode)return;remember();const old=current;mode=value;if(old?.contexts.includes(mode)){positions[mode]={id:old.id,time:media.currentTime||0};emit();return;}const p=positions[mode];load(p.id||orders[mode][0],p.time);},
+  setBlocked(value){value=!!value;if(value===blocked)return;blocked=value;if(value)media.pause();else{if(!current)load(orders[mode][0]);else play();}emit();},
+  setPaused(value){userPaused=!!value;if(userPaused)media.pause();else{failed.clear();if(!current)load(orders[mode][0]);else play();}emit();},
+  toggle(){api.setPaused(!media.paused);},next:()=>advance(1),previous:()=>advance(-1),setVolume(v){const next=Math.max(0,Math.min(1,Number(v)||0));if(media.volume!==next)media.volume=next;},
+  seek(v){if(current&&Number.isFinite(media.duration)){media.currentTime=Math.max(0,Math.min(media.duration,Number(v)||0));remember();emit();}},
+  snapshot(){return {mode,track:current,paused:userPaused,blocked,playing:!media.paused,currentTime:media.currentTime||0,duration:Number.isFinite(media.duration)?media.duration:current?.seconds||0,index:orders[mode].indexOf(current?.id),count:orders[mode].length,status};},
+  dispose(){disposed=true;serial++;media.pause();for(const [name,fn]of Object.entries(handlers))media.removeEventListener(name,fn);media.removeAttribute('src');media.load();}
+ };
+ for(const [name,fn]of Object.entries(handlers))media.addEventListener(name,fn);return api;
+}
+function createMusicOverlay({document:doc,onAction,onSeek,onVolume,onVolumeSave}){
+ const paths={previous:'M6 5v14m14-14L9 12l11 7z',next:'M18 5v14M4 5l11 7-11 7z',play:'M8 4v16l12-8z',pause:'M8 5v14M16 5v14',close:'m6 6 12 12M6 18 18 6'};
+ const svg=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[name]+'"/></svg>';
+ const root=doc.createElement('section');root.id='music-player';root.style.display='none';root.setAttribute('role','dialog');root.setAttribute('aria-label','Music player');root.innerHTML='<header><span>DD / <b id="music-mode">DRIVE MIX</b></span><button data-music="close" aria-label="Close music player">'+svg('close')+'</button></header><div class="music-song"><div class="music-art" aria-hidden="true">♫</div><div><strong id="music-title">Your soundtrack</strong><small id="music-detail">Driving paused</small></div></div><div class="music-transport"><button data-music="previous" aria-label="Previous track">'+svg('previous')+'</button><button data-music="toggle" id="music-play" aria-label="Pause music">'+svg('pause')+'</button><button data-music="next" aria-label="Next track">'+svg('next')+'</button></div><input id="music-seek" aria-label="Track position" type="range" min="0" max="1" step=".1" value="0"><div class="music-time"><span id="music-elapsed">0:00</span><span id="music-duration">0:00</span></div><footer><label>Volume<input id="music-volume" aria-label="Music volume" type="range" min="0" max="1" step=".02"></label><small>I / ESC · RETURN TO ROAD</small></footer>';doc.body.appendChild(root);
+ root.addEventListener('click',e=>{const b=e.target.closest?.('[data-music]');if(b)onAction(b.dataset.music);});root.addEventListener('input',e=>{if(e.target.id==='music-seek')onSeek(Number(e.target.value));if(e.target.id==='music-volume')onVolume(Number(e.target.value));});root.addEventListener('change',e=>{if(e.target.id==='music-volume')onVolumeSave();});
+ const text=(id,value)=>{const el=doc.getElementById(id);if(el.textContent!==value)el.textContent=value;},time=n=>{const s=Math.floor(Math.max(0,n||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+ return {root,show(on){root.style.display=on?'block':'none';if(on)doc.getElementById('music-play')?.focus?.({preventScroll:true});},render(s,volume){if(root.style.display==='none')return;text('music-mode',s.mode==='race'?'RACE MIX':'DRIVE MIX');text('music-title',s.track?.title||'Your soundtrack');text('music-detail',s.status||((s.index+1)+' / '+s.count+' · DRIVING PAUSED'));text('music-elapsed',time(s.currentTime));text('music-duration',time(s.duration));const button=doc.getElementById('music-play');button.innerHTML=svg(s.paused||!s.playing?'play':'pause');button.setAttribute('aria-label',s.paused||!s.playing?'Play music':'Pause music');const seek=doc.getElementById('music-seek');seek.max=String(s.duration||1);if(doc.activeElement!==seek)seek.value=String(s.currentTime);const v=doc.getElementById('music-volume');if(doc.activeElement!==v)v.value=String(volume);}};
 }
 
 // END BUNDLED VEHICLE AUDIO MODULES
@@ -8429,7 +8478,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 const SUN=new THREE.Vector3(0.62,0.24,-0.75).normalize();
 function makeSky(){const s=new Sky();s.scale.setScalar(10000);const u=s.material.uniforms;
   u.turbidity.value=4.5;u.rayleigh.value=2.1;u.mieCoefficient.value=0.006;u.mieDirectionalG.value=0.86;u.sunPosition.value.copy(SUN);return s;}
-const worldSky=makeSky();scene.add(worldSky);
+const worldSky=makeSky();worldSky.material.uniforms.ddNight={value:0};worldSky.material.uniforms.ddNightColor={value:new THREE.Color(0x0b1525)};worldSky.material.fragmentShader='uniform float ddNight;\nuniform vec3 ddNightColor;\n'+worldSky.material.fragmentShader.replace('vec4( retColor, 1.0 )','vec4( mix(retColor, ddNightColor, ddNight), 1.0 )');scene.add(worldSky);
 const pmrem=new THREE.PMREMGenerator(renderer);
 const envScene=new THREE.Scene();envScene.add(makeSky());
 scene.environment=pmrem.fromScene(envScene).texture;
@@ -9341,8 +9390,8 @@ const CTRL=[{thr:['KeyW'],brk:['KeyS'],left:['KeyA'],right:['KeyD'],hb:['Space']
 const isDown=l=>l.some(k=>keys[k]);
 const tuneEl=document.getElementById('tune');let showHelp=true,helpOpen=false,helpPauseAt=0;
 const HELP_TOPICS={
- controller:`<h3>Connect & drive</h3><p>Connect a standard Xbox, PlayStation or compatible controller over USB or Bluetooth. Press a button to detect it, then release the controls. P1 and P2 stay assigned when another pad disconnects. A second pad controls P2 in split screen.</p><table><tr><th>Action</th><th>Xbox / PlayStation</th></tr><tr><td>Steer</td><td>Left stick</td></tr><tr><td>Accelerate / brake & reverse</td><td>RT / R2 · LT / L2</td></tr><tr><td>Handbrake / clutch</td><td>A / Cross · X / Square</td></tr><tr><td>Gear down / up</td><td>LB / L1 · RB / R1</td></tr><tr><td>Camera / recover car</td><td>B / Circle · Y / Triangle</td></tr><tr><td>Pause / return</td><td>Start / Options</td></tr><tr><td>Map</td><td>View / Share</td></tr><tr><td>Garage / contact · local events</td><td>D-pad Up / Down</td></tr><tr><td>Auto/manual / instructions</td><td>D-pad Left / Right</td></tr></table><h3>Menus & tuning</h3><p>D-pad or left stick moves focus. A / Cross selects; B / Circle goes back. Left/right changes selected lists and tuning sliders; on paint or smoke colour it cycles a palette. Release triggers and buttons before returning to driving. Driver-name typing and drawing custom race routes use keyboard/mouse.</p>`,
- drive:`<h3>Get moving</h3><table><tr><th>Action</th><th>Solo / Player 1</th><th>Player 2</th></tr><tr><td>Accelerate / brake / reverse</td><td>W / S</td><td>↑ / ↓</td></tr><tr><td>Steer</td><td>A / D</td><td>← / →</td></tr><tr><td>Handbrake</td><td>Space</td><td>Right Shift or Enter</td></tr><tr><td>Clutch</td><td>Left Shift</td><td>/</td></tr><tr><td>Shift down / up</td><td>Q / E</td><td>, / .</td></tr><tr><td>Reset / camera</td><td>R / C</td><td>Backslash / Apostrophe</td></tr></table><p>Solo also supports arrow keys. M switches automatic/manual gears. P guides you to the garage; Tab opens the map. Stop at the garage or a contact and press F. J opens local events; O opens solo photo mode. Esc pauses the game and its race clock.</p><p>In split screen, follow a moving car closely and smoothly for slipstreaming up to 60 metres back. It gradually targets up to 30 km/h above the leading car. Faint edge streaks and the target-speed readout show when it is working. In split-screen and solo rival races, the trailing car targets 140% of the leader’s speed until it catches up. Keep accelerating; braking or clutching pauses the assistance. Sideways slides keep the acceleration active while you travel along the route or stay in the wake. Scraping barriers costs speed.</p>`,
+ controller:`<h3>Connect & drive</h3><p>Connect a standard Xbox, PlayStation or compatible controller over USB or Bluetooth. Press a button to detect it, then release the controls. P1 and P2 stay assigned when another pad disconnects. A second pad controls P2 in split screen.</p><table><tr><th>Action</th><th>Xbox / PlayStation</th></tr><tr><td>Steer</td><td>Left stick</td></tr><tr><td>Accelerate / brake & reverse</td><td>RT / R2 · LT / L2</td></tr><tr><td>Handbrake / clutch</td><td>A / Cross · X / Square</td></tr><tr><td>Gear down / up</td><td>LB / L1 · RB / R1</td></tr><tr><td>Camera / recover car</td><td>B / Circle · Y / Triangle</td></tr><tr><td>Pause / return</td><td>Start / Options</td></tr><tr><td>Map</td><td>View / Share</td></tr><tr><td>Garage / contact · music player</td><td>D-pad Up / Down</td></tr><tr><td>Auto/manual / instructions</td><td>D-pad Left / Right</td></tr></table><h3>Menus & tuning</h3><p>D-pad or left stick moves focus. A / Cross selects; B / Circle goes back. Left/right changes selected lists and tuning sliders; on paint or smoke colour it cycles a palette. Release triggers and buttons before returning to driving. Driver-name typing and drawing custom race routes use keyboard/mouse.</p>`,
+ drive:`<h3>Get moving</h3><table><tr><th>Action</th><th>Solo / Player 1</th><th>Player 2</th></tr><tr><td>Accelerate / brake / reverse</td><td>W / S</td><td>↑ / ↓</td></tr><tr><td>Steer</td><td>A / D</td><td>← / →</td></tr><tr><td>Handbrake</td><td>Space</td><td>Right Shift or Enter</td></tr><tr><td>Clutch</td><td>Left Shift</td><td>/</td></tr><tr><td>Shift down / up</td><td>Q / E</td><td>, / .</td></tr><tr><td>Reset / camera</td><td>R / C</td><td>Backslash / Apostrophe</td></tr></table><p>Solo also supports arrow keys. M switches automatic/manual gears. P guides you to the garage; Tab opens the map. Stop at the garage or a contact and press F. J opens local events; I opens the music player; O opens solo photo mode. Time and weather change automatically. Esc pauses the game and its race clock.</p><p>In split screen, follow a moving car closely and smoothly for slipstreaming up to 60 metres back. It gradually targets up to 30 km/h above the leading car. Faint edge streaks and the target-speed readout show when it is working. In split-screen and solo rival races, the trailing car targets 140% of the leader’s speed until it catches up. Keep accelerating; braking or clutching pauses the assistance. Sideways slides keep the acceleration active while you travel along the route or stay in the wake. Scraping barriers costs speed.</p>`,
  drift:`<h3>Start with a gentle slide</h3><ol><li>Press P for garage GPS. Park inside, choose Setups → Drift, then Exit. Leave assists on (T).</li><li>Enter a corner at moderate speed. Steer, then briefly tap the handbrake.</li><li>Countersteer and ease the throttle to hold the slide. Too much throttle or angle can spin you.</li></ol><h3>Clutch kick</h3><p>Hold the clutch, briefly raise revs, then release while accelerating. Use a short kick to break rear traction. Ease off to recover grip.</p><h3>Build a score</h3><p>The live combo sits beside your car; your total and event target are at the top. Hold a moving slide and link clean transitions. Straighten smoothly to bank it. Spins, impacts and leaving the road can break the combo. Donuts and going backwards do not farm points.</p><p>L toggles the suggested racing line. R returns you to the road.</p>`,
  race:`<h3>Follow the story</h3><ol><li>Choose Story or Continue. Only your next contact appears on the map.</li><li>Follow the gold GPS and road arrows. Stop in the tall gold marker to meet them; press F to resume a conversation.</li><li>When a contact sends you to Valley Works, drive to the cyan G. The portrait dialogue explains what to do inside the garage. Choose the requested setup, then Exit.</li></ol><p>The next stop appears after your debrief. Esc pauses; Story in the pause menu toggles career GPS. J opens optional local events as permanent XP unlocks them. These jobs are separate from the story.</p><h3>Beat the clock / build a score</h3><p>Time trials have a visible deadline. The last 10 seconds count down with warning tones. Reach the finish before zero or lose; recovery penalties consume time. Drift events use points, not seconds: meet the score shown at the briefing and top of the screen, then finish the route. Failed runs award no event XP; Retry is free.</p><h3>Quick Race</h3><ol><li>Choose a preset or Build Route. Choose a matched rival or time trial.</li><li>In the builder (B), click road points in travel order. Backspace removes the last point. Alt-click keeps a deliberate turnaround. Choose sprint or circuit and laps.</li><li>Press G, wait for GO, then follow the arrow through every checkpoint in order.</li></ol><p>All checkpoint arches remain visible. Cross in the indicated direction. The amber arch is the finish or lap line. Missed a gate? Cross it correctly, or reset (R for P1, Backslash for P2; +5 seconds). Esc pauses; G restarts.</p>`
 };
@@ -9364,7 +9413,7 @@ function setHelpOpen(open){
   document.getElementById('instructions').style.display=open?'flex':'none';
 }
 
-addEventListener('keydown',e=>{if(e.defaultPrevented)return;if(storyDialogue.active)return;if(pauseState.active){if(e.code==='Escape'){e.preventDefault();closePause();}return;}if(roadResult.active){if(e.code==='Escape'||e.code==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();handleDriveAction('continue');}else if(e.code==='KeyG')handleDriveAction('retry');return;}if(worldGarage.active){if(e.code==='Escape'){e.preventDefault();controllerBack();}return;}if(soloCareer.panelOpen){if(e.code==='Escape'){e.preventDefault();closeCareerBoard();}return;}if(helpOpen){if(!e.repeat&&(e.code==='Escape'||e.code==='KeyH')){e.preventDefault();setHelpOpen(false);}return;}if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.code==='KeyH'&&!e.repeat){e.preventDefault();setHelpOpen(true);return;}if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='BUTTON'||e.target.tagName==='A')return;
+addEventListener('keydown',e=>{if(e.defaultPrevented)return;if(musicPopup.active){if(!e.repeat&&(e.code==='KeyI'||e.code==='Escape')){e.preventDefault();closeMusicPlayer();}return;}if(e.code==='KeyI'&&!e.repeat&&started){e.preventDefault();openMusicPlayer();return;}if(storyDialogue.active)return;if(pauseState.active){if(e.code==='Escape'){e.preventDefault();closePause();}return;}if(roadResult.active){if(e.code==='Escape'||e.code==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();handleDriveAction('continue');}else if(e.code==='KeyG')handleDriveAction('retry');return;}if(worldGarage.active){if(e.code==='Escape'){e.preventDefault();controllerBack();}return;}if(soloCareer.panelOpen){if(e.code==='Escape'){e.preventDefault();closeCareerBoard();}return;}if(helpOpen){if(!e.repeat&&(e.code==='Escape'||e.code==='KeyH')){e.preventDefault();setHelpOpen(false);}return;}if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.code==='KeyH'&&!e.repeat){e.preventDefault();setHelpOpen(true);return;}if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='BUTTON'||e.target.tagName==='A')return;
   if(photo.active){handlePhotoKey(e);return;}
   if(cruisePanel.style.display==='block'){if(e.code==='Escape'||e.code==='KeyJ')closeCruisePanel();return;}
   if(!started){if(window.gameReady){
@@ -10029,10 +10078,10 @@ function startRace(options={}){if(race.active)endRace();cancelCruiseChallenge();
   race.active=true;race.state='count';race.t0=performance.now();race.lastCount=4;race.winner=0;race.key=raceKey();
   race.total=race.course.length*(race.loop&&race.cps.length>2?race.laps:1);
   race.players=participants.map(c=>({samples:[],next:0,done:false,time:0,penalty:0,lapStart:0,bestLap:Infinity,lastSplit:0,previousTime:race.t0,teleportVersion:c.teleportVersion,previous:{x:c.x,y:c.y,z:c.z}}));
-  gates.visible=true;beginSoloRecording();return true;
+  gates.visible=true;beginSoloRecording();syncSoundtrack();return true;
 }
 function endRace(){const participants=raceCars();race.active=false;for(const c of cars)if(c.hud?.nav)c.hud.nav.style.display='none';gates.visible=builderOpen;if(raceLine)raceLine.visible=false;lineMesh.visible=lineEnabled;
-  clearStoryClips();participants.forEach(c=>{c.frozen=false;c.raceBoost=0;c.raceEligible=false;c.raceCandidate=false;c.raceRole='';c.raceTargetSpeed=0;if(c.hud)c.hud.rc.textContent='';});centerMsg('');soloCareer.active=null;stopSoloRival();stopSoloGhost();}
+  clearStoryClips();participants.forEach(c=>{c.frozen=false;c.raceBoost=0;c.raceEligible=false;c.raceCandidate=false;c.raceRole='';c.raceTargetSpeed=0;if(c.hud)c.hud.rc.textContent='';});centerMsg('');soloCareer.active=null;stopSoloRival();stopSoloGhost();syncSoundtrack();}
 function centerMsg(a,b){centerEl.innerHTML=a?`${escapeText(a)}${b?`<small>${escapeText(b)}</small>`:''}`:'';}
 function recoverRaceCar(c){if(!race.active||race.state!=='run')return;
   const p=race.players[raceCars().indexOf(c)];if(!p||p.done)return;const next=p.next%race.course.length,last=next?race.course[next-1].distance:0;
@@ -10419,10 +10468,19 @@ const cruiseProgress={version:4,visited:{},badges:{},distance:Number.isFinite(pr
 for(const site of CRUISE_SITES)if(progressSaved.visited?.[site.id])cruiseProgress.visited[site.id]=true;
 for(const id of ['clean','drift','coast'])if(progressSaved.badges?.[id])cruiseProgress.badges[id]=true;
 const personalBuilds=loadSaved('dd-builds-v4'),cruiseSaved=loadSaved('dd-cruise-v4');
-const cruiseSettings={time:['day','sunset','night'].includes(cruiseSaved.time)?cruiseSaved.time:'day',rain:!!cruiseSaved.rain};
+let worldAtmosphere=createWorldAtmosphere(cruiseSaved,Math.floor(Math.random()*4294967295)||0x5a14d3);
+const cruiseSettings={...worldAtmosphere.sample(),light:worldAtmosphere.sample().night};let atmosphereElapsed=0;
 const cruiseChallenge={active:false,kind:null,route:[],gates:[],next:0,previous:null,score:null,scoreCursor:0,bumps:0,result:null};
 const photo={active:false,keys:new Set(),yaw:2.3,pitch:.25,distance:7,target:new THREE.Vector3(),camera:new THREE.PerspectiveCamera(55,1,.1,2000),filter:'none',focus:0};
-const radio={autoStarted:false,userSelected:false,station:'off',gain:null,meetGain:null,rainGain:null,source:null,meetSource:null,buffers:new Map(),loadId:0,personal:null,personalURL:null,personalFile:null,personalPaused:false,status:'Radio off'};
+const radio={rainGain:null};
+const musicPopup={active:false};
+const soundtrack=createSoundtrack({tracks:window.DD_SOUNDTRACK||[],media:new Audio(),paused:loadSaved('dd-music-v1').paused===true,onChange:state=>musicUI?.render(state,P.musicVolume)});
+const musicUI=createMusicOverlay({document,onAction:musicAction,onSeek:value=>soundtrack.seek(value),onVolume:value=>{P.musicVolume=value;soundtrack.setVolume(value);},onVolumeSave:()=>updOut()});soundtrack.setVolume(P.musicVolume);
+function musicAction(action){if(action==='close'){closeMusicPlayer();return;}if(action==='next')soundtrack.next();if(action==='previous')soundtrack.previous();if(action==='toggle')soundtrack.toggle();try{localStorage.setItem('dd-music-v1',JSON.stringify({paused:soundtrack.snapshot().paused}));}catch{showCruiseToast('Music preference could not save');}}
+function syncSoundtrack(){soundtrack.setContext(race.active&&race.state!=='done'?'race':'drive');soundtrack.setVolume(P.musicVolume);soundtrack.setBlocked(!started||document.hidden||photo.active||helpOpen||storyDialogue.active||soloCareer.panelOpen||pauseState.active||worldGarage.active||roadResult.active||cruisePanelPaused||tuneEl.style.display==='block');}
+function openMusicPlayer(){if(!started||storyDialogue.active||worldGarage.active||roadResult.active||helpOpen||soloCareer.panelOpen||photo.active||cruisePanelPaused||mapOpen)return false;closePause();musicPopup.active=true;setRunPause('music',true);releaseDrivingInput();controllerHub.release();setGameChrome(false);musicUI.show(true);syncSoundtrack();musicUI.render(soundtrack.snapshot(),P.musicVolume);if(AC)AC.suspend().catch(console.warn);return true;}
+function closeMusicPlayer(resume=true){if(!musicPopup.active)return;musicPopup.active=false;musicUI.show(false);setRunPause('music',false);releaseDrivingInput();controllerHub.release();clock.getDelta();if(resume&&started){setGameChrome(true);if(AC)AC.resume().catch(console.warn);}syncSoundtrack();}
+
 const siteSolids=[];
 const meetFleet={vehicles:[],meshes:[],clock:0,nextArrival:75};
 let cruisePreviewElapsed=0;
@@ -10441,7 +10499,7 @@ const cruiseStyle=document.createElement('style');cruiseStyle.textContent=`
 @media(max-width:700px){#cruise-panel{inset:12px;padding:14px}.cruise-head{top:-14px!important}#cruise-hud{max-width:70vw;font-size:10px;bottom:8px}#photo-panel{width:230px}.hud .analog{opacity:.96}}
 `;document.head.appendChild(cruiseStyle);
 function saveCruiseProgress(){try{localStorage.setItem('dd-progress-v4',JSON.stringify(cruiseProgress));}catch(e){console.warn('Cruise progress could not be saved',e);}}
-function saveCruiseSettings(){try{localStorage.setItem('dd-cruise-v4',JSON.stringify(cruiseSettings));}catch(e){console.warn(e);}}
+function saveCruiseSettings(){try{localStorage.setItem('dd-cruise-v4',JSON.stringify(worldAtmosphere.save()));}catch(e){console.warn(e);}}
 function showCruiseToast(text){toastText=text;toastUntil=performance.now()+4600;}
 function visitCruiseSite(id){if(!CRUISE_SITES.some(s=>s.id===id)||cruiseProgress.visited[id])return false;cruiseProgress.visited[id]=true;saveCruiseProgress();const earnedXP=upgradeGarage.ready&&upgradeGarage.visit(id);showCruiseToast('POSTCARD · '+CRUISE_SITES.find(s=>s.id===id).name+(earnedXP?' · +25 XP':''));return true;}
 function nearestSite(c=car1){let result=null,best=Infinity;for(const site of CRUISE_SITES)if(site.lot){const d=Math.hypot(c.x-site.lot.x,c.z-site.lot.z);if(d<best){best=d;result={site,distance:d};}}return result;}
@@ -10580,50 +10638,34 @@ function initCruiseCar(c){
   for(const side of [-1,1]){const beam=new THREE.Mesh(new THREE.PlaneGeometry(3.6,19).rotateX(-Math.PI/2).rotateY(-Math.PI/2),material);beam.position.set(11.4,.045,side*.6);c.lights.add(beam);c.beams.push(beam);}c.root.add(c.lights);
   applyPlayerBuild(c,vehicleBuilds[c.playerSlot+'-'+c.carId]||(c.carId==='s14'?personalBuilds[c.playerSlot]:null)||{paint:JDM_CARS[c.carId].color,kit:c.carId==='s14'?'street':'stock',spoiler:'factory'},false);updatePlayerLights(c);
 }
-function updatePlayerLights(c){const night=cruiseSettings.time==='night',dusk=cruiseSettings.time==='sunset',detail=!split&&soloQuality.tier===1;if(c.headMat)c.headMat.emissiveIntensity=night?2:dusk?.9:.32;for(const lamp of c.headlights||[]){lamp.intensity=detail?(night?185:dusk?35:0):0;lamp.visible=detail&&(night||dusk);}for(const beam of c.beams||[])beam.visible=night||dusk;if(c.interior)c.interior.visible=detail||c.camMode===3;}
+function updatePlayerLights(c){const light=cruiseSettings.light,detail=!split&&soloQuality.tier===1;if(c.headMat)c.headMat.emissiveIntensity=.32+1.68*light;for(const lamp of c.headlights||[]){lamp.intensity=detail?185*light:0;lamp.visible=detail&&light>.08;}for(const beam of c.beams||[])beam.visible=light>.15;if(c.interior)c.interior.visible=detail||c.camMode===3;}
+
 const rainCount=1000,rainPositions=new Float32Array(rainCount*6),rainData=Array.from({length:rainCount},(_,i)=>({x:(hash2(i,1)-.5)*100,z:(hash2(i,2)-.5)*100,y:hash2(i,3)*35+4}));
 const rainGeometry=new THREE.BufferGeometry();rainGeometry.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));rainGeometry.setDrawRange(0,0);const rainEffect=new THREE.LineSegments(rainGeometry,new THREE.LineBasicMaterial({color:0xb5cbd9,transparent:true,opacity:.34,depthWrite:false}));rainEffect.frustumCulled=false;rainEffect.visible=false;scene.add(rainEffect);
 const starPositions=[];for(let i=0;i<400;i++){const a=hash2(i,41)*Math.PI*2,h=.15+hash2(i,42)*.85,r=1000*Math.sqrt(1-h*h);starPositions.push(Math.cos(a)*r,h*1000,Math.sin(a)*r);}const starGeometry=new THREE.BufferGeometry();starGeometry.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));const stars=new THREE.Points(starGeometry,new THREE.PointsMaterial({color:0xc3d6e4,size:1.25,sizeAttenuation:false,transparent:true,opacity:.65,fog:false,depthWrite:false}));stars.frustumCulled=false;stars.visible=false;scene.add(stars);
-function setCruiseEnvironment(time,rain=cruiseSettings.rain){if(!['day','sunset','night'].includes(time))return false;cruiseSettings.time=time;cruiseSettings.rain=!!rain;saveCruiseSettings();applyCruiseEnvironment();return true;}
+// Internal visual adapter for older qualification fixtures; no player controls call this.
+function setCruiseEnvironment(time,rain=cruiseSettings.rain){if(!['day','sunset','night'].includes(time))return false;Object.assign(cruiseSettings,{time,rain:!!rain,night:time==='night'?1:0,gold:time==='sunset'?1:0,light:time==='night'?1:time==='sunset'?.2:0,wet:rain?1:0,cloud:rain?1:0,sunY:time==='night'?.1:time==='sunset'?.12:.72});applyCruiseEnvironment();return true;}
+const skyDay=new THREE.Color(0xc8d9ed),skyNight=new THREE.Color(0x6f88a9),sunDay=new THREE.Color(0xffead4),sunGold=new THREE.Color(0xffbb78),sunNight=new THREE.Color(0x8daac9),fogDay=new THREE.Color(0xc6cfd2),fogGold=new THREE.Color(0xc7ad99),fogNight=new THREE.Color(0x101d30),fogRain=new THREE.Color(0x8e9fa7);
+function updateWorldAtmosphere(dt){const v=worldAtmosphere.step(dt);atmosphereElapsed+=dt;if(atmosphereElapsed<.2)return;atmosphereElapsed%=.2;Object.assign(cruiseSettings,v,{light:Math.max(v.night,v.gold*.2)});applyCruiseEnvironment();}
 function applyCruiseEnvironment(){
-  const night=cruiseSettings.time==='night',sunset=cruiseSettings.time==='sunset',rain=cruiseSettings.rain;
-  SUN.set(...(night?[.25,.35,.6]:sunset?[.7,.12,-.55]:[.35,.72,-.4])).normalize();worldSky.material.uniforms.sunPosition.value.copy(SUN);worldSky.visible=!night;scene.background=night?new THREE.Color(0x0b1525):null;
-  sun.color.setHex(night?0x8daac9:sunset?0xffbb78:0xffead4);sun.intensity=night?.28:sunset?2.8:3.6;if(rain)sun.intensity*=.58;
-  hemisphere.intensity=night?(split?1.05:.75):rain?.95:.85;hemisphere.color.setHex(night?0x6f88a9:0xc8d9ed);
-  scene.fog.color.setHex(night?0x101d30:rain?0x8e9fa7:sunset?0xc7ad99:0xc6cfd2);scene.fog.near=rain?140:night?180:300;scene.fog.far=rain?(split?1050:1250):night?1500:soloQuality.tier&& !split?1800:1400;
-  stars.visible=night&&!rain;starGeometry.setDrawRange(0,split?160:400);rainEffect.visible=rain;
-  for(const material of roadRenderMats){material.roughness=rain?.43:.88;material.metalness=rain?.08:0;}
-  for(const c of cars){updatePlayerLights(c);c.paint.envMapIntensity=night?.28:sunset?.72:1.12;}
-  if(radio.rainGain&&AC)radio.rainGain.gain.setTargetAtTime(rain?P.ambientVolume*.10:0,AC.currentTime,.4);
+ const {night,gold,wet,cloud,phase,sunY}=cruiseSettings,detail=soloQuality.tier&&!split;
+ SUN.set(Math.cos(phase*Math.PI*2)*.65,Math.max(.06,sunY),Math.sin(phase*Math.PI*2)*.55).normalize();worldSky.material.uniforms.sunPosition.value.copy(SUN);worldSky.material.uniforms.ddNight.value=night;worldSky.material.uniforms.turbidity.value=4.5+cloud*7;worldSky.visible=true;
+ sun.color.copy(sunDay).lerp(sunGold,gold).lerp(sunNight,night);sun.intensity=(3.6-.8*gold)*(1-night)+.28*night;sun.intensity*=1-cloud*.42;
+ hemisphere.intensity=(.85*(1-night)+(split?1.05:.75)*night)*(1-cloud*.08);hemisphere.color.copy(skyDay).lerp(skyNight,night);
+ scene.fog.color.copy(fogDay).lerp(fogGold,gold).lerp(fogNight,night).lerp(fogRain,wet*(1-night)*.7);scene.fog.near=300-120*night-100*wet;scene.fog.far=(detail?1800:1400)*(1-wet)+(split?1050:1250)*wet;
+ stars.material.opacity=.65*night*(1-cloud);stars.visible=stars.material.opacity>.02;starGeometry.setDrawRange(0,split?160:400);rainEffect.visible=wet>.03;rainEffect.material.opacity=.34*wet;
+ for(const material of roadRenderMats){material.roughness=.88-.45*wet;material.metalness=.08*wet;}for(const c of cars){updatePlayerLights(c);c.paint.envMapIntensity=(1.12-.4*gold)*(1-night)+.28*night;}
+ if(radio.rainGain&&AC)radio.rainGain.gain.setTargetAtTime(wet*P.ambientVolume*.10,AC.currentTime,.4);
 }
-function updateWeatherFX(dt){const raining=cruiseSettings.rain,active=cars.filter(c=>!c.tunnelRoad);rainEffect.visible=raining&&active.length>0;if(!rainEffect.visible)return;
-  const total=split?600:soloQuality.tier?1000:500;let count=0;
+function updateWeatherFX(dt){const raining=cruiseSettings.wet>.03,active=cars.filter(c=>!c.tunnelRoad);rainEffect.visible=raining&&active.length>0;if(!rainEffect.visible)return;
+  const total=Math.ceil((split?600:soloQuality.tier?1000:500)*cruiseSettings.wet);let count=0;
   for(let i=0;i<total;i++){const drop=rainData[i],c=active[i%active.length];drop.y-=dt*18;if(drop.y<1){drop.y=30+hash2(i,Math.floor(performance.now()/1000))*8;}const x=c.x+drop.x,z=c.z+drop.z,y=c.y+drop.y,k=count++*6;rainPositions[k]=x;rainPositions[k+1]=y;rainPositions[k+2]=z;rainPositions[k+3]=x-.10;rainPositions[k+4]=y-1.0;rainPositions[k+5]=z+.06;}
   rainGeometry.setDrawRange(0,count*2);rainGeometry.attributes.position.needsUpdate=true;
 }
-function initCruiseAudio(comp){
-  radio.gain=AC.createGain();radio.gain.gain.value=P.musicVolume;radio.gain.connect(comp);radio.meetGain=AC.createGain();radio.meetGain.gain.value=0;radio.meetGain.connect(comp);radio.rainGain=AC.createGain();radio.rainGain.gain.value=0;const source=AC.createBufferSource(),filter=AC.createBiquadFilter();source.buffer=noiseBuf;source.loop=true;filter.type='lowpass';filter.frequency.value=1300;source.connect(filter);filter.connect(radio.rainGain);radio.rainGain.connect(comp);source.start();applyCruiseEnvironment();
-}
-async function radioBuffer(name){const tracks=window.CRUISE_RADIO||{},track=tracks[name];if(!track||!AC)throw new Error('Station is unavailable');if(!radio.buffers.has(name)){const promise=AC.decodeAudioData(b64(track.data)).catch(error=>{radio.buffers.delete(name);throw error;});radio.buffers.set(name,promise);}return radio.buffers.get(name);}
-function stopRadioSource(){if(radio.source){try{radio.source.stop();}catch(e){}radio.source.disconnect();radio.source=null;}}
-async function setRadioStation(name,automatic=false){
-  if(!automatic)radio.userSelected=true;
-  const id=++radio.loadId;stopRadioSource();if(radio.personal)radio.personal.pause();radio.station=name;
-  if(name==='off'){radio.status='Radio off';return true;}
-  if(name==='personal'){if(!radio.personal){radio.station='off';radio.status='Choose an audio file first.';return false;}radio.personal.volume=clamp(P.musicVolume,0,1);radio.status=radio.personalFile;if(started&&!photo.active)try{await radio.personal.play();}catch(e){radio.status='Press Play to start your music.';}return true;}
-  if(!window.CRUISE_RADIO?.[name]){radio.station='off';return false;}initAudio();if(started&&!photo.active)AC.resume().catch(console.warn);radio.status='Tuning in…';
-  try{const buffer=await radioBuffer(name);if(id!==radio.loadId)return false;const source=AC.createBufferSource();source.buffer=buffer;source.loop=true;source.connect(radio.gain);source.start();radio.source=source;radio.gain.gain.setTargetAtTime(P.musicVolume,AC.currentTime,.15);radio.status=window.CRUISE_RADIO[name].title;return true;}catch(e){radio.station='off';radio.status='Station could not load. Choose another or import your music.';return false;}
-}
-function importPersonalMusic(file){
-  if(!file||!((file.type||'').startsWith('audio/')||/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name||'')))return false;
-  if(radio.personal)radio.personal.pause();if(radio.personalURL)URL.revokeObjectURL(radio.personalURL);radio.personalURL=URL.createObjectURL(file);radio.personal=new Audio(radio.personalURL);radio.personal.loop=true;radio.personalFile=file.name;radio.personal.volume=clamp(P.musicVolume,0,1);setRadioStation('personal');return true;
-}
-function pausePersonalMusic(){if(radio.personal){radio.personalPaused=!radio.personal.paused;radio.personal.pause();}}
-function resumePersonalMusic(){if(radio.station==='personal'&&radio.personal&&radio.personalPaused&&!photo.active){radio.personal.play().catch(()=>{});radio.personalPaused=false;}}
-function updateCruiseAudio(){if(!AC||!radio.gain)return;AU.master.gain.setTargetAtTime(cruisePanelPaused?0:clamp(P.engineVolume,0,1),AC.currentTime,.1);radio.gain.gain.setTargetAtTime(clamp(P.musicVolume,0,1),AC.currentTime,.12);if(radio.personal)radio.personal.volume=clamp(P.musicVolume,0,1);
-  const meet=CRUISE_SITES.find(s=>s.kind==='meet'),d=meet?.lot?Math.min(...cars.map(c=>Math.hypot(c.x-meet.lot.x,c.z-meet.lot.z))):Infinity,target=radio.station==='off'?clamp(1-d/65,0,1)*P.ambientVolume*.20:0;
-  radio.meetGain.gain.setTargetAtTime(target,AC.currentTime,.7);if(target>.001&&!radio.meetSource&&!radio.meetLoading){radio.meetLoading=true;radioBuffer('lofi').then(buffer=>{if(!radio.meetSource){const s=AC.createBufferSource();s.buffer=buffer;s.loop=true;s.connect(radio.meetGain);s.start();radio.meetSource=s;}}).catch(()=>{}).finally(()=>radio.meetLoading=false);}
-}
+function initCruiseAudio(comp){radio.rainGain=AC.createGain();radio.rainGain.gain.value=0;const source=AC.createBufferSource(),filter=AC.createBiquadFilter();source.buffer=noiseBuf;source.loop=true;filter.type='lowpass';filter.frequency.value=1300;source.connect(filter);filter.connect(radio.rainGain);radio.rainGain.connect(comp);source.start();applyCruiseEnvironment();}
+function pausePersonalMusic(){soundtrack.setBlocked(true);}
+function resumePersonalMusic(){syncSoundtrack();}
+function updateCruiseAudio(){if(AC)AU.master.gain.setTargetAtTime(cruisePanelPaused?0:clamp(P.engineVolume,0,1),AC.currentTime,.1);soundtrack.setVolume(P.musicVolume);}
 function buildChallengeRoute(kind){const edge=kind==='clean'?EDGES.find(e=>e.type==='touge'&&e.length>2000):kind==='coast'?EDGES.find(e=>e.type==='coast'&&e.length>1200):EDGES.find(e=>e.type==='sweep'&&e.length>500);if(!edge)return null;
   const index=EDGES.indexOf(edge),a=roadPoint(index,70),b=roadPoint(index,Math.min(edge.length-70,kind==='clean'?2000:1500));const route=roadLeg(a,b);let distance=0;for(let i=0;i<route.length;i++){if(i)distance+=Math.hypot(route[i].x-route[i-1].x,route[i].z-route[i-1].z);route[i].distance=distance;}return {edge,route,length:distance};}
 const challengeMarkers=new THREE.InstancedMesh(new THREE.CylinderGeometry(.32,.32,.035,12),new THREE.MeshBasicMaterial({color:0xa7d6bd,transparent:true,opacity:.65}),24);challengeMarkers.count=0;challengeMarkers.frustumCulled=false;scene.add(challengeMarkers);
@@ -10646,18 +10688,18 @@ function updateCruiseChallenge(dt){const c=cruiseChallenge;if(!c.active)return;c
 function updateCruiseHUD(){
   if(!started||photo.active||cruisePanelPaused){cruiseHUD.textContent='';return;}const c=cruiseChallenge;let text='';
   if(c.active){const title={clean:'CLEAN MOUNTAIN RUN',drift:'SAKURA SLIDE',coast:'COASTAL CRUISE'}[c.kind];text=title+' · '+(c.kind==='drift'?c.score.total.toLocaleString()+' / 750 PTS · ×'+c.score.multiplier.toFixed(2):c.next+' / '+c.gates.length+' road markers')+' · J options';}
-  else if(performance.now()<toastUntil)text=toastText;else{const site=nearbySite();if(site)text=site.name+' · F stop & explore · O photo';else text=(split?'F garage · Tab map':'J events · P garage')+' · '+(cruiseProgress.distance/1000).toFixed(1)+' km explored';}
+  else if(performance.now()<toastUntil)text=toastText;else{const site=nearbySite();if(site)text=site.name+' · F stop & explore · O photo';else text=(split?'F garage · Tab map':'J events · P garage')+' · I music · '+(cruiseProgress.distance/1000).toFixed(1)+' km explored';}
   cruiseHUD.textContent=text;
 }
 function updateCruiseLife(dt){
   if(!started||photo.active||cruisePanelPaused)return;
   for(const c of cars)cruiseProgress.distance+=Math.hypot(c.vwx,c.vwz)*dt;
   cruiseHUDClock+=dt;progressSaveClock+=dt;if(cruiseHUDClock>.15){cruiseHUDClock=0;for(const c of cars){const n=nearestSite(c);if(n&&n.distance<27)visitCruiseSite(n.site.id);}updateCruiseHUD();}
-  if(progressSaveClock>10){progressSaveClock=0;saveCruiseProgress();}updateCruiseChallenge(dt);updateMeetFleet(dt);updateWeatherFX(dt);updateCruiseAudio();
+  if(progressSaveClock>10){progressSaveClock=0;saveCruiseProgress();saveCruiseSettings();}updateCruiseChallenge(dt);updateMeetFleet(dt);updateWeatherFX(dt);updateCruiseAudio();
 }
 let cruiseTab='stops',buildSlot=0;
 function openCruisePanel(tab='stops'){
-  if(!started||photo.active)return false;if(race.active){showCruiseToast('Leave the race before opening Cruise Life.');return false;}if(mapOpen)closeMap();tuneEl.style.display='none';cruiseTab=['stops','weather','challenges','build','radio','postcards'].includes(tab)?tab:'stops';
+  if(!started||photo.active)return false;if(race.active){showCruiseToast('Leave the race before opening Cruise Life.');return false;}if(mapOpen)closeMap();tuneEl.style.display='none';cruiseTab=['stops','challenges','build','postcards'].includes(tab)?tab:'stops';
   cruisePanel.style.display='block';cruisePanelPaused=true;for(const key of Object.keys(keys))delete keys[key];for(const c of cars)Object.assign(c.inp,{thr:0,brk:0,hb:false,clutch:false});physicsClock.accumulator=0;
   if(AC)AU.master.gain.setTargetAtTime(0,AC.currentTime,.08);renderCruisePanel();updateCruiseHUD();
 }
@@ -10666,26 +10708,23 @@ function closeCruisePanel(resume=true){cruisePanel.style.display='none';cruisePa
 function field(label,id,options,value){return `<label class="field"><span>${label}</span><select id="${id}">${options.map(([v,t])=>`<option value="${v}"${String(v)===String(value)?' selected':''}>${t}</option>`).join('')}</select></label>`;}
 function renderCruisePanel(){
   cruisePanel.dataset.tab=cruiseTab;
-  const nav=[['stops','Stops'],['weather','Time & weather'],['challenges','Optional runs'],['build','Your build'],['radio','Cruise radio'],['postcards','Postcards']];let content='';
+  const nav=[['stops','Stops'],['challenges','Optional runs'],['build','Your build'],['postcards','Postcards']];let content='';
   if(cruiseTab==='stops')content=`<p>Choose somewhere to breathe. Travel is optional; every stop is connected to a driveable pull-off.</p><div class="cards">${CRUISE_SITES.map(s=>`<section class="card"><h3>${s.name}</h3><p>${{store:'A small convenience store, vending machine and parking bays.',fuel:'Canopy lights and a rest area for the next leg of your cruise.',meet:'Park beside a handful of JDM-inspired cars and watch occasional arrivals.',lookout:'Benches, mountain views and a quiet place for a photo.',garage:'Your personal build, a few local cars and a sheltered place to stop.'}[s.kind]}</p><p>${cruiseProgress.visited[s.id]?'✓ Postcard collected':'A new postcard to discover'}</p><button data-cruise="travel" data-id="${s.id}"${race.active?' disabled':''}>Travel here</button> <button data-cruise="photo">Photo mode</button></section>`).join('')}</div>`;
-  if(cruiseTab==='weather')content=`<p>Choose the mood. Weather changes the scene without reducing tyre grip.</p>${field('Time of day','cruise-time',[['day','Daylight'],['sunset','Golden sunset'],['night','Night cruise']],cruiseSettings.time)}${field('Weather','cruise-rain',[[0,'Clear'],[1,'Light rain']],+cruiseSettings.rain)}<p class="muted">Solo uses real headlight beams. Split-screen uses lighter beam effects and brighter ambient light. Rain and road detail reduce automatically with the graphics budget.</p><button data-cruise="photo">Frame a photo</button>`;
   if(cruiseTab==='challenges')content=`<p>Start whenever you like. No countdowns or time limits; cancelling costs nothing. Both players can cruise along, with Player 1 leading the optional run.</p><div class="cards">${[['clean','Clean mountain run','Follow the mountain road markers without an impact. A bumpy finish still completes the route.'],['drift','Sakura slide','Bank 750 points from controlled drifting along the marked road. Link corners to build a combo. Try the Drifting setup in P if you want more angle.'],['coast','Coastal cruise','Follow a short coastal route at your own pace. Enjoy the road, not a clock.']].map(([id,title,desc])=>`<section class="card"><h3>${title}</h3><p>${desc}</p><p>${cruiseProgress.badges[id]?'✓ Postcard earned':'Optional postcard'}</p><button data-cruise="challenge" data-id="${id}">${cruiseProgress.badges[id]?'Run again':'Start run'}</button></section>`).join('')}</div>${cruiseChallenge.active?'<button data-cruise="cancel">Cancel current run</button>':''}<p class="muted">Follow the teal route on the map. U retries the last completed run.</p>`;
   if(cruiseTab==='build'){
     const c=cars[Math.min(buildSlot,cars.length-1)],b=c.build,unlocked=Object.keys(cruiseProgress.visited).length>=3;buildSlot=c.playerSlot;
     content=`<p>Make this S14 yours. The core choices are available from the start; exploration adds an optional club banner.</p>${split?field('Customize','build-player',[[0,'Player 1'],[1,'Player 2']],buildSlot):''}<label class="field">Paint <input id="build-paint" type="color" value="${b.paint}"></label><div class="field"><span>Quick swatches</span><div>${['#dfe3e8','#253d60','#73454b','#416b60',...(cruiseProgress.distance>=5000?['#b58570']:[]),...(cruiseProgress.badges.coast?['#82a99c']:[]),...(cruiseProgress.badges.clean?['#b3a17f']:[]),...(cruiseProgress.badges.drift?['#65546e']:[])].map(color=>`<button data-cruise="swatch" data-color="${color}" style="background:${color};width:32px;padding:4px" aria-label="Paint ${color}">●</button>`).join('')}</div></div>${field('Wheels','build-wheels',[['six','Bronze six-spoke'],['five','Silver five-spoke'],['dish','Gunmetal dish']],b.wheels)}${field('Ride height','build-ride',[['stock','Stock'],['low','Low'],['cruise','Cruise low']],b.ride)}${field('Body kit','build-kit',[['stock','Factory style'],['street','Street aero'],['drift','Drift side skirts']],b.kit)}${!split?field('Spoiler','build-spoiler',[['none','Clean trunk · no spoiler'],['factory','Factory wing'],['ducktail','Painted ducktail'],['gt','GT wing']],b.spoiler)+field('Front bumper','build-frontBumper',[['factory','Factory'],['street','Street lip'],['drift','Deep drift bumper']],b.frontBumper)+field('Rear bumper','build-rearBumper',[['factory','Factory'],['street','Street spats'],['drift','Drift diffuser']],b.rearBumper)+`<label class="field"><span>Tyre-smoke colour</span><input id="build-smokeColor" type="color" value="${b.smokeColor}"></label><p class="muted">Solo appearance options save with your build. Smoke colour applies to tyre smoke; grass keeps its natural dust and clipping colours.</p>`:''}${field('Exhaust character','build-exhaust',[['mellow','Mellow'],['sport','Sport'],['track','Track']],b.exhaust)}${field('Interior trim','build-interior',[['classic','Classic charcoal'],['red','Sport red'],['tan','Warm tan']],b.interior)}${field('Window banner','build-decal',[['none','Clean glass'],['works','DD Works'],...(unlocked?[['postcard','Shiosai Cruise Club']]:[])],b.decal)}<p class="muted">${unlocked?'Cruise Club banner unlocked.':'Discover three stops to unlock the optional Cruise Club banner.'} Ride-height changes are visual; tyre size and physics stay consistent. Press C to cycle to the cockpit view.</p><button data-cruise="photo">Photograph your build</button>`;
   }
-  if(cruiseTab==='radio')content=`<p>Original in-game stations, or bring a song from your own device. Imported music stays in this browser session.</p>${field('Station','cruise-station',[['off','Radio off'],['lofi','Sakura FM · lo-fi'],['ambient','Shiosai Air · ambient'],['jazz','Night Lane · jazz-inspired'],...(radio.personal?[['personal','Your music']]:[])],radio.station)}<p id="radio-track" class="muted">${escapeText(radio.status)}</p><label class="field"><span>Import your music</span><input id="personal-music" type="file" accept="audio/*"></label>${[['engineVolume','Engine volume'],['musicVolume','Music volume'],['ambientVolume','Rain / meet ambience']].map(([id,label])=>`<label class="field"><span>${label}</span><input id="${id}" aria-label="${label}" type="range" min="0" max="1" step=".02" value="${P[id]}"></label>`).join('')}<p class="muted">Radio starts with your first drive. Meet speakers can be heard nearby when your radio is off; turn ambience down to silence them.</p>`;
   if(cruiseTab==='postcards')content=`<p>Your memories of the roads. No streaks, daily chores, currency or limited-time rewards.</p><h3>${(cruiseProgress.distance/1000).toFixed(1)} km explored</h3><div class="cards">${CRUISE_SITES.map(s=>`<section class="card"><h3>${cruiseProgress.visited[s.id]?'✓':'○'} ${s.name}</h3><p>${cruiseProgress.visited[s.id]?'Postcard collected.':'Find the parking area to collect its postcard.'}</p></section>`).join('')}</div><h3>Optional run postcards</h3><p>${['clean','drift','coast'].map(id=>(cruiseProgress.badges[id]?'✓ ':'○ ')+{clean:'Clean mountain run',drift:'Sakura slide',coast:'Coastal cruise'}[id]).join(' · ')}</p><p class="muted">${Object.keys(cruiseProgress.visited).length>=3?'Cruise Club banner unlocked in Your build.':'Three discovered stops unlock an optional Cruise Club banner.'} Five explored kilometres and optional run postcards add bonus paint swatches. All custom colours remain available. Progress is saved on this device.</p>`;
   cruisePanel.innerHTML=`<header class="cruise-head"><h2>CRUISE LIFE<small style="display:block;font:10px monospace;letter-spacing:1px;color:#9fb7c5">DRIVING PAUSED</small></h2><button data-cruise="close" aria-label="Return to driving">Back to the road ✕</button></header><nav class="tabs">${nav.map(([id,title])=>`<button role="tab" aria-selected="${id===cruiseTab}" data-cruise="tab" data-id="${id}">${title}</button>`).join('')}</nav>${content}`;
 }
 cruisePanel.addEventListener('click',e=>{const action=e.target.dataset.cruise;if(!action)return;
   if(action==='close')closeCruisePanel();if(action==='tab'){cruiseTab=e.target.dataset.id;renderCruisePanel();}if(action==='travel')travelToCruiseSite(e.target.dataset.id);if(action==='photo'){closeCruisePanel();enterPhoto();}if(action==='challenge')startCruiseChallenge(e.target.dataset.id);if(action==='cancel'){cancelCruiseChallenge('Run cancelled. Start another whenever you like.');renderCruisePanel();}if(action==='swatch')applyPlayerBuild(cars[buildSlot],{paint:e.target.dataset.color});});
 cruisePanel.addEventListener('change',e=>{const id=e.target.id,value=e.target.value;
-  if(id==='cruise-time')setCruiseEnvironment(value);if(id==='cruise-rain')setCruiseEnvironment(cruiseSettings.time,value==='1');if(id==='build-player'){buildSlot=+value;renderCruisePanel();}
+  if(id==='build-player'){buildSlot=+value;renderCruisePanel();}
   if(id.startsWith('build-')&&id!=='build-player'){const key=id.slice(6);applyPlayerBuild(cars[Math.min(buildSlot,cars.length-1)],{[key]:value});}
-  if(id==='cruise-station')setRadioStation(value).then(()=>{if(cruiseTab==='radio')renderCruisePanel();});if(id==='personal-music'&&e.target.files?.[0]){if(importPersonalMusic(e.target.files[0]))renderCruisePanel();else showCruiseToast('Choose an audio file such as MP3, Ogg or WAV.');}
 });
-cruisePanel.addEventListener('input',e=>{if(['engineVolume','musicVolume','ambientVolume'].includes(e.target.id)){P[e.target.id]=clamp(Number(e.target.value)||0,0,1);updOut();updateCruiseAudio();if(radio.rainGain)radio.rainGain.gain.setTargetAtTime(cruiseSettings.rain?P.ambientVolume*.1:0,AC.currentTime,.15);}if(['build-paint','build-smokeColor'].includes(e.target.id))applyPlayerBuild(cars[Math.min(buildSlot,cars.length-1)],{[e.target.id.slice(6)]:e.target.value});});
+cruisePanel.addEventListener('input',e=>{if(['engineVolume','musicVolume','ambientVolume'].includes(e.target.id)){P[e.target.id]=clamp(Number(e.target.value)||0,0,1);updOut();updateCruiseAudio();if(radio.rainGain)radio.rainGain.gain.setTargetAtTime(cruiseSettings.wet*P.ambientVolume*.1,AC.currentTime,.15);}if(['build-paint','build-smokeColor'].includes(e.target.id))applyPlayerBuild(cars[Math.min(buildSlot,cars.length-1)],{[e.target.id.slice(6)]:e.target.value});});
 function enterPhoto(){if(!started||photo.active)return false;if(race.active){showCruiseToast('Leave the race before opening photo mode.');return false;}closeCruisePanel();if(mapOpen)closeMap();tuneEl.style.display='none';photo.active=true;photo.keys.clear();photo.focus=0;resetPhoto();physicsClock.accumulator=0;setGameChrome(false);cruiseHUD.textContent='';speedCanvas.style.display=driveFX.style.display='none';microStatus.style.opacity=0;photoPanel.style.display='block';pausePersonalMusic();if(AC)AC.suspend().catch(console.warn);renderPhotoPanel();return true;}
 function resetPhoto(){const c=cars[Math.min(photo.focus,cars.length-1)];photo.target.set(c.x,c.y+.65,c.z);photo.yaw=c.yaw+2.25;photo.pitch=.24;photo.distance=7;photo.camera.fov=55;}
 function leavePhoto(resume=true){if(!photo.active)return;photo.active=false;photo.keys.clear();photoPanel.style.display='none';renderer.domElement.style.filter='';physicsClock.accumulator=0;clock.getDelta();if(resume&&started){setGameChrome(true);layoutHud();if(AC)AC.resume().catch(console.warn);resumePersonalMusic();}updateCruiseHUD();}
@@ -10701,7 +10740,7 @@ function renderPausedCruise(){const w=innerWidth,h=innerHeight;
   if(cruiseTab==='build'){const c=cars[Math.min(buildSlot,cars.length-1)],cam=photo.camera,a=c.yaw+.85;cam.position.set(c.x+Math.cos(a)*6.7,c.y+2.6,c.z-Math.sin(a)*6.7);cam.lookAt(c.x,c.y+.65,c.z);cam.fov=52;cam.aspect=w/h;cam.updateProjectionMatrix();stars.position.set(c.x,c.y,c.z);renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h);lineMesh.visible=false;renderer.render(scene,cam);return;}
 for(const c of cars){c.cam.aspect=(split?w/2:w)/h;c.cam.updateProjectionMatrix();}if(split){renderView(car1,0,0,w/2,h);renderView(car2,w/2,0,w/2,h);}else renderView(car1,0,0,w,h);}
 function initCruiseUI(){cruiseReady=true;P.color=car1.build.paint;document.getElementById('tcolor').value=P.color;updOut();document.body.dataset.cruise='v4';cruisePanel.setAttribute?.('role','dialog');cruisePanel.setAttribute?.('aria-label','Cruise Life hub');photoPanel.setAttribute?.('aria-label','Photo mode controls');updateCruiseHUD();}
-addEventListener('beforeunload',()=>{saveCruiseProgress();if(radio.personalURL)URL.revokeObjectURL(radio.personalURL);});
+addEventListener('beforeunload',()=>{saveCruiseProgress();saveCruiseSettings();soundtrack.dispose();});
 
 // ================= V5 garage and quick-race lobby =================
 let menuPage='home';
@@ -10758,7 +10797,7 @@ function renderLobby(){
  if(!window.gameReady)return;renderMenuShell();
  if(menuPage==='home'){garageMenu.hide();lobby.style.display='none';updateMenuShowroom();return;}
  lobby.style.display='block';
- if(menuPage==='settings'){garageMenu.hide();lobby.innerHTML='<button data-lobby=back>← MAIN MENU</button><h3>DISPLAY</h3><button id=menu-laptop data-lobby=graphics>GRAPHICS · '+soloCareer.options.graphics.toUpperCase()+'</button><p>Laptop reduces resolution, shadows and scenery detail. Auto keeps more detail.</p><h3>HOW TO PLAY</h3><p>WASD / arrows drive · Tab opens the map · F starts a nearby event · P sets garage GPS · Esc pauses · H opens the guide.</p>';updateMenuShowroom();return;}
+ if(menuPage==='settings'){garageMenu.hide();lobby.innerHTML='<button data-lobby=back>← MAIN MENU</button><h3>DISPLAY</h3><button id=menu-laptop data-lobby=graphics>GRAPHICS · '+soloCareer.options.graphics.toUpperCase()+'</button><p>Laptop reduces resolution, shadows and scenery detail. Auto keeps more detail.</p><h3>AUDIO</h3>'+[['engineVolume','Engine'],['musicVolume','Music'],['ambientVolume','Ambience']].map(([key,label])=>'<label>'+label+'<input data-audio-volume="'+key+'" type="range" min="0" max="1" step=".02" value="'+P[key]+'"></label>').join('')+'<h3>HOW TO PLAY</h3><p>WASD / arrows drive · Tab opens the map · F starts a nearby event · P sets garage GPS · Esc pauses · H opens the guide.</p>';updateMenuShowroom();return;}
  const two=garage.mode==='split'||garage.mode==='quick'&&garage.quickPlayers===2,slot=two?garage.buildSlot:0,id=garage.ids[slot],car=JDM_CARS[id],build=(cars[slot]||car1).build,style=upgradeGarage.mode,tiers=UC.parts(upgradeGarage.state,style,P.engine).fitted;
  const raceMarkup=field('Players','lobby-players',[[1,'Solo race'],[2,'Local split-screen']],garage.quickPlayers)+(garage.quickPlayers===1?careerQuickOptions():'')+field('Route','lobby-route',[['highway','Aoi Expressway Sprint'],['mountain','Fujimi Mountain Circuit'],['coast','Shiosai Coastal Sprint'],['tunnel','Shiosai Tunnel Run'],['custom','Your custom course']],garage.route||'highway')+'<button class="panel-primary" data-lobby="builder">BUILD YOUR OWN ROUTE</button><p class="panel-copy">'+escapeText(race.name)+' · '+(race.length/1000).toFixed(1)+' km · '+race.course.length+' checkpoints</p>';
  const [hp,,torque]=estOutput();garageMenu.render({world:worldGarage.active,car,carId:id,build,two,slot,ids:garage.ids,names:garage.names,cars:Object.entries(JDM_CARS),xp:upgradeGarage.state.xp,rank:UC.rank(upgradeGarage.state),hp,torque,mass:P.mass,engineName:ENGINE_PROFILES[P.engine].name,setup:style,setupTier:UC.setupNames[Math.min(...tiers)],quick:garage.mode==='quick',raceMarkup,routeName:race.name,feedback:garageFeedback,crewLivery:!two&&id==='s14'&&CC.chapterComplete(soloCareer.progress,0),stage:showroomMarkup('garage-car-stage')});
@@ -10798,7 +10837,8 @@ lobby.addEventListener('change',e=>{if(e.target.id==='lobby-opponent'){soloCaree
  if(key==='lobby-route'){garage.route=value;if(value!=='custom')presetCourse(value);renderLobby();}
  if(['lobby-paint','lobby-wheels','lobby-spoiler','lobby-frontBumper','lobby-rearBumper','lobby-smokeColor'].includes(key)){applyPlayerBuild(cars[garage.buildSlot]||car1,{[key.slice(6)]:value});updateMenuShowroom();}
 });
-lobby.addEventListener('input',e=>{if(e.target.id==='lobby-name1'||e.target.id==='lobby-name2'){const slot=e.target.id==='lobby-name1'?0:1;garage.names[slot]=playerName(e.target.value,slot);if(cars[slot])setPlayerName(cars[slot],garage.names[slot]);saveGarage();}if(['lobby-paint','lobby-smokeColor'].includes(e.target.id)){applyPlayerBuild(cars[garage.buildSlot]||car1,{[e.target.id.slice(6)]:e.target.value});updateMenuShowroom();}});
+lobby.addEventListener('change',e=>{if(e.target.dataset.audioVolume)updOut();});
+lobby.addEventListener('input',e=>{if(e.target.dataset.audioVolume){P[e.target.dataset.audioVolume]=clamp(Number(e.target.value)||0,0,1);updateCruiseAudio();return;}if(e.target.id==='lobby-name1'||e.target.id==='lobby-name2'){const slot=e.target.id==='lobby-name1'?0:1;garage.names[slot]=playerName(e.target.value,slot);if(cars[slot])setPlayerName(cars[slot],garage.names[slot]);saveGarage();}if(['lobby-paint','lobby-smokeColor'].includes(e.target.id)){applyPlayerBuild(cars[garage.buildSlot]||car1,{[e.target.id.slice(6)]:e.target.value});updateMenuShowroom();}});
 
 // ================= solo career / one matched-tune rival =================
 const CC=window.CAREER_CORE;
@@ -10870,7 +10910,7 @@ function openPause(){if(!started||pauseState.active||storyDialogue.active||world
 function closePause(){if(!pauseState.active)return;pauseState.active=false;driveUI.showPause(false);setRunPause('pause',false);controllerHub.release();clock.getDelta();if(started){setGameChrome(true);if(AC)AC.resume().catch(console.warn);}}
 function showRoadResult(result){roadResult.active=true;setRunPause('result',true);releaseDrivingInput();setGameChrome(false);driveUI.clock(0,0,false);for(const d of driveUI.drift)d.style.display='none';driveUI.showResult(result);if(AC)AC.suspend().catch(console.warn);}
 function closeRoadResult(){roadResult.active=false;driveUI.hideResult();setRunPause('result',false);controllerHub.release();clock.getDelta();if(started&&!pauseState.active&&!worldGarage.active){setGameChrome(true);if(AC)AC.resume().catch(console.warn);}}
-function handleDriveAction(action){if(action==='retry'){const id=soloCareer.result?.eventId;closeRoadResult();if(id)launchCareerEvent(id,true);else startConfiguredRace();return;}if(action==='continue'){closeRoadResult();if(soloCareer.pendingCompletion){openCareerBoard();return;}syncStoryNav();if(soloCareer.nav?.kind==='debrief')enterStoryStop(true);return;}closePause();if(action==='resume')return;if(action==='exit'){openMainMenu();return;}if(action==='map'){openMap(false);return;}if(action==='garage'){locateGarage();return;}if(action==='jobs'){openCareerBoard();return;}if(action==='help'){setHelpOpen(true);return;}if(action==='story'){if(race.active)return;soloCareer.progress.focus=!soloCareer.progress.focus;saveCareer();if(soloCareer.progress.focus)syncStoryNav();else{soloCareer.nav=null;updateRoadGPS();}return;}}
+function handleDriveAction(action){if(action==='music'){closePause();openMusicPlayer();return;}if(action==='retry'){const id=soloCareer.result?.eventId;closeRoadResult();if(id)launchCareerEvent(id,true);else startConfiguredRace();return;}if(action==='continue'){closeRoadResult();if(soloCareer.pendingCompletion){openCareerBoard();return;}syncStoryNav();if(soloCareer.nav?.kind==='debrief')enterStoryStop(true);return;}closePause();if(action==='resume')return;if(action==='exit'){openMainMenu();return;}if(action==='map'){openMap(false);return;}if(action==='garage'){locateGarage();return;}if(action==='jobs'){openCareerBoard();return;}if(action==='help'){setHelpOpen(true);return;}if(action==='story'){if(race.active)return;soloCareer.progress.focus=!soloCareer.progress.focus;saveCareer();if(soloCareer.progress.focus)syncStoryNav();else{soloCareer.nav=null;updateRoadGPS();}return;}}
 const freeSlides=[{score:CC.driftState(),distance:0,last:null,version:0},{score:CC.driftState(),distance:0,last:null,version:0}],driftAnchor=new THREE.Vector3();let driveHudElapsed=0;
 function updateDriveHUD(dt){const visible=started&&!pauseState.active&&!worldGarage.active&&!storyDialogue.active&&!soloCareer.panelOpen&&!helpOpen&&!roadResult.active&&!photo.active&&!cruisePanelPaused;if(!visible){driveUI.clock(0,0,false);for(const el of driveUI.drift)el.style.display='none';return;}
  const elapsed=race.active&&race.state!=='count'?raceElapsed():0,limit=race.timeLimit||0,left=CC.timeLeft(limit,elapsed,race.players[0]?.penalty||0);driveUI.clock(left,limit,race.active&&race.state==='run');if(race.active&&race.state==='run'&&limit&&left<=10){const n=Math.ceil(left);if(n>0&&n!==race.pressureCount){race.pressureCount=n;beep(600+(10-n)*45,.07);}}
@@ -11100,14 +11140,16 @@ function stepPlayers(h,sampleTime=performance.now()){
 function frame(){
   requestAnimationFrame(frame);
   updateControllerInput();
-  const rawDt=clock.getDelta(),dt=Math.min(rawDt,.05);if(document.hidden)return;updateTrafficBudget(rawDt);updateSoloBudget(rawDt);
+  const rawDt=clock.getDelta(),dt=Math.min(rawDt,.05);syncSoundtrack();if(document.hidden)return;updateTrafficBudget(rawDt);updateSoloBudget(rawDt);
   if(!started){updateSoloFX(0);updateSpeedTrails(0);updateSoloCareer(0);menuShowroom?.render(dt);return;}
+  if(musicPopup.active){updateDriveHUD(0);return;}
   if(worldGarage.active){updateDriveHUD(0);menuShowroom?.render(dt);return;}
   if(pauseState.active||roadResult.active){updateDriveHUD(0);updateSpeedTrails(0);return;}
   if(storyDialogue.active||soloCareer.panelOpen){updateDriveHUD(0);updateDraftVisuals();updateSpeedTrails(0);return;}
   if(helpOpen){updateDraftVisuals();updateSpeedTrails(0);return;}
   if(photo.active){updateDraftVisuals();updateSpeedTrails(0);updatePhoto(dt);renderPhoto();return;}
   if(cruisePanelPaused||tuneEl.style.display==='block'){updateDraftVisuals();updateSpeedTrails(0);updateCruiseAudio();cruisePreviewElapsed+=dt;if(cruisePreviewElapsed>=1/30){updateWeatherFX(cruisePreviewElapsed);renderPausedCruise();cruisePreviewElapsed=0;}return;}
+  updateWorldAtmosphere(dt);
   challengeMarkers.visible=true;
   if(started)cars.forEach((c,i)=>readInput(c,dt,i));
   const sampleEnd=performance.now();let sampleTime=sampleEnd-dt*1000;
@@ -11125,13 +11167,13 @@ function frame(){
 // ================= arcade menu =================
 let hasPlayed=false;
 function setGameChrome(visible){
-  if(!visible){driveUI.clock(0,0,false);for(const el of driveUI.drift)el.style.display='none';careerHUD.style.display='none';if(soloCareer.markers)soloCareer.markers.visible=false;updateSpeedTrails(0);for(const c of cars)if(c.hud?.draftFX)c.hud.draftFX.style.opacity='0';}
+  syncSoundtrack();if(!visible){driveUI.clock(0,0,false);for(const el of driveUI.drift)el.style.display='none';careerHUD.style.display='none';if(soloCareer.markers)soloCareer.markers.visible=false;updateSpeedTrails(0);for(const c of cars)if(c.hud?.draftFX)c.hud.draftFX.style.opacity='0';}
   for(const c of cars)c.hud.root.style.display=visible?'':'none';
   for(const [slot,c] of [car1,car2].entries())if(c?.hud){c.hud.viewport.style.display=visible&&(!slot||split)?'':'none';c.hud.mini.style.display=visible?'':'none';}divider.style.display=visible&&split?'block':'none';
   document.getElementById('help').style.display=visible&&showHelp?'':'none';
 }
 function openMainMenu(){
-  closePause();closeRoadResult();if(worldGarage.active)closeWorldGarage();storyDialogue.cancel();
+  closeMusicPlayer(false);closePause();closeRoadResult();if(worldGarage.active)closeWorldGarage();storyDialogue.cancel();
   closeCareerBoard();  if(!window.gameReady)return;if(photo.active)leavePhoto(false);closeCruisePanel(false);pausePersonalMusic();saveCruiseProgress();started=false;if(race.active)endRace();if(mapOpen)closeMap();
   for(const key of Object.keys(keys))delete keys[key];
   for(const c of cars){Object.assign(c.inp,{thr:0,brk:0,hb:false,clutch:false});c.backfireUntil=0;}
@@ -11145,7 +11187,6 @@ function startMode(twoPlayers){
   if(!window.gameReady)return false;closePause();closeRoadResult();menuShowroom?.hide();
   if(split!==twoPlayers)setSplit(twoPlayers);garageMenu.hide();
   controllerHub.release();initAudio();if(AC)AC.resume().catch(console.warn);
-  if(!radio.autoStarted){radio.autoStarted=true;if(!radio.userSelected)setRadioStation('lofi',true);}
   for(const key of Object.keys(keys))delete keys[key];
   if(photo.active)leavePhoto(false);started=true;hasPlayed=true;resumePersonalMusic();overlay.style.display='none';physicsClock.accumulator=0;clock.getDelta();
   setGameChrome(true);layoutHud();updateCruiseHUD();return true;
@@ -11159,12 +11200,14 @@ const controllerHub=createControllerHub();let controllerStatusText='';
 const controllerStatus=document.createElement('div');controllerStatus.id='controller-status';controllerStatus.setAttribute('role','status');controllerStatus.setAttribute('aria-live','polite');document.body.appendChild(controllerStatus);
 const controllerCSS=document.createElement('style');controllerCSS.textContent=`#controller-status{position:fixed;bottom:7px;left:10px;max-width:90vw;z-index:160;font:11px/1.45 system-ui;color:#d9e7de;background:#10212be8;padding:4px 8px;border-radius:5px;pointer-events:none;display:none}.controller-focus{outline:3px solid #f3ce81!important;outline-offset:3px!important}#controller-status:empty{display:none}`;document.head.appendChild(controllerCSS);
 function controllerPanel(){
+ if(musicPopup.active)return musicUI.root;
  if(storyDialogue.active)return storyDialogue.element;if(pauseState.active)return driveUI.pause;if(roadResult.active)return driveUI.result;if(worldGarage.active)return overlay;
  if(helpOpen)return document.getElementById('instructions');if(!started&&garageMenu.active&&!mapOpen)return overlay;if(tuneEl.style.display==='block')return tuneEl;
  if(photo.active)return null;if(soloCareer.panelOpen)return careerPanel;if(cruisePanelPaused)return cruisePanel;
  if(mapOpen)return mapToolbar;if(!started)return overlay;return null;
 }
 function controllerBack(){
+ if(musicPopup.active){closeMusicPlayer();return;}
  if(pauseState.active){closePause();return;}if(roadResult.active){handleDriveAction('continue');return;}if(worldGarage.active){if(garageMenu.page!=='overview'){garageMenu.open('overview');renderLobby();}else closeWorldGarage();return;}
  if(storyDialogue.active){storyDialogue.cancel();return;}
  if(helpOpen){setHelpOpen(false);return;}if(!started&&garageMenu.active&&garageMenu.page!=='overview'){garageMenu.open('overview');renderLobby();return;}if(tuneEl.style.display==='block'){document.getElementById('tclose').click();return;}
@@ -11196,7 +11239,7 @@ function updateControllerInput(now=performance.now()){
   if(!started)continue;
   if(f.pressed[8]){mapOpen?closeMap():openMap(false);controllerHub.release();return;}
   if(f.pressed[12]){if(!interactCareer()&&nearbySite())openCruisePanel('stops');controllerHub.release();return;}
-  if(f.pressed[13]){openCruisePanel();controllerHub.release();return;}
+  if(f.pressed[13]){openMusicPlayer();controllerHub.release();return;}
   if(f.pressed[14])AUTO=!AUTO;
   if(f.pressed[15]){setHelpOpen(true);controllerHub.release();return;}
  }
