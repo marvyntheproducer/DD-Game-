@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {createHash} from 'node:crypto';
 import {loadGame} from './game-harness.mjs';
+const historicalCourses=JSON.parse(fs.readFileSync(new URL('./fixtures/rival-courses.json',import.meta.url),'utf8'));
+const historicalEvent=id=>historicalCourses.find(e=>e.id===id);
 const {game:g,context,Three}=loadGame();g.boot();
 test('actual startup callback reaches ready with finite terrain, a car, and bounded tree batches',()=>{
   assert.equal(context.window.gameReady,true);
@@ -39,7 +41,7 @@ test('driving every road centre at 108 km/h does not launch at junctions',()=>{
 test('split-screen caps pixels and shadows, and restores solo settings',()=>{
   for(let i=0;i<3;i++){
     g.setSplit(true);assert.equal(g.cars.length,2);assert.equal(g.renderer.ratio,1);assert.equal(g.renderer.shadowMap.enabled,false);
-    g.setSplit(false);assert.equal(g.cars.length,1);assert.equal(g.renderer.ratio,1.5);assert.equal(g.renderer.shadowMap.enabled,true);
+    g.setSplit(false);assert.equal(g.cars.length,1);assert.equal(g.renderer.ratio,Math.min(1.5,Math.sqrt(1.8e6/(context.innerWidth*context.innerHeight))));assert.equal(g.renderer.shadowMap.enabled,true);
   }
 });
 test('camera frusta skip most terrain and tree geometry',()=>{
@@ -318,8 +320,8 @@ test('traffic has solid oriented contacts that stop frontal penetration without 
   g.placeCar(c,0,5,Math.PI/4);assert.equal(g.trafficContact(c,v),null);v.active=false;
 });
 test('solo backfire sound and flame use the same audio event and stay out of split-screen',()=>{
-  g.setStarted(true);g.setSplit(false);const c=g.cars[0],ac=g.state.AC;ac.currentTime=10;
-  c.nextBackfire=0;c.backfireArmed=false;c.lastFxGear=c.gear;c.lastFxCut=false;c.cutT=0;c.rpm=5000;c.inp.thr=1;g.updateBackfire(c);
+  g.setStarted(true);g.setSplit(false);g.initAudio();const c=g.cars[0],ac=g.state.AC;ac.currentTime=10;
+  c.nextBackfire=0;c.exhaustFuel=.8;c.exhaustHeat=.85;c.backfireClock=ac.currentTime;c.backfireArmed=false;c.lastFxGear=c.gear;c.lastFxCut=false;c.cutT=0;c.rpm=5000;c.inp.thr=1;g.updateBackfire(c);
   const before=c.backfireCount||0;c.inp.thr=0;g.updateBackfire(c);assert.equal(c.backfireCount,before+1);
   const event=c.backfireEvent;assert.ok(event.at>10);assert.equal(event.source.startedAt,event.at);g.updateSoloFX(0);assert.equal(c.fxFlame.visible,false);
   ac.currentTime=event.at+.02;g.updateSoloFX(0);assert.equal(c.fxFlame.visible,true);
@@ -383,7 +385,7 @@ test('V4 weather changes lighting and rain budgets without taking tyre grip away
   assert.equal(g.setCruiseEnvironment('night',false),true);assert.equal(g.stars.visible,true);assert.ok(c.headlights.some(l=>l.visible&&l.intensity>0));
   g.setSplit(true);assert.ok(g.cars.every(c=>c.headlights.every(l=>!l.visible)));g.setCruiseEnvironment('night',true);g.updateWeatherFX(1/60);
   assert.equal(g.stars.visible,false);assert.ok(g.rainEffect.geometry.drawRange.count<=1200);assert.ok(g.roadRenderMats.every(m=>m.roughness<.6));
-  assert.deepEqual([g.P.gripF,g.P.gripR],grip);assert.equal(g.setCruiseEnvironment('invalid'),false);g.setSplit(false);g.setCruiseEnvironment('day',false);
+  const splitGrip=[g.P.gripF,g.P.gripR];g.setCruiseEnvironment('day',false);g.setCruiseEnvironment('night',true);assert.deepEqual([g.P.gripF,g.P.gripR],splitGrip);assert.equal(g.setCruiseEnvironment('invalid'),false);g.setSplit(false);assert.deepEqual([g.P.gripF,g.P.gripR],grip);g.setCruiseEnvironment('day',false);
 });
 test('all seven cruise stops have connected paved driveways and persist one postcard per stop',()=>{
   g.race.active=false;g.cruiseProgress.visited={};assert.equal(g.CRUISE_SITES.length,7);
@@ -414,7 +416,8 @@ test('car meets share a capped fleet, receive occasional arrivals and have solid
 test('optional coastal and drift runs award postcards and cancel without resetting progress',()=>{
   g.race.active=false;g.cruiseProgress.badges={};assert.equal(g.startCruiseChallenge('coast'),true);assert.ok(g.cruiseChallenge.route.length>10);
   while(g.cruiseChallenge.active){const gate=g.cruiseChallenge.gates[g.cruiseChallenge.next],c=g.cars[0];g.cruiseChallenge.previous={x:gate.x-gate.tx*3,y:gate.y,z:gate.z-gate.tz*3};c.x=gate.x+gate.tx*3;c.z=gate.z+gate.tz*3;c.y=gate.y;g.updateCruiseChallenge(1/60);}
-  assert.equal(g.cruiseProgress.badges.coast,true);assert.equal(g.startCruiseChallenge('drift'),true);const c=g.cars[0];Object.assign(c,{vx:15,vy:6,contact:1,surfR:1,fxImpact:0});for(let i=0;i<6;i++)g.updateCruiseChallenge(1);assert.equal(g.cruiseProgress.badges.drift,true);
+  assert.equal(g.cruiseProgress.badges.coast,true);assert.equal(g.startCruiseChallenge('drift'),true);const c=g.cars[0];Object.assign(c,{vx:18,vy:12,contact:1,surfR:1,fxImpact:0,vwx:0,vwz:0});for(let i=0;i<60;i++)g.updateCruiseChallenge(1/60);assert.equal(g.cruiseProgress.badges.drift,undefined,'stationary drifting cannot earn a score postcard');
+  const path=g.cruiseChallenge.route;for(let i=0;i<path.length&&g.cruiseChallenge.active;i++){const a=path[i],b=path[Math.min(i+1,path.length-1)],len=Math.hypot(b.x-a.x,b.z-a.z)||1;Object.assign(c,{x:a.x,z:a.z,y:a.y,vwx:(b.x-a.x)/len*22,vwz:(b.z-a.z)/len*22});g.updateCruiseChallenge(.1);}assert.equal(g.cruiseProgress.badges.drift,true);assert.ok(g.cruiseChallenge.score.banked>=750);
   g.startCruiseChallenge('clean');const last=g.cruiseChallenge.gates.at(-1);g.cruiseChallenge.next=g.cruiseChallenge.gates.length-1;g.cruiseChallenge.previous={x:last.x-last.tx*3,y:last.y,z:last.z-last.tz*3};Object.assign(c,{x:last.x+last.tx*3,z:last.z+last.tz*3,y:last.y,fxImpact:1});g.updateCruiseChallenge(1/60);assert.equal(g.cruiseProgress.badges.clean,undefined);assert.equal(g.cruiseChallenge.result.clean,false);c.fxImpact=0;
   g.startCruiseChallenge('clean');g.cancelCruiseChallenge();assert.equal(g.cruiseChallenge.active,false);assert.equal(g.cruiseProgress.badges.coast,true);assert.equal(g.startCruiseChallenge('missing'),false);
 });
@@ -422,20 +425,12 @@ test('exploration saves distance and unlocks a banner without changing car perfo
   g.setStarted(true);g.closeCruisePanel();g.cruiseProgress.visited={};g.cruiseProgress.distance=0;assert.equal(g.normalizedBuild({decal:'postcard'}).decal,'works');
   for(const id of ['store','fuel','seaside'])g.visitCruiseSite(id);assert.equal(g.normalizedBuild({decal:'postcard'}).decal,'postcard');const c=g.cars[0];c.vwx=10;c.vwz=0;g.updateCruiseLife(1);assert.equal(g.cruiseProgress.distance,10);g.saveCruiseProgress();assert.equal(JSON.parse(context.localStorage.getItem('dd-progress-v4')).distance,10);g.setStarted(false);
 });
-test('radio stations use original embedded audio, release old sources and keep independent volumes',async()=>{
-  g.setStarted(true);g.closeCruisePanel();const originalFetch=context.fetch;context.fetch=async()=>{throw new Error('Radio must not fetch external media');};
-  assert.equal(await g.setRadioStation('lofi'),true);const first=g.radio.source;assert.equal(await g.setRadioStation('ambient'),true);assert.equal(first.stopped,true);assert.equal(first.connections.length,0);
-  await Promise.all([g.setRadioStation('jazz'),g.setRadioStation('lofi')]);assert.equal(g.radio.station,'lofi');assert.ok(g.radio.source);assert.ok(g.radio.buffers.size<=3);
-  g.P.engineVolume=.3;g.P.musicVolume=.5;g.updateCruiseAudio();assert.equal(g.radio.gain.gain.value,.5);assert.equal(await g.setRadioStation('missing'),false);assert.equal(g.radio.source,null);
-  const manifest=JSON.parse(fs.readFileSync(new URL('../Drift Drive/audio/radio/manifest.json',import.meta.url),'utf8'));assert.equal(manifest.length,3);
-  for(const item of manifest){const bytes=fs.readFileSync(new URL('../Drift Drive/audio/radio/'+item.file,import.meta.url));assert.equal(bytes.toString('ascii',0,4),'OggS');assert.equal(createHash('sha256').update(bytes).digest('hex'),item.sha256);assert.ok(item.seconds>50);}
-  await g.setRadioStation('off');context.fetch=originalFetch;g.P.engineVolume=.8;g.P.musicVolume=.2;g.setStarted(false);
+test('streamed soundtrack follows race context, pauses independently and never uses the retired station bank',async()=>{
+ g.setStarted(true);g.closeCruisePanel();g.endRace();g.soundtrack.setPaused(false);g.syncSoundtrack();assert.equal(g.soundtrack.snapshot().mode,'drive');assert.ok(g.soundtrack.snapshot().track.contexts.includes('drive'));assert.equal(g.soundtrack.media.paused,false);
+ g.presetCourse('coast');g.startRace();assert.equal(g.soundtrack.snapshot().mode,'race');assert.ok(g.soundtrack.snapshot().track.contexts.includes('race'));g.soundtrack.setPaused(true);g.endRace();assert.equal(g.soundtrack.snapshot().mode,'drive');assert.equal(g.soundtrack.media.paused,true);g.soundtrack.setPaused(false);g.openMainMenu();assert.equal(g.soundtrack.media.paused,true);g.startMode(false);assert.equal(g.soundtrack.media.paused,false);g.openMainMenu();
 });
-test('personal music is local, revokes replaced object URLs and pauses with the menu',async()=>{
-  const urls=[],revoked=[];context.URL={createObjectURL:file=>{const url='blob:local-'+urls.length;urls.push(url);return url;},revokeObjectURL:url=>revoked.push(url)};
-  context.Audio=class{constructor(url){this.src=url;this.paused=true;}play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}};
-  g.setStarted(true);assert.equal(g.importPersonalMusic({name:'not-a-song.txt',type:'text/plain'}),false);assert.equal(g.importPersonalMusic({name:'My cruise.mp3',type:'audio/mpeg'}),true);await Promise.resolve();assert.equal(g.radio.station,'personal');assert.equal(g.radio.personal.paused,false);
-  g.openMainMenu();assert.equal(g.radio.personal.paused,true);g.startMode(false);assert.equal(g.radio.personal.paused,false);assert.equal(g.importPersonalMusic({name:'Another song.ogg',type:'audio/ogg'}),true);assert.deepEqual(revoked,['blob:local-0']);await g.setRadioStation('off');g.radio.personal=null;g.radio.personalURL=null;g.setStarted(false);
+test('the small music overlay pauses driving and the actual race clock, while music can keep playing',()=>{
+ g.setStarted(true);g.soundtrack.setPaused(false);g.presetCourse('coast');g.startRace();g.race.state='run';g.race.tStart=context.performance.now()-1000;assert.equal(g.openMusicPlayer(),true);assert.equal(g.musicPopup.active,true);assert.ok(g.runPause.reasons.has('music'));assert.equal(g.soundtrack.media.paused,false);const at=g.cars[0].x;g.frame();assert.equal(g.cars[0].x,at);assert.equal(g.controllerPanel(),g.musicUI.root);g.controllerBack();assert.equal(g.musicPopup.active,false);assert.equal(g.runPause.reasons.has('music'),false);g.endRace();g.openMainMenu();
 });
 test('photo mode freezes physics, traffic, challenge progress and mileage while orbiting and exporting',()=>{
   g.setStarted(true);g.closeCruisePanel();g.startCruiseChallenge('coast');const c=g.cars[0];c.vwx=20;const state={x:c.x,z:c.z,distance:g.cruiseProgress.distance,next:g.cruiseChallenge.next,traffic:g.traffic.aiSteps};
@@ -458,14 +453,15 @@ test('solo grass throws bounded natural dust and clippings only from grounded un
   g.placeCar(c,0,0,0);g.updVisual(c,0);c.vwx=20;c.wR=70;assert.equal(g.updateGrassFX(c,.05),0);
   g.setSplit(true);assert.equal(g.updateGrassFX(c,.05),0);assert.equal(g.smokeMat.uniforms.uSolo.value,0);g.setSplit(false);g.setStarted(false);
 });
-test('solo limiter pops repeat at a bounded rate and retain physics hits between render frames',()=>{
+test('backfires retain real ignition-cut hits but never machine-gun at steady redline',()=>{
   g.setStarted(true);g.setSplit(false);g.initAudio();const c=g.cars[0],ac=g.state.AC;
   g.placeCar(c,0,0,0);Object.assign(c.inp,{thr:1,clutch:true,hb:false});c.rpm=g.P.redline+200;g.prePhys(c);g.step(c,1/240);
-  assert.equal(c.limiterPulse,true);c.cutT=0;c.rpm=g.P.redline-200;c.nextBackfire=0;ac.currentTime=30;const initial=c.backfireCount||0;
+  assert.equal(c.limiterPulse,true);c.cutT=0;c.rpm=g.P.redline-200;c.nextBackfire=0;c.exhaustFuel=.9;c.exhaustHeat=.85;c.backfireClock=30;ac.currentTime=30;const initial=c.backfireCount||0;
   g.updateBackfire(c);assert.equal(c.backfireCount,initial+1);assert.equal(c.limiterPulse,false);
   const event=c.backfireEvent;assert.equal(event.source.startedAt,event.at);ac.currentTime=event.at+.02;g.updateSoloFX(0);assert.equal(c.fxFlame.visible,true);
   for(let n=1;n<=120;n++){ac.currentTime=30+n/60;c.rpm=g.P.redline-40;g.updateBackfire(c);}
-  const pops=c.backfireCount-initial;assert.ok(pops>=7&&pops<=9,'bounded limiter pops: '+pops);
+  const pops=c.backfireCount-initial;assert.equal(pops,1,'steady redline without new cuts must not create more pops');
+  ac.currentTime+=2;c.exhaustFuel=.9;c.exhaustHeat=.85;c.limiterPulse=true;g.updateBackfire(c);assert.equal(c.backfireCount,initial+2,'a new hot ignition cut can still pop');
   const before=c.backfireCount;c.rpm=g.P.redline-500;c.backfireArmed=false;ac.currentTime+=1;g.updateBackfire(c);assert.equal(c.backfireCount,before);
   c.rpm=g.P.redline;c.shiftT=.1;g.updateBackfire(c);assert.equal(c.backfireCount,before);
   g.setSplit(true);c.shiftT=0;c.limiterPulse=true;g.updateBackfire(c);assert.equal(c.backfireCount,before);assert.equal(c.limiterPulse,false);
@@ -549,11 +545,8 @@ test('live engine receives player RPM, boost and ignition cuts with no sample pl
   for(const slot of [0,1]){const sent=messages.filter(m=>m.slot===slot);assert.ok(sent.length>0);assert.ok(sent.every(m=>Number.isFinite(m.state.rpm)&&m.state.boost>0));assert.equal(sent.at(-1).state.cut,slot===1);}
   g.setLiveEngine(null);g.setSplit(false);g.setStarted(false);
 });
-test('V5 radio starts on first mode entry and respects an explicit Off choice on resume',async()=>{
-  g.openMainMenu();await g.setRadioStation('off');g.radio.autoStarted=false;g.radio.userSelected=false;g.startMode(false);
-  await Promise.resolve();await Promise.resolve();await Promise.resolve();assert.equal(g.radio.station,'lofi');assert.equal(g.radio.autoStarted,true);
-  await g.setRadioStation('off');g.openMainMenu();g.startMode(false);assert.equal(g.radio.station,'off');
-  g.radio.autoStarted=false;g.startMode(false);assert.equal(g.radio.station,'off');g.openMainMenu();
+test('soundtrack starts with driving and respects user pause across mode resumes',()=>{
+ g.openMainMenu();g.soundtrack.setPaused(false);g.startMode(false);assert.equal(g.soundtrack.media.paused,false);g.soundtrack.setPaused(true);g.openMainMenu();g.startMode(false);assert.equal(g.soundtrack.media.paused,true);g.openMainMenu();g.soundtrack.setPaused(false);
 });
 
 test('camera code is exactly the original V4 implementation',()=>{
@@ -588,7 +581,7 @@ test('live 2JZ retains bass shaping, BOV and synchronized backfires',async()=>{
   g.endRace();g.setSplit(false);g.setStarted(true);g.initAudio();g.selectEngine('JZ2Tour','factory');const c=g.cars[0];
   assert.ok(c.au.engineLow.gain.value>0&&c.au.engineHigh.gain.value<0);c.rpm=3300;c.inp.thr=1;c.shiftT=0;c.inp.clutch=false;c.spool=1;g.updAudio(c,1/60,20,0);
   assert.ok(Number.isFinite(c.au.audioRPM));assert.equal(c.au.layers,undefined);
-  const count=c.au.bovCount||0;c.nextBackfire=0;c.backfireArmed=true;c.inp.thr=0;g.state.AC.currentTime+=1;g.updAudio(c,1/60,20,0);assert.equal(c.au.bovCount,count+1);
+  const count=c.au.bovCount||0;c.nextBackfire=0;c.backfireArmed=true;c.exhaustFuel=.9;c.exhaustHeat=.85;c.inp.thr=0;g.state.AC.currentTime+=1;g.updAudio(c,1/60,20,0);assert.equal(c.au.bovCount,count+1);
   assert.ok(c.au.lastBov.until-c.au.lastBov.at>.4);assert.ok(c.backfireEvent&&c.backfireEvent.source.buffer);const event=c.backfireEvent;g.state.AC.currentTime=event.at+.02;g.updateSoloFX(0);assert.equal(c.fxFlame.visible,true);g.setStarted(false);
 });
 test('each split viewport contains its own gauge and car-centred minimap at common window sizes',()=>{
@@ -830,32 +823,6 @@ test('V6 adds a connected caldera district with bounded scenery and the original
  assert.ok(g.soloCareer.sceneGroup.children.length<=8);let lights=0;g.soloCareer.sceneGroup.traverse(o=>{if(o.isLight)lights++;if(o.isInstancedMesh)assert.ok(o.count<=150);});assert.equal(lights,0);
 });
 
-test('V6 career requires a destination, blocks locked events and completes all twelve objectives with persistent rewards',()=>{
- g.endRace();g.setSplit(false);g.setStarted(true);g.soloCareer.progress=g.CC.normalize({});
- assert.equal(g.selectCareerEvent('caldera-final'),false);assert.equal(g.applyCareerReward(0),false);assert.equal(g.careerFastTravel('kurohana'),false);
- g.placeCar(g.cars[0],-6800,6000,0);assert.equal(g.careerContinue(),true);assert.equal(g.soloCareer.nav.kind,'hub');assert.ok(g.soloCareer.nav.route.length>1);
- const perf=context.performance;let now=0;context.performance={now:()=>now};
- for(const event of g.CC.events){assert.equal(g.selectCareerEvent(event.id),true);assert.equal(g.soloCareer.nav.kind,'event');const point=g.careerStartPoint?g.careerStartPoint(event):{x:g.world.NODES[event.nodes[0]][0],z:g.world.NODES[event.nodes[0]][1]};
-  g.placeCar(g.cars[0],point.x,point.z,0);assert.equal(g.launchCareerEvent(event.id),true);assert.equal(g.cars.length,1);assert.equal(g.race.players.length,event.rival?2:1);
-  if(event.rival){assert.equal(g.soloCareer.rival.tuneSignature,JSON.stringify(g.P));assert.equal(g.soloCareer.rival.au,null);assert.equal(g.soloCareer.rival.hud.root,undefined);}
-  now+=3001;g.updRace();const p=g.race.players[0],c=g.cars[0],active=g.soloCareer.active;active.drift=event.driftGoal*1.6;
-  const perGate=active.par*.7/g.race.course.length;
-  for(const gate of g.race.course){p.previous={x:gate.x-gate.tx*3,z:gate.z-gate.tz*3,y:gate.y};p.previousTime=now;c.x=gate.x+gate.tx*3;c.z=gate.z+gate.tz*3;c.y=gate.y;now+=perGate*1000;g.updRace();}
-  assert.equal(p.done,true,event.id+' finish');g.updateSoloRace(1/60);assert.equal(g.soloCareer.result.success,true,event.id+' objective');assert.ok(g.soloCareer.progress.results[event.id]);assert.equal(g.soloCareer.rival,null);assert.equal(g.race.active,false);g.closeCareerBoard();
- }
- assert.equal(Object.keys(g.soloCareer.progress.results).length,12);assert.match(context.document.getElementById('menu-career').textContent,/12\/12/);assert.match(g.soloCareer.result.message,/CAREER COMPLETE/);assert.equal(g.applyCareerReward(2),true);assert.equal(g.cars[0].build.careerStyle,'caldera');assert.ok(g.cars[0].careerLivery.children.length===2);
- const saved=context.localStorage.getItem('dd-career-v6');assert.equal(Object.keys(g.CC.normalize(JSON.parse(saved)).results).length,12);const restored=loadGame(undefined,{'dd-career-v6':saved}).game;assert.equal(restored.careerRewardAvailable('caldera'),true);assert.equal(restored.normalizedBuild({careerStyle:'caldera'}).careerStyle,'caldera');
- context.performance=perf;g.soloCareer.result=null;g.setStarted(false);
-});
-
-test('V6 failed drift objectives and aborted events do not grant progression; saves report storage failure',()=>{
- g.endRace();g.setStarted(true);const progress=g.soloCareer.progress;g.soloCareer.progress=g.CC.normalize({});g.CC.award(g.soloCareer.progress,'first-light',{success:true,time:100,medal:1});
- const perf=context.performance;let now=0;context.performance={now:()=>now};g.selectCareerEvent('sideways');const event=g.careerEvent('sideways'),point=g.world.NODES[event.nodes[0]];g.placeCar(g.cars[0],...point,0);g.launchCareerEvent('sideways');now=3001;g.updRace();const p=g.race.players[0];p.done=true;p.time=100;g.updateSoloRace(1/60);assert.equal(g.soloCareer.result.success,false);assert.equal(g.soloCareer.progress.results.sideways,undefined);g.closeCareerBoard();
- g.selectCareerEvent('sideways');g.placeCar(g.cars[0],...point,0);g.launchCareerEvent('sideways');g.endRace();assert.equal(g.soloCareer.active,null);assert.equal(g.soloCareer.progress.results.sideways,undefined);
- const set=context.localStorage.setItem;context.localStorage.setItem=()=>{throw new Error('quota');};assert.equal(g.saveCareer(),false);assert.match(g.soloCareer.saveError,/could not/);context.localStorage.setItem=set;g.saveCareer();assert.equal(g.soloCareer.saveError,'');
- g.soloCareer.progress=progress;g.soloCareer.result=null;context.performance=perf;g.setStarted(false);
-});
-
 test('V6 rival stays out of human slots and split screen; target tune and laptop budget are explicit',()=>{
  g.endRace();g.setStarted(true);g.setSplit(false);g.presetCourse('coast');g.startRace({rival:true});assert.equal(g.cars.length,1);assert.equal(g.raceCars().length,2);assert.equal(g.soloCareer.rival.carId,g.cars[0].carId);assert.equal(g.soloCareer.rival.tuneSignature,JSON.stringify(g.P));assert.equal(g.soloCareer.rival.au,null);
  let shadows=0,lights=0;g.soloCareer.rival.root.traverse(o=>{if(o.isLight&&o.visible)lights++;if(o.isMesh&&o.castShadow)shadows++;});assert.equal(lights,0);assert.equal(shadows,0);const smokeHead=g.smokeState.head;g.soloCareer.rival.hit=3;g.soloCareer.rival.land=4;g.updateSoloCareer(1/60);assert.equal(g.soloCareer.rival.hit,0);assert.equal(g.soloCareer.rival.land,0);assert.equal(g.smokeState.head,smokeHead);assert.equal(g.soloCareer.rival.lights.visible,false);
@@ -875,37 +842,31 @@ test('V6.2 pro rival completes career, Quick Race, multi-lap and high-power drif
  function qualify(event,preset=false){if(preset)g.presetCourse(event.id);else g.configureCareerRoute(event);g.startRace({rival:true});now+=3001;g.updRace();g.placeCar(g.cars[0],-6800,6000,0);g.cars[0].frozen=true;const bot=g.soloCareer.rival;let maximumBoost=0,spinSeconds=0,steerTravel=0,lastSteer=0,slideSeconds=0;
   const seconds=Math.ceil(Math.max(720,g.careerPar()*(g.race.loop?g.race.laps:1)*1.6));for(let k=0;k<seconds*240&&!g.race.players[1].done;k++){now+=1000/240;g.stepPlayers(1/240,now);maximumBoost=Math.max(maximumBoost,bot.assistAx||0);if(bot.ai.controlledSlide)slideSeconds+=1/240;if(k%8===0){steerTravel+=Math.abs(bot.steer-lastSteer);lastSteer=bot.steer;}if(Math.hypot(bot.vwx,bot.vwz)>8&&Math.abs(Math.atan2(bot.vy,Math.max(.1,bot.vx)))>1.05)spinSeconds+=1/240;if(k%4===0)g.updRace();if(bot.ai.recoveries>2)break;}
   assert.equal(g.race.players[1].done,true,event.id+' · '+g.race.players[1].next+'/'+g.race.total+' · recoveries '+bot.ai.recoveries+' · budget '+seconds+'s');assert.ok(bot.ai.recoveries<=1,event.id+' recoveries');assert.equal(maximumBoost,0,event.id+' hidden power assistance');if(!preset&&['ren-run','aya-run','sora-run'].includes(event.id))assert.ok(spinSeconds<.5,event.id+' spin time '+spinSeconds);if(!preset&&g.P.hp<400){const v63={'ren-run':72.1542,'aya-run':126.1708,'sora-run':115.8208},travel={'ren-run':14.6396,'aya-run':22.5962,'sora-run':10.7433};if(v63[event.id]){const v64={'ren-run':67.81,'aya-run':111.57,'sora-run':114.85};assert.ok(g.race.players[1].time<v64[event.id]-.1,event.id+' faster than V6.4');assert.ok(g.race.players[1].time<v63[event.id],event.id+' faster than V6.3');assert.ok(steerTravel<travel[event.id]*.7,event.id+' gradual steering '+steerTravel);console.log('V6.4 steering',event.id,steerTravel.toFixed(2)+'rad vs V6.3 '+travel[event.id]+'rad', 'controlled slide',slideSeconds.toFixed(2)+'s');}}const before=g.P.hp<400?{'ren-run':85.6708,'aya-run':139.21,'sora-run':135.98}:{'ren-run':92.0042,'sora-run':135.3708};if(!preset&&before[event.id]){assert.ok(g.race.players[1].time<before[event.id]*.99,event.id+' pace improvement '+g.race.players[1].time);console.log('V6.2 pace',event.id,g.race.players[1].time.toFixed(2)+'s vs V6.1 '+before[event.id]+'s');}g.endRace();}
- for(const event of g.CC.events.filter(e=>e.rival))qualify(event);for(const id of ['highway','mountain','coast','tunnel'])qualify({id},true);
- g.applyHandlingPreset('drift');Object.assign(g.P,{hp:600,torque:700,boost:20});for(const id of ['ren-run','sora-run'])qualify(g.careerEvent(id));
+ for(const event of historicalCourses)qualify(event);for(const id of ['highway','mountain','coast','tunnel'])qualify({id},true);
+ g.applyHandlingPreset('drift');Object.assign(g.P,{hp:600,torque:700,boost:20});for(const id of ['ren-run','sora-run'])qualify(historicalEvent(id));
  Object.assign(g.P,saved);context.performance=perf;g.setStarted(false);
 });
 
-test('V6.1 career map exposes all twelve starts with distinct selectable markers and lock states',()=>{
- g.endRace();g.setSplit(false);g.setStarted(true);const saved=g.soloCareer.progress;g.soloCareer.progress=g.CC.normalize({});
- const T=(x,z)=>[(x+7000)/14000*700,(z+7000)/14000*700],markers=g.careerMapMarkers(700,T);
- assert.equal(markers.length,12);assert.equal(markers.filter(m=>m.state==='ready').length,1);assert.equal(new Set(markers.map(m=>m.x+','+m.y)).size,12);
- for(const m of markers)assert.equal(g.careerMapHit(m.x,m.y,700,T).event.id,m.event.id);
- g.openMap(false);g.renderCareerMapInfo('first-light');let html=context.document.getElementById('career-map-info').innerHTML;assert.match(html,/GPS TO EVENT START/);assert.match(html,/press F/);assert.match(html,/below 11/);assert.doesNotMatch(html,/<button[^>]*disabled/);
- g.renderCareerMapInfo('sora-run');html=context.document.getElementById('career-map-info').innerHTML;assert.match(html,/Complete the previous/);assert.match(html,/<button[^>]*disabled/);
- g.closeMap();g.setSplit(true);assert.equal(g.careerMapMarkers(700,T).length,0);g.setSplit(false);g.soloCareer.progress=saved;g.setStarted(false);
+test('career GPS exposes one active contact and the garage, without a list of upcoming races',()=>{
+ g.endRace();g.setSplit(false);g.setStarted(true);const saved=g.soloCareer.progress;g.soloCareer.progress=g.CC.normalize();g.soloCareer.progress.started=true;g.syncStoryNav();const T=(x,z)=>[(x+7000)/14000*700,(z+7000)/14000*700],markers=g.careerMapMarkers(700,T);assert.equal(markers.length,1);assert.equal(markers[0].event.name,'Aki');assert.equal(g.careerMapHit(markers[0].x,markers[0].y,700,T).event.id,'long-way-home');g.renderCareerMapInfo();const html=context.document.getElementById('career-map-info').innerHTML;assert.match(html,/Garage/);assert.doesNotMatch(html,/The Invitation|Finding the Balance|map-career-event/);g.setSplit(true);assert.equal(g.careerMapMarkers(700,T).length,0);g.setSplit(false);g.soloCareer.progress=saved;g.soloCareer.nav=null;g.setStarted(false);
 });
 
 test('V6.1 menu separates home, setup, garage and settings while keeping all driving modes',()=>{
  g.openMainMenu();const overlay=context.document.getElementById('overlay'),lobby=g.lobby;assert.equal(overlay.dataset.page,'home');assert.equal(lobby.style.display,'none');assert.equal(context.document.getElementById('load-panel').style.display,'none');
  for(const mode of ['solo','quick','split']){g.chooseLobbyMode(mode);assert.equal(overlay.dataset.page,'setup');assert.equal(lobby.style.display,'block');assert.match(lobby.innerHTML,/data-lobby="launch"/);assert.doesNotMatch(lobby.innerHTML,/<details open/);}
- g.showMenuPage('garage');assert.equal(g.state.split,false);assert.match(lobby.innerHTML,/<details open/);assert.match(lobby.innerHTML,/YOUR GARAGE/);
+ g.showMenuPage('garage');assert.equal(g.state.split,false);assert.match(lobby.innerHTML,/data-garage-page="advanced"/);assert.match(lobby.innerHTML,/YOUR GARAGE/);assert.match(lobby.innerHTML,/data-pane="overview"/);assert.doesNotMatch(lobby.innerHTML,/id="tune-hp"/);
  g.showMenuPage('settings');assert.match(lobby.innerHTML,/GRAPHICS/);assert.doesNotMatch(lobby.innerHTML,/lobby-car1/);g.showMenuPage('home');assert.equal(lobby.style.display,'none');
 });
 
 test('V6.2 rival owns a distinct grip-aware line and changes lateral plans around the player',()=>{
- g.setStarted(true);g.setSplit(false);g.configureCareerRoute(g.careerEvent('ren-run'));g.startRace({rival:true});g.race.state='run';const bot=g.soloCareer.rival,signature=JSON.stringify(g.P);assert.ok(bot.ai.line.some((p,i)=>Math.hypot(p.x-g.race.route[i].x,p.z-g.race.route[i].z)>.2));
+ g.setStarted(true);g.setSplit(false);g.configureCareerRoute(historicalEvent('ren-run'));g.startRace({rival:true});g.race.state='run';const bot=g.soloCareer.rival,signature=JSON.stringify(g.P);assert.ok(bot.ai.line.some((p,i)=>Math.hypot(p.x-g.race.route[i].x,p.z-g.race.route[i].z)>.2));
  const at=(c,p,d)=>{const gate=g.gateAtDistance(g.race.route,d);g.placeCar(c,gate.x,gate.z,Math.atan2(-gate.tz,gate.tx));c.frozen=false;p.next=g.race.course.findIndex(q=>q.distance>=d);c.vwx=gate.tx*30;c.vwz=gate.tz*30;};
  at(g.cars[0],g.race.players[0],355);at(bot,g.race.players[1],315);g.readSoloRival(.05);assert.ok(['tow','chase'].includes(bot.ai.mode));const first=bot.ai.offset;
  at(g.cars[0],g.race.players[0],325);at(bot,g.race.players[1],315);g.readSoloRival(.05);assert.ok(['pass','pressure'].includes(bot.ai.mode));for(let i=0;i<10;i++)g.readSoloRival(.05);assert.notEqual(bot.ai.offset,first);assert.equal(JSON.stringify(g.P),signature);assert.equal(bot.tuneSignature,signature);assert.equal(bot.ai.pace,undefined);g.endRace();g.setStarted(false);
 });
 
 test('V6.2 pro driver short-shifts wheelspin and physically reverses to rejoin without teleporting',()=>{
- g.endRace();g.setSplit(false);g.setStarted(true);const saved={...g.P};g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset('drift');Object.assign(g.P,{hp:600,torque:700,boost:20});g.configureCareerRoute(g.careerEvent('ren-run'));g.startRace({rival:true});g.race.state='run';const c=g.soloCareer.rival,p=g.race.players[1],at=g.gateAtDistance(g.race.route,80);g.placeCar(c,at.x,at.z,Math.atan2(-at.tz,at.tx));c.frozen=false;p.next=g.race.course.findIndex(q=>q.distance>=80);c.gear=1;c.rpm=g.P.redline*.9;c.vx=12;c.vwx=at.tx*12;c.vwz=at.tz*12;c.wR=80;c.shiftCooldown=0;c.shiftT=0;g.readSoloRival(.05);assert.equal(c.gear,2);
+ g.endRace();g.setSplit(false);g.setStarted(true);const saved={...g.P};g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset('drift');Object.assign(g.P,{hp:600,torque:700,boost:20});g.configureCareerRoute(historicalEvent('ren-run'));g.startRace({rival:true});g.race.state='run';const c=g.soloCareer.rival,p=g.race.players[1],at=g.gateAtDistance(g.race.route,80);g.placeCar(c,at.x,at.z,Math.atan2(-at.tz,at.tx));c.frozen=false;p.next=g.race.course.findIndex(q=>q.distance>=80);c.gear=1;c.rpm=g.P.redline*.9;c.vx=12;c.vwx=at.tx*12;c.vwz=at.tz*12;c.wR=80;c.shiftCooldown=0;c.shiftT=0;g.readSoloRival(.05);assert.equal(c.gear,2);
  g.placeCar(c,at.x,at.z,Math.atan2(-at.tz,at.tx));c.frozen=false;c.ai.stuck=2;c.ai.reverseCooldown=0;const version=c.teleportVersion,x=c.x,z=c.z;g.readSoloRival(.05);assert.equal(c.ai.mode,'rejoin');assert.equal(c.gear,-1);assert.ok(c.inp.thr>0);assert.equal(c.teleportVersion,version);assert.equal(c.x,x);assert.equal(c.z,z);assert.equal(c.ai.recoveries,0);g.endRace();Object.assign(g.P,saved);g.setStarted(false);
 });
 
@@ -935,7 +896,7 @@ test('V6.3 AI catch-up accelerates the actual underpowered bot without fighting 
 
 test('V6.3 boosted rival negotiates city and highland corners behind a route-following target',()=>{
  g.endRace();g.setStarted(true);g.setSplit(false);const saved={...g.P},perf=context.performance;let now=0;context.performance={now:()=>now};
- for(const [id,drift] of [['ren-run',false],['sora-run',true]]){g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset(drift?'drift':'street');g.P.mass=1250;if(drift)Object.assign(g.P,{hp:600,torque:700,boost:20});g.configureCareerRoute(g.careerEvent(id));g.startRace({rival:true});now+=3001;g.updRace();const human=g.cars[0],bot=g.soloCareer.rival;let maxBoost=0,maxAcceleration=0,spins=0;
+ for(const [id,drift] of [['ren-run',false],['sora-run',true]]){g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset(drift?'drift':'street');g.P.mass=1250;if(drift)Object.assign(g.P,{hp:600,torque:700,boost:20});g.configureCareerRoute(historicalEvent(id));g.startRace({rival:true});now+=3001;g.updRace();const human=g.cars[0],bot=g.soloCareer.rival;let maxBoost=0,maxAcceleration=0,spins=0;
   for(let k=0;k<800*240&&!g.race.players[1].done;k++){const distance=g.routeProgress(bot,g.race.players[1]);if(distance<g.race.length-200){const d=Math.min(g.race.length-10,distance+140),at=g.gateAtDistance(g.race.route,d),speed=Math.min(65,Math.max(18,context.window.RIVAL_CORE.sample(bot.ai.line,d).speed*.95));Object.assign(human,{x:at.x,y:at.y,z:at.z,yaw:Math.atan2(-at.tz,at.tx),vwx:at.tx*speed,vwz:at.tz*speed,frozen:false,contact:1,gear:3,shiftT:0,wallContact:0});human.inp={thr:1,brk:0,hb:false,clutch:false};const p=g.race.players[0];p.next=g.race.course.findIndex(q=>q.distance>d);if(p.next<0)p.next=g.race.course.length-1;p.done=false;p.samples=[];p.previous={x:human.x,y:human.y,z:human.z};p.previousTime=now;}else{human.x=-6800;human.z=6000;human.vwx=human.vwz=0;human.frozen=true;g.race.players[0].next=0;g.race.players[0].done=false;}
    now+=1000/240;g.stepPlayers(1/240,now);maxBoost=Math.max(maxBoost,bot.raceBoost||0);maxAcceleration=Math.max(maxAcceleration,bot.assistAx||0);if(Math.hypot(bot.vwx,bot.vwz)>8&&Math.abs(Math.atan2(bot.vy,Math.max(.1,bot.vx)))>1.05)spins+=1/240;if(k%4===0)g.updRace();if(bot.ai.recoveries>1)break;
   }
@@ -1026,8 +987,41 @@ test('high-power rival measures low-speed wheel slip physically and respects tra
 test('trained rival retains matched power and clean progress on composed high-power career routes',()=>{
  g.endRace();g.setSplit(false);g.setStarted(true);const saved={...g.P},perf=context.performance;let now=0;context.performance={now:()=>now};
  try{for(const [hp,mode,id]of [[600,'drift','ren-run'],[600,'drift','sora-run'],[450,'street','ren-run'],[450,'drift','ren-run'],[850,'street','ren-run'],[850,'drift','ren-run'],[850,'street','sora-run'],[850,'drift','sora-run']]){
-  g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset(mode);Object.assign(g.P,{hp,torque:hp===850?1000:700,boost:hp===850?30:20,mass:1250});const signature=JSON.stringify(g.P);g.configureCareerRoute(g.careerEvent(id));g.startRace({rival:true});now+=3001;g.updRace();g.placeCar(g.cars[0],-6800,6000,0);g.cars[0].frozen=true;const bot=g.soloCareer.rival;let spin=0,boost=0;
+  g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset(mode);Object.assign(g.P,{hp,torque:hp===850?1000:700,boost:hp===850?30:20,mass:1250});const signature=JSON.stringify(g.P);g.configureCareerRoute(historicalEvent(id));g.startRace({rival:true});now+=3001;g.updRace();g.placeCar(g.cars[0],-6800,6000,0);g.cars[0].frozen=true;const bot=g.soloCareer.rival;let spin=0,boost=0;
   for(let k=0;k<240*350&&!g.race.players[1].done&&!bot.ai.recoveries;k++){now+=1000/240;g.stepPlayers(1/240,now);boost=Math.max(boost,bot.assistAx||0);if(Math.hypot(bot.vwx,bot.vwz)>8&&Math.abs(Math.atan2(bot.vy,Math.max(.1,bot.vx)))>1.05)spin+=1/240;if(k%4===0)g.updRace();}
   const name=id+' '+mode+' '+hp+'hp';assert.equal(g.race.players[1].done,true,name+' finish');assert.equal(bot.ai.recoveries,0,name+' resets');assert.ok(spin<.5,name+' spin time '+spin);assert.equal(boost,0,name+' engine advantage');assert.equal(JSON.stringify(g.P),signature);assert.equal(bot.tuneSignature,signature);if(hp===600&&mode==='drift')assert.ok(g.race.players[1].time<=({'ren-run':66.47,'sora-run':96.84}[id]),name+' V6.5.5 time regression '+g.race.players[1].time);g.endRace();
  }}finally{g.endRace();Object.assign(g.P,saved);context.performance=perf;g.setStarted(false);}
+});
+
+
+test('automatic transmission kicks down on hills, braking and modest safe wheelspin without over-revving',()=>{
+ const c=g.cars[0],saved={...g.P};g.endRace();g.setSplit(false);g.selectEngine('JZ2Tour','factory');
+ try{for(const [speed,thr,brake,spin,hill]of [[14,1,0,1.25,true],[12,0,.7,1,false],[3,1,0,1,false],[24,1,0,1,false]]){
+  g.placeCar(c,0,0,0);Object.assign(c,{gear:6,vx:speed,wR:speed/.32*spin,spool:1,shiftCooldown:0,gfx:hill?-g.P.mass*2:0});Object.assign(c.inp,{thr,brk:brake,hb:false,clutch:false});g.updateAutoShift(c);assert.ok(c.gear<6,'must downshift '+speed);assert.ok(Math.max(speed/.32,c.wR)*g.ratioOf(c.gear)*60/(2*Math.PI)<g.P.redline-649,'safe engagement');
+ }
+ g.placeCar(c,0,0,0);Object.assign(c,{gear:2,vx:65,wR:65/.32,spool:1});Object.assign(c.inp,{thr:1,brk:0,hb:false,clutch:false});g.updateAutoShift(c);assert.ok(c.gear>=2,'no over-rev downshift');
+ }finally{Object.assign(g.P,saved);}
+});
+test('cold or sustained closed-throttle coasting produces neither pops nor flames',()=>{
+ g.setStarted(true);g.setSplit(false);const c=g.cars[0],ac=g.state.AC;g.placeCar(c,0,0,0);c.rpm=5000;c.inp.thr=0;const initial=c.backfireCount||0;
+ for(let i=0;i<120;i++){ac.currentTime+=1/60;g.updateBackfire(c);}assert.equal(c.backfireCount||0,initial);g.updateSoloFX(0);assert.equal(c.fxFlame.visible,false);g.setStarted(false);
+});
+test('parked meet transforms upload at ten Hz and render budgets limit high-resolution pixels',()=>{
+ g.endRace();g.setStarted(true);g.setSplit(false);const arrivals=g.meetFleet.vehicles.map(v=>v.arriving);g.meetFleet.vehicles.forEach(v=>v.arriving=false);const initial=g.meetFleet.uploads||0;g.meetFleet.visualClock=0;for(let i=0;i<600;i++)g.updateMeetFleet(1/60);const uploads=g.meetFleet.uploads-initial;assert.ok(uploads>=98&&uploads<=101,uploads+' uploads');console.log('PARKED CAR UPLOADS',uploads,'instead of 600');g.meetFleet.vehicles.forEach((v,i)=>v.arriving=arrivals[i]);
+ const old=[context.innerWidth,context.innerHeight,context.devicePixelRatio];context.innerWidth=2560;context.innerHeight=1600;context.devicePixelRatio=2;
+ g.soloQuality.tier=1;g.applyRenderQuality();assert.ok(2560*1600*g.renderer.ratio**2<=1800001);g.soloQuality.tier=0;g.applyRenderQuality();assert.ok(2560*1600*g.renderer.ratio**2<=1100001);
+ [context.innerWidth,context.innerHeight,context.devicePixelRatio]=old;g.setStarted(false);g.soloQuality.tier=1;g.applyRenderQuality();
+});
+
+
+test('rival clears the tight junction at speed without player kickdown changing its qualified controller',()=>{
+ const saved={...g.P},perf=context.performance;let now=0;
+ try{
+  g.endRace();g.setSplit(false);g.setStarted(true);g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset('street');Object.assign(g.P,{hp:600,torque:700,boost:20,mass:1250});context.performance={now:()=>now};
+  const arm=id=>{const e=g.EDGES[id],d=e.a===11?Math.min(180,e.length*.35):e.length-Math.min(180,e.length*.35);let i=0;while(i<e.n-1&&e.arc[i]<d)i++;return {x:g.arrays.RX[e.s+i],z:g.arrays.RZ[e.s+i],edge:id};};
+  g.race.cps=[arm(13),{x:g.world.NODES[11][0],z:g.world.NODES[11][1],node:11},arm(22)];g.race.loop=false;g.race.laps=1;g.prepareCourse();g.startRace({rival:true});now+=3001;g.updRace();g.placeCar(g.cars[0],-6800,6000,0);g.cars[0].frozen=true;
+  const bot=g.soloCareer.rival,p=g.race.players[1],speed=100/3.6,signature=JSON.stringify(g.P);Object.assign(bot,{vx:speed,vwx:Math.cos(bot.yaw)*speed,vwz:-Math.sin(bot.yaw)*speed,wR:speed/.32,gear:3,spool:1,driveBlend:1});bot.rpm=bot.wR*g.ratioOf(3)*60/(2*Math.PI);
+  for(let i=0;i<90*240&&!p.done&&!bot.ai.recoveries;i++){now+=1000/240;g.stepPlayers(1/240,now);if(i%4===0)g.updRace();}
+  assert.equal(p.done,true,'must pass every gate through junction 11');assert.equal(bot.ai.recoveries,0,'no teleport recovery');assert.equal(JSON.stringify(g.P),signature,'matched power and tune');assert.equal(bot.assistAx||0,0,'no artificial acceleration');
+ }finally{g.endRace();Object.assign(g.P,saved);context.performance=perf;g.setStarted(false);}
 });

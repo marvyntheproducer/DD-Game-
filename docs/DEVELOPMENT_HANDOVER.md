@@ -1,3 +1,103 @@
+# Current handover — V6.9.0 / 3 December 2026
+
+Read [Soundtrack and automatic atmosphere](SOUNDTRACK_ATMOSPHERE.md). Canonical new
+modules are `world-atmosphere.js`, `music-player.js`, `soundtrack.js`, `ui/music.css`.
+No player weather/time selection remains. One native media element streams the
+seven original supplied MP3s; never decode/cache the whole playlist. The old
+procedural station assets, script and generator are removed. Native byte ranges
+in `desktop/assets.cjs` must keep seeking bounded and CSP/offline rules intact.
+
+I / controller D-pad Down opens the small player. It freezes driving and the
+actual race clock via the shared pause reasons while music continues. Preserve
+manual pause across context/overlay changes, shared-track continuity, independent
+mix positions and proper shutdown/visibility behavior. Atmosphere runs only while
+driving; never advance it through a long background/garage interval. Rendering
+uses the existing sky/rain buffers, no environment rebake and unchanged grip.
+
+Engine Simulator, redline ignition/cut recovery, recycled-slot reset, backfire,
+BOV, qualified rival physics, cameras and approved car models stay intact.
+Run `npm run game:bundle` after canonical bundled-module edits. Keep historical
+AI qualification fixtures and thresholds. Only Chapter 1 currently ships.
+
+Verify final-source tests and packaged Mac Intel / ARM64 / Windows apps before
+sharing matching artifacts. Leave merging to Marvyn. Earlier handovers follow.
+
+---
+
+# Current handover — V6.8.0 / 3 December 2026
+
+Read [World Career](story/WORLD_CAREER.md) for current behavior. V6.7 notes below
+are historical: nine road events, three garage lessons and six optional local
+jobs supersede the old five-event/list-based flow. Later chapters and the full
+three-hour campaign have not shipped. Chapter first clears now total 1,225
+permanent XP. XP is never spent. Preserve legitimate migrated completions,
+historical lower drift scores, parts and earned XP.
+
+Canonical new modules: `Drift Drive/drive-overlay.js`, `rev-limiter.js`,
+`ui/drive.css`; expanded story data in `career-core.js`. World garage, contact GPS,
+shared pause clock, enforced race deadlines and HUD projection live in index.html.
+The existing workshop/showroom is reused, including the single renderer. Always
+run `npm run game:bundle` after bundled-module edits. Do not manually edit the
+bundled copies in HTML.
+
+The player's rev limiter uses physical ignition cuts with hysteresis. Audio
+worker edge serials prevent cuts disappearing between state snapshots / buffered
+PCM. The actual live simulator remains the only engine source; backfire/BOV stay
+intact. No C++ / WASM core change. Preserve the AI-specific original limiter and
+`updateRivalCruiseShift`: these protect previously qualified matched-power pace.
+
+Desktop CI now drives all 15 current chapter/job routes in Street/Drift at tiers
+0/1, checks time deadlines, and gates all three native installers. Historical
+1,624 map cases and 60 composed races retain fixtures and prior thresholds.
+New node tests include actual world lessons, pause/deadline failures, saved
+progression and both split-screen garage entrants. Electron smoke also holds
+physical throttle+clutch until several real limiter cycles occur; allow its
+bounded wall-time wait on software renderers instead of changing driving physics.
+It also checks live audio for both players and all three voices.
+
+Check native artifacts against the exact PR head before sharing downloads.
+Leave merging to Marvyn. Headless tests do not prove FPS on his Mac, physical
+controller compatibility or human drift-score difficulty. Review score feel on
+the actual hardware after installing.
+
+---
+
+# Current handover — V6.7.0 / 2 December 2026
+
+This release is Chapter 1 only, by Marvyn's explicit choice. Do not imply that
+later chapters or a three-hour campaign have shipped. The old career is removed
+from production. Read [First Keys](story/FIRST_KEYS.md) and
+[character art provenance](story/character-art.md) before extending it.
+
+Canonical story/scoring: `Drift Drive/career-core.js`; dialogue component:
+`Drift Drive/story-dialogue.js`; permanent XP, milestone hardware and atomic
+story/profile persistence: `upgrade-core.js` and `upgrade-garage.js`. HTML contains
+world integration. Run `npm run game:bundle` after changing bundled modules.
+
+Five first clears award 700 permanent XP total. Fitting is free. Only tier 1 is
+newly earnable here; tiers 2+ await later story chapters. Preserve legitimately
+owned migrated hardware. Chapter 1 begins with a factory Silvia, archives the
+previous solo profile and never deletes the old save. Split-screen remains a
+separate fully unlocked sandbox. Save failures must not grant progress/rewards;
+the result can be retried from the board.
+
+The existing matched-power rival driver is unchanged. `updateRivalCruiseShift`
+keeps its qualified shift behavior separate from human automatic kickdown.
+Historical AI courses now live in `tests/fixtures/rival-courses.json`; keep this
+coverage even though those events are no longer playable career content.
+The desktop workflow also drives all five new routes in both setup modes with
+installed tiers 0 and 1. Do not weaken benchmarks or increase rival power.
+
+Original generated portraits are shipped as three compressed local WebPs. No
+runtime generation, online image fetching, video or SVG character substitutes.
+Use the recorded prompts to retain visual consistency.
+
+Source is 6.7.0. Confirm native artifacts against the exact PR head SHA before
+sharing downloads. A queued macOS runner is not a passed build. Leave merging to
+Marvyn unless he explicitly authorizes it. Historical handovers follow below.
+
+---
+
 # Latest handover — V6.5.2 / 29 November 2026
 
 Controller integration lives in `Drift Drive/controller-input.js` (canonical,

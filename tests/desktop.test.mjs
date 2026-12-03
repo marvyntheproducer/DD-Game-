@@ -87,3 +87,11 @@ test('first desktop launch creates its save profile before asking Electron to us
   assert.equal(selected,path.join(temporary,'Drift Drive'));assert.ok((await fs.stat(selected)).isDirectory());
  }finally{await fs.rm(temporary,{recursive:true,force:true});}
 });
+
+// Actual local music files use bounded byte streams, including seeks in packaged apps.
+test('music supports byte ranges and rejects invalid seeks without buffering the playlist',async()=>{
+ const address='drift://game/audio/music/drive-1.mp3',bytes=await fs.readFile(path.join(game,'audio/music/drive-1.mp3'));
+ for(const [range,start,end]of [['bytes=0-63',0,63],['bytes=100-',100,bytes.length-1],['bytes=-32',bytes.length-32,bytes.length-1]]){const r=await assetResponse(game,{url:address,method:'GET',headers:new Headers({Range:range})});assert.equal(r.status,206);assert.equal(r.headers.get('accept-ranges'),'bytes');assert.equal(r.headers.get('content-range'),'bytes '+start+'-'+end+'/'+bytes.length);assert.deepEqual(Buffer.from(await r.arrayBuffer()),bytes.subarray(start,end+1));}
+ for(const range of ['bytes=999999999-','bytes=30-10','bytes=1-2,4-5','bytes=-0']){const r=await assetResponse(game,{url:address,method:'GET',headers:new Headers({Range:range})});assert.equal(r.status,416);}
+ const h=await assetResponse(game,{url:address,method:'HEAD'});assert.equal(h.status,200);assert.equal(h.headers.get('content-length'),String(bytes.length));assert.equal(await h.text(),'');
+});
