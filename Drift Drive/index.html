@@ -11096,7 +11096,7 @@ document.body.appendChild(audioStatus);
 addEventListener('blur',()=>{for(const k of Object.keys(keys))delete keys[k];});
 document.addEventListener('visibilitychange',()=>{
   physicsClock.accumulator=0;clock.getDelta();
-  setRunPause('hidden',document.hidden);if(AC)(document.hidden||!started||photo.active||helpOpen||storyDialogue.active||soloCareer.panelOpen||pauseState.active||worldGarage.active||roadResult.active?AC.suspend():AC.resume()).catch(console.warn);if(document.hidden){saveCruiseProgress();pausePersonalMusic();}else if(started&&!photo.active)resumePersonalMusic();
+  setRunPause('hidden',document.hidden);if(AC)(document.hidden||!started||photo.active||helpOpen||storyDialogue.active||soloCareer.panelOpen||pauseState.active||worldGarage.active||roadResult.active||musicPopup.active?AC.suspend():AC.resume()).catch(console.warn);if(document.hidden){saveCruiseProgress();pausePersonalMusic();}else if(started&&!photo.active)resumePersonalMusic();
 });
 renderer.setScissorTest(true);
 const speedTrails={geometry:new THREE.BufferGeometry(),positions:new Float32Array(2*2*12*2*3),colors:new Float32Array(2*2*12*2*3)};
