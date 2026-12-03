@@ -1,0 +1,117 @@
+[
+  {
+    "id": "ren-run",
+    "name": "Ren’s First Run",
+    "chapter": 0,
+    "type": "duel",
+    "hub": "garage",
+    "nodes": [
+      0,
+      3,
+      6,
+      1
+    ],
+    "loop": false,
+    "driftGoal": 0,
+    "laps": 1,
+    "message": "Ren copies your tune. Win with your line, not a bigger engine.",
+    "index": 2,
+    "rival": true
+  },
+  {
+    "id": "local-loop",
+    "name": "Valley Calling",
+    "chapter": 0,
+    "type": "circuit",
+    "hub": "garage",
+    "nodes": [
+      0,
+      1,
+      6,
+      3
+    ],
+    "loop": true,
+    "driftGoal": 0,
+    "laps": 1,
+    "message": "One lap with Ren. The crew has a place for you.",
+    "index": 3,
+    "rival": true
+  },
+  {
+    "id": "aya-run",
+    "name": "Aya’s Invitation",
+    "chapter": 1,
+    "type": "duel",
+    "hub": "seaside",
+    "nodes": [
+      30,
+      14,
+      20
+    ],
+    "loop": false,
+    "driftGoal": 0,
+    "laps": 1,
+    "message": "Aya knows the shoreline. Your own build sets the terms.",
+    "index": 6,
+    "rival": true
+  },
+  {
+    "id": "coast-final",
+    "name": "Midnight Postcard",
+    "chapter": 1,
+    "type": "circuit",
+    "hub": "seaside",
+    "nodes": [
+      20,
+      28,
+      29,
+      30,
+      14
+    ],
+    "loop": true,
+    "driftGoal": 0,
+    "laps": 1,
+    "message": "A coastal lap earns an invitation to the highlands.",
+    "index": 7,
+    "rival": true
+  },
+  {
+    "id": "sora-run",
+    "name": "Sora’s Ridge",
+    "chapter": 2,
+    "type": "duel",
+    "hub": "kurohana",
+    "nodes": [
+      33,
+      34,
+      35,
+      31
+    ],
+    "loop": false,
+    "driftGoal": 0,
+    "laps": 1,
+    "message": "Sora brought the same tune. Follow the ridge and choose your moments.",
+    "index": 10,
+    "rival": true
+  },
+  {
+    "id": "caldera-final",
+    "name": "The Long Way Home",
+    "chapter": 2,
+    "type": "circuit",
+    "hub": "kurohana",
+    "nodes": [
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "loop": true,
+    "driftGoal": 0,
+    "laps": 1,
+    "message": "One final lap around the caldera. There is always another reason to return.",
+    "index": 11,
+    "rival": true
+  }
+]

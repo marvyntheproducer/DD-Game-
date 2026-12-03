@@ -4,6 +4,7 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - 'Drift Drive/index.html'
+      - 'tests/fixtures/rival-courses.json'
       - 'Drift Drive/rival-core.js'
       - 'tools/**'
       - 'tests/game-harness.mjs'
