@@ -47,3 +47,16 @@ nsis:
   menuCategory: Games
   uninstallDisplayName: Drift Drive
   deleteAppDataOnUninstall: false
+
+linux:
+  executableName: drift-drive
+  syncDesktopName: true
+  icon: desktop/assets/icon.png
+  category: Game;Simulation
+  maintainer: Marvyn De Sousa <255931199+marvyntheproducer@users.noreply.github.com>
+  desktop:
+    entry:
+      Keywords: driving;drift;racing;touge;
+  target:
+    - AppImage
+    - deb

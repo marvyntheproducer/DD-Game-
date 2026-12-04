@@ -77,7 +77,7 @@ test('Windows CRLF checkouts produce the same runnable hashed HTML as Mac/Linux'
 test('first desktop launch creates its save profile before asking Electron to use it',async()=>{
  const temporary=await fs.mkdtemp(path.join(os.tmpdir(),'drift-first-launch-'));let selected;
  const electron={protocol:{registerSchemesAsPrivileged(){}},app:{
-  setName(){},getPath(name){return name==='appData'?temporary:selected;},
+  setName(){},setDesktopName(){},getPath(name){return name==='appData'?temporary:selected;},
   setPath(name,value){assert.equal(name,'userData');assert.ok(fsSync.statSync(value).isDirectory());selected=value;},
   requestSingleInstanceLock(){return true;},on(){},whenReady(){return new Promise(()=>{});}
  }};
@@ -94,4 +94,10 @@ test('music supports byte ranges and rejects invalid seeks without buffering the
  for(const [range,start,end]of [['bytes=0-63',0,63],['bytes=100-',100,bytes.length-1],['bytes=-32',bytes.length-32,bytes.length-1]]){const r=await assetResponse(game,{url:address,method:'GET',headers:new Headers({Range:range})});assert.equal(r.status,206);assert.equal(r.headers.get('accept-ranges'),'bytes');assert.equal(r.headers.get('content-range'),'bytes '+start+'-'+end+'/'+bytes.length);assert.deepEqual(Buffer.from(await r.arrayBuffer()),bytes.subarray(start,end+1));}
  for(const range of ['bytes=999999999-','bytes=30-10','bytes=1-2,4-5','bytes=-0']){const r=await assetResponse(game,{url:address,method:'GET',headers:new Headers({Range:range})});assert.equal(r.status,416);}
  const h=await assetResponse(game,{url:address,method:'HEAD'});assert.equal(h.status,200);assert.equal(h.headers.get('content-length'),String(bytes.length));assert.equal(await h.text(),'');
+});
+
+test('Linux packaging includes portable and installable builds with one consistent game identity',async()=>{
+ const yaml=await fs.readFile(path.join(root,'electron-builder.yml'),'utf8'),pkg=JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8')),workflow=await fs.readFile(path.join(root,'.github/workflows/desktop.yml'),'utf8');
+ assert.equal(pkg.desktopName,'com.marvyndesousa.driftdrive.desktop');assert.match(pkg.scripts['desktop:linux'],/--linux --x64/);
+ assert.match(yaml,/syncDesktopName: true/);assert.match(yaml,/category: Game;Simulation/);assert.match(yaml,/- AppImage/);assert.match(yaml,/- deb/);assert.match(workflow,/platform: linux/);assert.match(workflow,/release\/\*\.AppImage/);assert.match(workflow,/release\/\*\.deb/);
 });
