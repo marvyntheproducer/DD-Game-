@@ -1,6 +1,6 @@
 # Drift Drive desktop
 
-The desktop edition contains JDM Nights V5, a native app icon, offline game
+The desktop edition contains the current Drift Drive game, a native app icon, offline game
 files, a fullscreen/windowed display, native menus and a persistent save profile.
 It does not need a browser, local server, Node.js or an internet connection to play.
 
@@ -10,6 +10,8 @@ It does not need a browser, local server, Node.js or an internet connection to p
 | --- | --- | --- |
 | Intel Mac, including older Intel MacBook Air models | mac-x64 DMG | Open the DMG and drag Drift Drive into Applications. |
 | Apple Silicon Mac (M1 or newer) | mac-arm64 DMG | Open the DMG and drag Drift Drive into Applications. |
+| Linux x64 (Debian/Ubuntu) | linux-x64 DEB | Open with your software installer, or run `sudo apt install ./Drift-Drive-6.9.2-linux-*.deb`. |
+| Linux x64 (other distributions) | linux-x64 AppImage | Mark executable in Properties → Permissions, then double-click. |
 | Windows 10/11, 64-bit | win-x64 EXE | Run setup. It installs for your user and offers a desktop shortcut. |
 
 Mac ZIP archives containing the same .app are also produced. Extract the ZIP
@@ -23,12 +25,7 @@ open it. Windows may display an unknown-publisher warning. Only approve the
 build you obtained from this repository. Signing/notarization can be added
 when distribution certificates are available; no certificates are bundled.
 
-Open the app and choose Solo Run or Split Screen. The V5 pre-start menu provides car selection, tuning and Quick Race. Driving controls remain:
-J for Cruise Life/customization, P for tuning, O for photo mode, Tab for the
-map and Esc for the game menu. On Windows, F11 toggles fullscreen; on Mac use
-Control–Command–F or View → Enter Full Screen. Hold Alt on Windows to reveal
-the native menu bar. Help → Controls & shortcuts shows a quick reference.
-Photo exports open a native PNG save dialog. Local music import stays local.
+Open the app and choose Free Ride, Quick Race, Story or Split Screen. The garage provides live car customization and hardware-limited tuning. J opens local events; P sets garage GPS; I opens the music player; O opens photo mode; Tab opens the map. Esc pauses during driving and exits a finished race. On Linux/Windows, F11 toggles fullscreen; on Mac use Control–Command–F or View → Enter Full Screen. Hold Alt on Linux/Windows to reveal the native menu bar. Photo exports open a native PNG save dialog.
 
 ## Saves
 
@@ -38,10 +35,10 @@ Help → Open saved-data folder opens the profile location:
 
 - Mac: ~/Library/Application Support/Drift Drive
 - Windows: %APPDATA%/Drift Drive
+- Linux: ~/.config/Drift Drive (or $XDG_CONFIG_HOME/Drift Drive)
 
 Normal app updates keep this profile. The Windows uninstaller preserves it.
-Personal music files must be selected again after reopening, just like the web
-edition. Window size/maximized state are remembered. Only one app instance
+Window size/maximized state are remembered. Only one app instance
 opens at a time.
 
 ## Downloading builds from GitHub
@@ -53,6 +50,7 @@ run and download the matching artifact:
 - Drift-Drive-mac-x64
 - Drift-Drive-mac-arm64
 - Drift-Drive-win-x64
+- Drift-Drive-linux-x64
 
 Extract the artifact ZIP to find the DMG/ZIP or EXE inside. Artifacts are kept
 for 30 days. This workflow does not publish a public release automatically.
@@ -70,6 +68,7 @@ Build the installers on their matching operating system:
 
     npm run desktop:mac
     npm run desktop:win
+    npm run desktop:linux
 
 For a specific Mac architecture:
 
@@ -78,8 +77,7 @@ For a specific Mac architecture:
 
 The resulting files are in release/. Mac builds use ad-hoc signing for local
 execution. The CI workflow builds Intel and Apple Silicon apps on matching
-Mac runners and the NSIS installer on Windows. The Linux pack check validates
-the common app archive only; it is not a Mac/Windows runtime test.
+Mac runners and the NSIS installer on Windows. Linux produces x64 AppImage and DEB packages and tests the actual packaged game offline. Native Mac and Windows builds are checked on their own runners.
 
 ## Implementation and maintenance
 
@@ -103,3 +101,11 @@ https://www.electronjs.org/docs/latest/breaking-changes
 https://www.electronjs.org/docs/latest/api/protocol
 https://www.electron.build/docs/mac/
 https://www.electron.build/docs/nsis/
+
+## Linux notes
+
+Linux builds target modern x64 desktop distributions with GTK 3, NSS and ALSA/PipeWire/PulseAudio support. Debian/Ubuntu users should prefer the DEB: it installs dependencies and adds Drift Drive under Games. Install it with the system software installer or `sudo apt install ./Drift-Drive-6.9.2-linux-*.deb`.
+
+For AppImage, make it executable (`chmod +x Drift-Drive-6.9.2-linux-*.AppImage`) and open it. If FUSE is unavailable, extract it with `./Drift-Drive-6.9.2-linux-*.AppImage --appimage-extract`, then run `./squashfs-root/AppRun`. This avoids FUSE; it does not disable Chromium sandboxing. On systems that restrict unprivileged user namespaces, prefer the DEB or use the distribution's supported sandbox configuration. The game does not turn off its sandbox or require root to play.
+
+The custom icon, Games classification, native save profile, both player slots, controllers, live WASM engine and local soundtrack use the same game assets as Mac and Windows. ARM Linux is not included in this release. Close the game before updating; installing the new DEB keeps saved progress.

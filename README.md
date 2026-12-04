@@ -1,3 +1,7 @@
+## Linux desktop
+
+Linux x64 AppImage and Debian/Ubuntu installers join the Mac and Windows builds, including the V6.9.2 drift-points fix. See [DESKTOP.md](DESKTOP.md) for installation. Build with `npm run desktop:linux`.
+
 ## V6.9.2 · Keep earned drift points
 
 Drift interruptions bank the live combo instead of deleting points. Earned totals stay intact through spins, impacts, road departures and recoveries. A new event attempt still starts fresh.

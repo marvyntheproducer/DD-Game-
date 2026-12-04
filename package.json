@@ -16,7 +16,8 @@
     "desktop:smoke": "electron --no-sandbox --ozone-platform=headless --disable-dev-shm-usage tests/desktop-smoke.cjs",
     "game:bundle": "node scripts/bundle-game-modules.mjs",
     "ai:benchmark": "node tools/benchmark-rival.mjs",
-    "workshop:benchmark": "node tools/benchmark-upgrades.mjs"
+    "workshop:benchmark": "node tools/benchmark-upgrades.mjs",
+    "desktop:linux": "npm run desktop:prepare && electron-builder --linux --x64 --publish never"
   },
   "devDependencies": {
     "clipper-lib": "^6.4.2",
@@ -33,5 +34,7 @@
   "main": "desktop/main.cjs",
   "engines": {
     "node": ">=22.18.0"
-  }
+  },
+  "homepage": "https://github.com/marvyntheproducer/DD-Game-",
+  "desktopName": "com.marvyndesousa.driftdrive.desktop"
 }
