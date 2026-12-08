@@ -101,3 +101,17 @@ test('Linux packaging includes portable and installable builds with one consiste
  assert.equal(pkg.desktopName,'com.marvyndesousa.driftdrive.desktop');assert.match(pkg.scripts['desktop:linux'],/--linux --x64/);
  assert.match(yaml,/syncDesktopName: true/);assert.match(yaml,/category: Game;Simulation/);assert.match(yaml,/- AppImage/);assert.match(yaml,/- deb/);assert.match(workflow,/platform: linux/);assert.match(workflow,/release\/\*\.AppImage/);assert.match(workflow,/release\/\*\.deb/);
 });
+
+test('Linux safe graphics is opt-in, keeps the sandbox and records actionable crash diagnostics',async()=>{
+ const temporary=await fs.mkdtemp(path.join(os.tmpdir(),'dd-linux-'));const source=await fs.readFile(path.join(root,'desktop/main.cjs'),'utf8');
+ try{for(const safe of [false,true]){
+  const calls=[],events={},menus=[];let webEvents={},url,clipboard='';
+  const electron={app:{setName(){},setDesktopName(){},getPath:()=>temporary,setPath(){},requestSingleInstanceLock:()=>true,on:(key,fn)=>events[key]=fn,whenReady:()=>({then:fn=>fn()}),disableHardwareAcceleration:()=>calls.push('software'),commandLine:{appendSwitch:(...args)=>calls.push(args)},getAppPath:()=>root,getVersion:()=> '7.0.0',getGPUFeatureStatus:()=>({webgl:'software'}),isPackaged:true,relaunch:o=>calls.push(o),quit:()=>calls.push('quit')},protocol:{registerSchemesAsPrivileged(){},handle(){}},session:{defaultSession:{on(){}}},Menu:{buildFromTemplate:t=>{menus.push(t);return t;},setApplicationMenu(){}},BrowserWindow:class{constructor(options){assert.equal(options.webPreferences.sandbox,true);this.webContents={setWindowOpenHandler(){},on:(k,fn)=>webEvents[k]=fn};}on(){}once(){}loadURL(value){url=value;return Promise.resolve();}static getAllWindows(){return [];}},dialog:{showMessageBox(){},showErrorBox(){}},shell:{openPath(){}},clipboard:{writeText:t=>clipboard=t}};
+  const proc={platform:'linux',arch:'x64',argv:['/tmp/DriftDrive',...(safe?['--safe-graphics']:[])],env:{APPIMAGE:'/tmp/DriftDrive.AppImage'},execPath:'/tmp/mount/AppRun',versions:{electron:'43'}};
+  vm.runInNewContext(source,{require:name=>name==='electron'?electron:name==='./assets.cjs'?require('../desktop/assets.cjs'):name==='./session.cjs'?{installGameSession(){}}:require(name),__dirname:path.join(root,'desktop'),console,process:proc});
+  assert.equal(calls.includes('software'),safe);assert.equal(url,'drift://game/index.html'+(safe?'?safeGraphics=1':''));
+  events['child-process-gone'](null,{type:'GPU',reason:'crashed'});webEvents['render-process-gone'](null,{reason:'oom'});
+  const help=menus[0].find(m=>m.label==='Help');help.submenu.find(m=>m.label==='Copy Linux diagnostics').click();const d=JSON.parse(clipboard);assert.equal(d.safeGraphics,safe);assert.match(d.recent,/GPU/);assert.match(d.recent,/oom/);
+  help.submenu.find(m=>m.label.startsWith('Restart with')).click();const restart=calls.find(c=>c?.execPath);assert.equal(restart.execPath,proc.env.APPIMAGE);assert.equal(restart.args.includes('--safe-graphics'),!safe);
+ }}finally{await fs.rm(temporary,{recursive:true,force:true});}
+});

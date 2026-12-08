@@ -1,11 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import '../Drift Drive/career-campaign.js';
 import '../Drift Drive/career-core.js';
 import '../Drift Drive/upgrade-core.js';
 const U=globalThis.UPGRADE_CORE;
 const profile={tune:{hp:276,torque:432,boost:11,redline:6800,idle:800,final:3.27,inertia:.24,spoolRPM:2100,spoolRate:2.1,engineBrake:52,gears:6,g1:3.83,g2:2.36,g3:1.69,g4:1.31,g5:1,g6:.79}};
 const presets={street:{steer:42,gripF:1.2,gripR:1.28,assist:.72,dassist:.72,driftStability:.35,slideAssist:.04,clutchKick:.55,kickWindow:.3,hbrake:4000},drift:{steer:58,gripF:1.08,gripR:1.10,assist:.85,dassist:.60,driftStability:.75,slideAssist:.35,clutchKick:1.15,kickWindow:.65,hbrake:5000}};
-const full=()=>{const s=U.create(100000);for(const id of U.engines)s.legacyUnlocks.engines[id]=[5,5,5];s.legacyUnlocks.street=s.legacyUnlocks.drift=[5,5,5];return U.normalize(s);};
+const full=()=>{const s=U.create(100000),C=globalThis.CAREER_CORE;s.story=C.normalize();for(const e of C.events)C.award(s.story,e.id,{success:true,time:100,score:e.scoreGoal||0,medal:2});return U.normalize(s);};
 function equip(state,track,tier,component=null){const r=U.fit(state,track,'JZ2Tour',tier,component);assert.equal(r.ok,true);return r.state;}
 test('fresh players start with base hardware, no XP and three independent tracks',()=>{
  const s=U.create();assert.equal(s.xp,0);assert.equal(s.earned,0);for(const name of ['street','drift'])assert.deepEqual(s[name].fitted,[0,0,0]);for(const engine of U.engines)assert.deepEqual(s.engines[engine].fitted,[0,0,0]);assert.equal(U.tracks.length,3);
@@ -26,7 +27,7 @@ test('XP rewards are bounded and duplicate receipts do not pay twice',()=>{
  let s=b.state;for(let i=0;i<100;i++)s=U.award(s,'race:'+i,100).state;assert.equal(s.receipts.length,64);assert.equal(s.earned,10100);
 });
 test('normalization migrates legitimate old ownership without subtracting spent XP',()=>{
- const s=U.create(5000);s.version=1;s.engines.JZ2Tour={owned:[1,1,1],fitted:[5,NaN,-2]};s.xp=999999;const a=U.normalize(s);assert.deepEqual(a.engines.JZ2Tour.fitted,[1,0,0]);assert.equal(a.xp,5000);assert.equal(a.earned,5000);assert.equal(a.version,2);
+ const s=U.create(5000);s.version=1;s.engines.JZ2Tour={owned:[1,1,1],fitted:[5,NaN,-2]};s.xp=999999;const a=U.normalize(s);assert.deepEqual(a.engines.JZ2Tour.fitted,[0,0,0]);assert.equal(a.xp,0);assert.equal(a.earned,0);assert.equal(a.version,3);
  assert.equal(U.normalize({version:1,earned:0,engines:{JZ2Tour:{owned:[5,5,5]}}}).engines.JZ2Tour.owned[0],0);
  for(const bad of [null,[],NaN,{version:999},{version:1,earned:Infinity}])assert.equal(U.normalize(bad).xp,0);
 });
@@ -51,7 +52,7 @@ test('saved Street, Drift and car-specific profiles survive normalization withou
 });
 test('reputation cannot buy past story milestones, and earned parts fit freely',()=>{
  const C=globalThis.CAREER_CORE,s=U.create(10000);assert.equal(U.fit(s,'street','JZ2Tour',1).ok,false);s.story=C.normalize();
- for(const e of C.events){assert.equal(C.award(s.story,e.id,{success:true,time:100,score:e.scoreGoal||0,medal:2}),true);}
- const fit=U.fit(s,'street','JZ2Tour',1);assert.equal(fit.ok,true);assert.equal(fit.state.xp,10000);assert.equal(U.fit(fit.state,'engine','JZ2Tour',2).ok,false);assert.equal(U.rank(fit.state).name,'Master');
+ for(const e of C.events.slice(0,9)){assert.equal(C.award(s.story,e.id,{success:true,time:100,score:e.scoreGoal||0,medal:2}),true);}
+ const fit=U.fit(s,'street','JZ2Tour',1);assert.equal(fit.ok,true);assert.equal(fit.state.xp,10000);assert.equal(U.fit(fit.state,'engine','JZ2Tour',2).ok,false);assert.equal(U.rank(fit.state).level,17);
  assert.equal(U.fit(U.create(50),'street','JZ2Tour',1).ok,false);
 });

@@ -923,7 +923,7 @@ test('deeper live profiles keep their own saved tune and drive either split-scre
  g.endRace();g.setSplit(true);g.setStarted(true);g.initAudio();
  const calls=[];g.setLiveEngine({update:(slot,state)=>calls.push({slot,state}),detach(){},attach(){}});
  for(const [id,voice]of [['JZStroker',1],['BigSix',2],['JZ2Tour',0]]){
-  g.selectEngine(id,'factory');assert.equal(g.P.engine,id);g.P.boost=14;g.selectEngine('JZ2Tour');g.selectEngine(id);assert.equal(g.P.boost,14);
+  g.selectEngine(id,'factory');assert.equal(g.P.engine,id);for(const c of g.cars){c.vwx=c.vwz=0;}assert.equal(g.upgradeGarage.fit('engine',2),true);g.P.boost=14;g.selectEngine('JZ2Tour');g.selectEngine(id);assert.equal(g.P.boost,14);
   calls.length=0;for(const c of g.cars){c.au.liveClock=0;g.updAudio(c,1/30,30,0);}
   assert.deepEqual(calls.map(c=>c.slot),[0,1]);assert.ok(calls.every(c=>c.state.voice===voice));
  }

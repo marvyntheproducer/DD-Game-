@@ -10,7 +10,7 @@ It does not need a browser, local server, Node.js or an internet connection to p
 | --- | --- | --- |
 | Intel Mac, including older Intel MacBook Air models | mac-x64 DMG | Open the DMG and drag Drift Drive into Applications. |
 | Apple Silicon Mac (M1 or newer) | mac-arm64 DMG | Open the DMG and drag Drift Drive into Applications. |
-| Linux x64 (Debian/Ubuntu) | linux-x64 DEB | Open with your software installer, or run `sudo apt install ./Drift-Drive-6.9.2-linux-*.deb`. |
+| Linux x64 (Debian/Ubuntu) | linux-x64 DEB | Open with your software installer, or run `sudo apt install ./Drift-Drive-7.0.0-linux-*.deb`. |
 | Linux x64 (other distributions) | linux-x64 AppImage | Mark executable in Properties → Permissions, then double-click. |
 | Windows 10/11, 64-bit | win-x64 EXE | Run setup. It installs for your user and offers a desktop shortcut. |
 
@@ -104,8 +104,30 @@ https://www.electron.build/docs/nsis/
 
 ## Linux notes
 
-Linux builds target modern x64 desktop distributions with GTK 3, NSS and ALSA/PipeWire/PulseAudio support. Debian/Ubuntu users should prefer the DEB: it installs dependencies and adds Drift Drive under Games. Install it with the system software installer or `sudo apt install ./Drift-Drive-6.9.2-linux-*.deb`.
+Linux builds target modern x64 desktop distributions with GTK 3, NSS and ALSA/PipeWire/PulseAudio support. Debian/Ubuntu users should prefer the DEB: it installs dependencies and adds Drift Drive under Games. Install it with the system software installer or `sudo apt install ./Drift-Drive-7.0.0-linux-*.deb`.
 
-For AppImage, make it executable (`chmod +x Drift-Drive-6.9.2-linux-*.AppImage`) and open it. If FUSE is unavailable, extract it with `./Drift-Drive-6.9.2-linux-*.AppImage --appimage-extract`, then run `./squashfs-root/AppRun`. This avoids FUSE; it does not disable Chromium sandboxing. On systems that restrict unprivileged user namespaces, prefer the DEB or use the distribution's supported sandbox configuration. The game does not turn off its sandbox or require root to play.
+For AppImage, make it executable (`chmod +x Drift-Drive-7.0.0-linux-*.AppImage`) and open it. If FUSE is unavailable, extract it with `./Drift-Drive-7.0.0-linux-*.AppImage --appimage-extract`, then run `./squashfs-root/AppRun`. This avoids FUSE; it does not disable Chromium sandboxing. On systems that restrict unprivileged user namespaces, prefer the DEB or use the distribution's supported sandbox configuration. The game does not turn off its sandbox or require root to play.
 
 The custom icon, Games classification, native save profile, both player slots, controllers, live WASM engine and local soundtrack use the same game assets as Mac and Windows. ARM Linux is not included in this release. Close the game before updating; installing the new DEB keeps saved progress.
+
+### Linux crash troubleshooting (V7)
+
+The reported Linux crash has not yet been reproduced on the user's distribution.
+Use **Help → Copy Linux diagnostics** to copy game/Electron versions, architecture,
+graphics feature status and recent renderer/GPU process failures. Logs are local,
+bounded and do not include the save contents; nothing is sent automatically.
+
+For a graphics-driver crash, **Help → Restart with safe graphics** opts into
+software rendering and Laptop graphics. If the game cannot reach its menu, run:
+
+    ./Drift-Drive-7.0.0-linux-x64.AppImage --safe-graphics
+
+Or, after AppImage extraction:
+
+    ./squashfs-root/AppRun --safe-graphics
+
+Safe graphics may be slower; it is a troubleshooting option, not a guaranteed fix.
+Return to hardware rendering through Help. AppImage relaunch uses the original
+AppImage path. The sandbox stays enabled. For startup errors involving FUSE,
+missing shared libraries or user namespaces, retain the exact terminal error and
+distribution/version; those need a different fix from GPU rendering.

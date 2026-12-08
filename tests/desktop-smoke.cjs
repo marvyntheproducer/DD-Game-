@@ -53,6 +53,17 @@ let win;
     await evaluate(`{for(const [id,value]of [['lobby-car1','s14'],['lobby-paint','#dfe3e8'],['lobby-wheels','five'],['lobby-spoiler','factory'],['lobby-frontBumper','factory']]){const el=document.getElementById(id);el.value=value;el.dispatchEvent(new Event(id==='lobby-paint'?'input':'change',{bubbles:true}));}}window.__DD_SMOKE.showMenuPage('home');void 0;`);
   }
   await capture('main-menu');
+  await evaluate(`window.__DD_SMOKE.chooseLobbyMode('solo');window.__DD_SMOKE.openLobbyTuning();void 0;`);
+  assert.equal(await evaluate(`window.__DD_SMOKE.upgradeGarage.canUseEngine('JZStroker')`),false);
+  assert.equal(await evaluate(`window.__DD_SMOKE.upgradeGarage.canUseEngine('BigSix')`),false);
+  assert.equal(await evaluate(`window.__DD_SMOKE.upgradeGarage.canUseSetup('drift')`),false);
+  assert.equal(await evaluate(`document.querySelector('#teng option[value=BigSix]').disabled`),true);
+  await evaluate(`window.__DD_SMOKE.selectEngine('BigSix');void 0;`);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).engine,'JZ2Tour');
+  await evaluate(`window.__DD_SMOKE.showMenuPage('progress');void 0;`);await capture('career-progress-new');
+  assert.equal(await evaluate(`document.querySelectorAll('.chapter-rail li').length`),6);
+  assert.equal(await evaluate(`document.querySelector('.career-overview').textContent.includes('50')`),true);
+  await evaluate(`window.__DD_SMOKE.showMenuPage('home');void 0;`);
+
   await evaluate(`window.__DD_ORIGINAL_CANVAS=document.querySelector('#menu-car-stage canvas');window.__DD_SMOKE.showMenuPage('garage');void 0;`);
   await menuWait(s=>s.showroom.canvasHost==='garage-car-stage');
   const customize=async(id,value,type='change')=>evaluate(`{if(['lobby-paint','lobby-wheels','lobby-spoiler','lobby-frontBumper','lobby-rearBumper','lobby-smokeColor'].includes('${id}')){document.getElementById('garage-nav-customize').click();const category={paint:'paint',wheels:'wheels',spoiler:'body',frontBumper:'body',rearBumper:'body',smokeColor:'smoke'}['${id}'.slice(6)];document.querySelector('[data-appearance='+category+']').click();}const input=document.getElementById('${id}');input.value='${value}';input.dispatchEvent(new Event('${type}',{bubbles:true}));}void 0;`);
@@ -77,7 +88,10 @@ let win;
   await evaluate(`window.__DD_SMOKE.storyDialogue.cancel();window.__DD_SMOKE.playCareerScene('finding-the-balance:before',()=>{},true);void 0;`);await menuWait(s=>s.story.loaded&&s.story.portrait.endsWith('hana.webp'));console.log('HANA CONTROL BOUNDS',await evaluate(`(()=>{const b=document.getElementById('story-next').getBoundingClientRect();return {width:b.width,height:b.height,bottom:b.bottom,viewport:innerHeight};})()`));await capture('first-keys-hana-small');assert.equal(await evaluate(`(()=>{const b=document.getElementById('story-next').getBoundingClientRect();return b.width>70&&b.height>30&&b.bottom<=innerHeight;})()`),true,'Hana dialogue keeps its Next control visible');await capture('first-keys-hana');
   await evaluate(`window.__DD_SMOKE.storyDialogue.cancel();window.__DD_SMOKE.playCareerScene('follow-the-lights:after',()=>{},true);window.__DD_SMOKE.storyDialogue.advance();void 0;`);await menuWait(s=>s.story.loaded&&s.story.portrait.endsWith('ren.webp'));assert.equal(await evaluate(`(()=>{const b=document.getElementById('story-next').getBoundingClientRect();return b.width>70&&b.height>30&&b.bottom<=innerHeight;})()`),true,'Ren dialogue keeps its Next control visible');await capture('first-keys-ren');
   await evaluate(`window.__DD_SMOKE.storyDialogue.cancel();window.__DD_SMOKE.openMainMenu();void 0;`);
-  console.log('PASS: real story entry, all three offline anime portraits, keyboard dialogue and paused live audio.');
+  for(const [scene,portrait]of [['salt-in-air:before','aya.webp'],['sora-arrival:before','sora.webp']]){
+    await evaluate(`window.__DD_SMOKE.playCareerScene('${scene}',()=>{},true);void 0;`);await menuWait(s=>s.story.loaded&&s.story.portrait.endsWith(portrait));await capture(portrait.replace('.webp','')+'-dialogue');await evaluate(`window.__DD_SMOKE.storyDialogue.cancel();void 0;`);
+  }
+  console.log('PASS: fresh solo locks, progress page, five offline anime portraits, keyboard dialogue and paused live audio.');
   // Production story-save API supplies earned milestones for the real garage UI.
   await evaluate(`window.__DD_SMOKE.chooseLobbyMode('solo');window.__DD_SMOKE.openLobbyTuning();void 0;`);
   const workshop=()=>evaluate(`(()=>{const u=window.__DD_SMOKE.upgradeGarage;return {xp:u.state.xp,solo:JSON.stringify(u.solo),parts:u.state.street.fitted,mode:u.mode,text:document.getElementById('workshop-parts').textContent}})()`);
@@ -130,7 +144,7 @@ let win;
   await evaluate(`window.__DD_SMOKE.openCareerBoard();void 0;`);assert.equal(await evaluate(`document.querySelectorAll('#career-panel .job-row').length>=2`),true);assert.equal(await evaluate(`!/The Invitation|Sakura Links|Shakedown/.test(document.getElementById('career-panel').textContent)`),true);assert.equal(await evaluate(`document.querySelectorAll('#career-panel article').length`),0);await capture('local-events');await evaluate(`window.__DD_SMOKE.closeCareerBoard();void 0;`);
   // A real solo time trial expires at zero, and a pause cannot consume its clock.
   const pressure=await evaluate(`(()=>{const s=window.__DD_SMOKE;s.presetCourse('coast');s.soloCareer.options.opponent='ghost';s.startConfiguredRace();s.race.state='run';s.race.tStart=performance.now()-(s.race.timeLimit-9.7)*1000;s.updateDriveHUD(.04);return {active:document.getElementById('run-clock').dataset.pressure,count:document.getElementById('run-pressure').textContent};})()`);
-  assert.equal(pressure.active,'true');assert.equal(pressure.count,'10');await capture('time-trial-pressure');
+  assert.equal(pressure.active,'true');assert.equal(pressure.count,'10');
   await evaluate(`window.__DD_SMOKE.openPause();void 0;`);const pausedAt=await evaluate(`window.__DD_SMOKE.raceElapsed()`);await delay(500);assert.ok(Math.abs(await evaluate(`window.__DD_SMOKE.raceElapsed()`)-pausedAt)<.02);await capture('minimal-pause');await evaluate(`window.__DD_SMOKE.closePause();window.__DD_SMOKE.race.tStart=performance.now()-(window.__DD_SMOKE.race.timeLimit+.05)*1000;window.__DD_SMOKE.updRace();void 0;`);
   assert.equal(await evaluate(`window.__DD_SMOKE.race.active`),false);assert.equal(await evaluate(`document.getElementById('run-result-title').textContent`),'TIME UP');assert.equal(await evaluate(`window.__DD_SMOKE.race.workshopCredited`),false);await capture('time-trial-expired');await evaluate(`window.__DD_SMOKE.handleDriveAction('continue');void 0;`);
   // Preview the exact HUD component over the real driving frame, at desktop size.
@@ -229,6 +243,7 @@ let win;
   const padButton=async(i)=>{await evaluate(`window.__DD_PAD.buttons[${i}]={value:1,pressed:true};void 0;`);await waitController(s=>s.controllers[0]?.held[i]===true,'Button press was not polled');await evaluate(`window.__DD_PAD.buttons[${i}]={value:0,pressed:false};void 0;`);await waitController(s=>s.controllers[0]?.held[i]===false,'Button release was not polled');};
   await padButton(13);assert.equal(await evaluate('window.__DD_SMOKE.musicPopup.active'),true);await padButton(1);assert.equal(await evaluate('window.__DD_SMOKE.musicPopup.active'),false);
   await padButton(9);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).paused,true);await padButton(1);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).paused,false);await evaluate('window.__DD_SMOKE.openMainMenu()');
+  await evaluate(`window.__DD_SMOKE.showMenuPage('home');document.getElementById('menu-progress').focus();void 0;`);await padButton(0);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).menuPage,'progress');await capture('career-progress-controller');await padButton(1);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).menuPage,'home');
   await evaluate(`document.getElementById('menu-solo').focus();void 0;`);await padButton(0);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).menuPage,'setup');
   await evaluate(`document.getElementById('garage-nav-advanced').focus();void 0;`);await padButton(0);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).garagePage,'advanced');
   await padButton(1);assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).garagePage,'overview');assert.equal((await evaluate('window.__DD_SMOKE.snapshot()')).menuPage,'setup');

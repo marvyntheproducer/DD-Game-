@@ -1,3 +1,21 @@
+# V7.0.0 — After Hours
+
+Six chapters, fifty connected career events, new Aya and Sora portrait dialogue,
+and a **Career Progress** menu showing chapters, events and driver level.
+Continue your Chapter 1 save from Ren's next contact.
+
+Engines and Street/Drift hardware now require **driver levels plus story milestones**.
+All solo modes share permanent XP; fitting eligible parts is free. Split-screen
+remains unlocked and separate. Older unrestricted saves are reconciled safely;
+original old storage keys remain as recovery copies. Ultimate parts require the
+complete career and level 20. [Campaign, levels and migration](docs/story/AFTER_HOURS.md).
+
+Linux adds opt-in safe graphics and copyable crash diagnostics. This supports
+troubleshooting; the reported device-specific crash is not yet reproduced.
+See [Linux notes](DESKTOP.md#linux-notes).
+
+The following sections describe earlier releases.
+
 ## Linux desktop
 
 Linux x64 AppImage and Debian/Ubuntu installers join the Mac and Windows builds, including the V6.9.2 drift-points fix. See [DESKTOP.md](DESKTOP.md) for installation. Build with `npm run desktop:linux`.

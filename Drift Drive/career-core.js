@@ -1,7 +1,8 @@
 /* First Keys: authored story, bounded saves and distance-based drift scoring. */
 (function(root){'use strict';
- const chapters=[{id:'first-keys',name:'First Keys',contact:'Aki · Valley Works',intro:'A second-hand Silvia. A room above the workshop. One invitation worth earning.'}];
+ const chapters=[{id:'first-keys',name:'First Keys',contact:'Aki · Valley Works',intro:'A second-hand Silvia. A room above the workshop. One invitation worth earning.'}].concat(root.CAREER_CAMPAIGN?.chapters||[]);
  const characters={aki:{name:'Aki',role:'VALLEY WORKS / MECHANIC',portrait:'./ui/story/aki.webp'},hana:{name:'Hana',role:'LOCAL DRIVER / YOUR FIRST ALLY',portrait:'./ui/story/hana.webp'},ren:{name:'Ren',role:'TOUGE RACER / A REPUTATION TO PROTECT',portrait:'./ui/story/ren.webp'}};
+ Object.assign(characters,root.CAREER_CAMPAIGN?.characters||{});
  const events=[
   {id:'long-way-home',name:'The Long Way Home',type:'drive',nodes:[20,19,9,2,0],requires:[],xp:75,reward:'Valley Works',message:'Bring the Silvia home.',contact:'aki'},
   {id:'first-delivery',name:'Workshop Delivery',type:'time',nodes:[6,3,0,4,12],requires:['long-way-home'],xp:100,reward:'Shakedown invitation',message:'Deliver Aki’s parts before closing.',contact:'aki',timeFactor:1.22},
@@ -12,7 +13,7 @@
   {id:'coast-courier',name:'Last Light Courier',type:'time',nodes:[20,28,29,30,14],requires:['ridge-rhythm'],xp:125,reward:'Meet invitation',message:'Reach the coast contact before the clock expires.',contact:'hana',timeFactor:1.12},
   {id:'follow-the-lights',name:'Follow the Lights',type:'sprint',nodes:[8,9,10,11,12,5,13,6,3,0],requires:['coast-courier'],xp:150,rival:true,rivalName:'Hana',rollingSpeed:40/3.6,reward:'Workshop meet',message:'Follow Hana’s lights. Beat her home.',contact:'hana'},
   {id:'the-invitation',name:'The Invitation',type:'duel',nodes:[0,2,9,10,11,15,16,12,5,13,6,3],loop:true,requires:['follow-the-lights'],xp:225,rival:true,rivalName:'Hana',reward:'Street engine hardware · crew livery',message:'Earn your invitation.',contact:'hana'}
- ].map((e,index)=>({chapter:0,hub:'garage',loop:false,laps:1,rival:false,scoreGoal:0,...e,index}));
+ ].map((e,index)=>({chapter:0,hub:'garage',loop:false,laps:1,rival:false,scoreGoal:0,...e,index})).concat((root.CAREER_CAMPAIGN?.events||[]).map((e,index)=>({hub:'garage',loop:false,laps:1,scoreGoal:0,...e,index:index+9})));
  const jobs=[
   {id:'valley-clock',name:'Valley Express',type:'time',nodes:[0,4,12,5,13,6,3],xp:65,minXP:75,timeFactor:1.2},
   {id:'west-link',name:'Westbound',type:'sprint',nodes:[8,9,10,11,12],xp:90,minXP:200,rival:true,rivalName:'Local',rollingSpeed:0},
@@ -54,6 +55,7 @@
   'coast-courier:before':[['hana','The tunnel leads to your drop. Stay on the marked route and beat the clock.'],['hana','The last ten seconds get loud. Keep your line; a late finish still counts as a loss.']],
   'coast-courier:after':[['hana','Delivered. Come find me on the west road.'],['hana','There are lights on at the workshop tonight. I think it is time you met the others.']]
  });
+ Object.assign(scenes,root.CAREER_CAMPAIGN?.scenes||{});
  const finite=(n,f=0)=>Number.isFinite(n)?n:f,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  function unlocked(p,id){const e=events.find(e=>e.id===id);return !!e&&e.requires.every(k=>p.results?.[k]?.complete);}
  function normalize(raw){const p={version:3,chapter:'first-keys',started:false,results:{},seen:{},visited:{},selected:null,tutorials:{},legacy:[],jobs:{},jobCycle:0,focus:true};if(!raw||![2,3].includes(raw.version)||raw.chapter!=='first-keys')return p;
@@ -75,13 +77,15 @@
  function deadline(event,par){return event.type==='time'?Math.ceil(Math.max(35,par*(event.timeFactor||1.2))):0;}
  function timeLeft(limit,elapsed,penalty=0){return Math.max(0,limit-Math.max(0,elapsed)-Math.max(0,penalty));}
  function next(p){return events.find(e=>unlocked(p,e.id)&&!p.results[e.id]?.complete)||events.at(-1);}
- function chapterComplete(p,n){return n===0&&events.every(e=>p.results[e.id]?.complete);}
+ function chapterComplete(p,n){const group=events.filter(e=>e.chapter===n);return group.length>0&&group.every(e=>p.results[e.id]?.complete);}
+ function campaignComplete(p){return events.every(e=>p.results[e.id]?.complete);}
+ function progress(p){const complete=events.filter(e=>p.results[e.id]?.complete).length,current=next(p);return {complete,total:events.length,percent:Math.floor(complete/events.length*100),chapter:current.chapter,chapters:chapters.map((c,i)=>({...c,number:i+1,complete:events.filter(e=>e.chapter===i&&p.results[e.id]?.complete).length,total:events.filter(e=>e.chapter===i).length,unlocked:i===0||chapterComplete(p,i-1)}))};}
  function reputation(p){return events.reduce((n,e)=>n+(p.results[e.id]?.complete?e.xp:0),0);}
  function medal(time,par,score=0,goal=0){if(goal){if(score<goal)return 0;return score>=goal*(26/12)?3:score>=goal*1.5?2:1;}return time<=par*.83?3:time<=par?2:1;}
  function award(p,id,result){const e=events.find(e=>e.id===id);if(!e||!unlocked(p,id)||!result.success||!Number.isFinite(result.time)||result.time<=0||result.time>7200||!Number.isInteger(result.medal)||result.medal<1||result.medal>3||e.scoreGoal&&finite(result.score)<e.scoreGoal)return false;
   const old=p.results[id];p.results[id]={complete:true,time:old?Math.min(old.time,result.time):result.time,score:Math.max(old?.score||0,finite(result.score)),medal:Math.max(old?.medal||0,result.medal),wins:Math.min(999,(old?.wins||0)+1),clean:old?.clean||result.clean===true};p.selected=next(p).id;return true;
  }
- function conversation(id,p){const lines=(scenes[id]||[]).map(([speaker,text])=>({speaker,text}));if(id.endsWith(':after')){const eventId=id.slice(0,-6),r=p.results?.[eventId];if(r){const speaker=events.find(e=>e.id===eventId)?.contact||'aki';lines.unshift({speaker,text:r.medal===3&&r.clean?'That was a proper clean run. You made it look like you knew the road already.':r.clean?'Clean and complete. That is how you build something you can repeat.':'You got it done. We can work on the rough edges next time.'});}}return {id,title:id==='prologue'?'FIRST KEYS / ARRIVAL':id==='chapterEnd'?'FIRST KEYS / CHAPTER COMPLETE':'FIRST KEYS / '+(events.find(e=>id.startsWith(e.id))?.name||'THE WORKSHOP'),lines};}
+ function conversation(id,p){const lines=(scenes[id]||[]).map(([speaker,text])=>({speaker,text}));if(id.endsWith(':after')){const eventId=id.slice(0,-6),r=p.results?.[eventId];if(r){const speaker=events.find(e=>e.id===eventId)?.contact||'aki';lines.unshift({speaker,text:r.medal===3&&r.clean?'That was a proper clean run. You made it look like you knew the road already.':r.clean?'Clean and complete. That is how you build something you can repeat.':'You got it done. We can work on the rough edges next time.'});}}const event=events.find(e=>id.startsWith(e.id)),label=(chapters[event?.chapter||0]?.name||'First Keys').toUpperCase();return {id,title:id==='prologue'?'FIRST KEYS / ARRIVAL':id==='chapterEnd'?'FIRST KEYS / CHAPTER COMPLETE':label+' / '+(event?.name||'THE WORKSHOP'),lines};}
  // Earned points never decrease within a run. Interruptions bank the live
  // combo; invalid movement earns nothing. New route metres still gate scoring.
  // Large angles and brief reversals during a moving 360 preserve the combo.
@@ -107,5 +111,5 @@
  function ghostValid(raw,key){if(typeof key!=='string'||key.length>20000||!raw||raw.key!==key||!Array.isArray(raw.samples)||raw.samples.length<2||raw.samples.length>6001)return false;let last=-1;for(const s of raw.samples){if(!Array.isArray(s)||s.length!==5||!s.every(Number.isFinite)||s[0]<0||s[0]<=last||s[0]>900||Math.abs(s[1])>7100||Math.abs(s[2])>2000||Math.abs(s[3])>7100||Math.abs(s[4])>10000)return false;last=s[0];}return true;}
  function ghostPose(samples,t){if(!samples?.length||t<samples[0][0]||t>samples.at(-1)[0])return null;let lo=0,hi=samples.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(samples[m][0]<t)lo=m;else hi=m;}const a=samples[lo],b=samples[hi],u=clamp((t-a[0])/Math.max(.001,b[0]-a[0]),0,1),yaw=Math.atan2(Math.sin(b[4]-a[4]),Math.cos(b[4]-a[4]));return {x:a[1]+(b[1]-a[1])*u,y:a[2]+(b[2]-a[2])*u,z:a[3]+(b[3]-a[3])*u,yaw:a[4]+yaw*u};}
  const navigationArrow=angle=>Math.abs(angle)<.4?'↑':Math.abs(angle)>2.4?'↶':angle>0?'↱':'↰';
- root.CAREER_CORE={chapters,characters,events,jobs,lessons,scenes,objective,availableJobs,deadline,timeLeft,normalize,unlocked,next,chapterComplete,reputation,medal,award,conversation,driftRules,driftState,stepDrift,bankDrift,driftZones,ghostValid,ghostPose,navigationArrow};
+ root.CAREER_CORE={chapters,characters,events,jobs,lessons,scenes,objective,availableJobs,deadline,timeLeft,normalize,unlocked,next,chapterComplete,campaignComplete,progress,reputation,medal,award,conversation,driftRules,driftState,stepDrift,bankDrift,driftZones,ghostValid,ghostPose,navigationArrow};
 })(typeof window==='object'?window:globalThis);

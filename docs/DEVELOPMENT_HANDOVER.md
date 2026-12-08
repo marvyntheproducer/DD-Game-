@@ -175,3 +175,13 @@ Tyres were 15 mm above their spin pivot and the approved wheel order did not mat
 The shared desktop/session.cjs policy is used by the real app and smoke tests. Each platform's package job tests app.asar contents with an injected worker failure and four-thread profile before uploading installers.
 
 Marvyn explicitly required the simulator to be the sole engine source with no fallbacks. All recorded engine banks, loop crossfading/caching code, capture audio files and previews have been removed from the runtime. jdm-audio.js now contains only a live-engine selection descriptor. BOV and backfire remain separate effects.
+
+# Current work: V7.0.0 full career and driver levels
+
+See [After Hours](story/AFTER_HOURS.md) for the current six-chapter, 50-event campaign, unlock tables, migration rules and validation limits. `career-campaign.js` extends `career-core.js` and must load before it. Keep the story schema/root compatible with Chapter 1 saves; workshop progression uses schema 3 and separate solo/split storage keys. Original old keys remain untouched. New generated Aya/Sora portraits are offline WebP assets.
+
+The menu's Career Progress page is event-driven and hides future event details. Top hardware requires level 20 plus the whole story; XP never spends. Do not restore the old `legacyUnlocks` bypass or allow saved tuning to exceed current installed hardware. All solo modes share progress; split-screen is an explicit isolated sandbox.
+
+Linux safe graphics is opt-in (`--safe-graphics`); Help offers crash diagnostics and switching graphics modes. The actual reported user-device crash still needs distribution, package type, crash stage and terminal/diagnostic output. Do not describe it as reproduced or fixed based only on headless checks. Retain the native sandbox.
+
+The established rival core, matched engine power, V4 cameras, drift retention and live Engine Simulator are preserved. The campaign route benchmark supports `--story --chapter=0..5 --installed-tier=N --tune=street|drift`. Inventory mode writes route metres/par seconds for pacing estimates. Human completion duration remains unmeasured.
