@@ -8,7 +8,7 @@ let html=read('Drift Drive/index.html');
 // ceilings. Opt-in and recorded: the original release otherwise stays untouched.
 const hardwareCaps=opts['match-hardware']?{hp:1000,torque:1382.4}:null;
 if(hardwareCaps){if(!html.includes('return Math.min(torque,'))throw Error('Unknown torque function; cannot match hardware safely');html=html.replace('return Math.min(torque,','return Math.min(torque,1382.4,1000*745.7/Math.max(rpm/RAD2RPM,500/RAD2RPM),');}
-const rivalSource=read('Drift Drive/rival-core.js'),{game:g,context}=loadGame(html);vm.runInContext(rivalSource,context);const R=context.window.RIVAL_CORE;
+const rivalSource=read('Drift Drive/rival-core.js'),{game:g,context}=loadGame(html,{}, {legacyExports:!!opts.ref});vm.runInContext(rivalSource,context);const R=context.window.RIVAL_CORE;
 g.boot();g.setStarted(true);g.setSplit(false);g.selectEngine('JZ2Tour','factory');g.applyHandlingPreset(opts.tune==='drift'?'drift':'street');g.P.mass=1250;if(opts.power)Object.assign(g.P,{hp:+opts.power,torque:Number(opts.torque||700),boost:Number(opts.boost||20)});
 if(opts['installed-tier']!==undefined&&opts['installed-tier']!=='auto'){const tier=Number(opts['installed-tier']);if(!Number.isInteger(tier)||tier<0||tier>5)throw Error('Invalid installed hardware tier');if(!g.upgradeGarage.fit('engine',tier)||!g.upgradeGarage.fit(opts.tune==='drift'?'drift':'street',tier))throw Error('Unable to fit benchmark hardware');}
 if(opts.variant&&R.configure)R.configure(JSON.parse(opts.variant));
