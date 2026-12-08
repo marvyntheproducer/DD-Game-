@@ -1,3 +1,5 @@
+> V7.0.0 extends this Chapter 1 design into the full six-chapter career. See [After Hours](AFTER_HOURS.md) for current progress, levels and migration.
+
 # V6.8.0 — World-led Chapter 1
 
 Only Chapter 1 is implemented. The eventual six-chapter, roughly three-hour
