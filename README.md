@@ -743,3 +743,8 @@ Desktop CI tests live audio directly from each packaged app archive on Windows, 
 ## V7.0.1 — Clearer garage and longer challenges
 
 The solo rival now appears on both maps without requiring story GPS. The garage uses icon tabs and paged tuning controls, with visible acknowledgements and live build statistics. Time/drift courses are longer, drift targets are higher, and time limits are tighter and account for every lap. Existing career progress and earned drift points are preserved. See [implementation notes](docs/V701_GARAGE_AND_CHALLENGES.md).
+
+
+## V7.0.2 — Shorter first drift run
+
+Finding the Balance keeps its 30,000-point target on a shorter 46-checkpoint route. Sakura Links keeps 86 checkpoints and 60,000 points. Other career targets, time attacks and drift scoring remain unchanged. See [route notes](docs/V702_FIRST_DRIFT.md).

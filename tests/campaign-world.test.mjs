@@ -24,3 +24,12 @@ test('all fifty events advance through real world stops, dialogue, garage lesson
  assert.equal(g.UC.unlockedTier(garage.state,'engine'),4);assert.equal(garage.canUseEngine('BigSix'),true);
  const reopened=loadGame(undefined,{'dd-workshop-v3':JSON.stringify(garage.state)},{workshop:'fresh'}).game;reopened.boot();assert.equal(reopened.CC.progress(reopened.soloCareer.progress).complete,50);assert.equal(reopened.upgradeGarage.state.xp,12900);
 });
+
+test('the first 30,000-point drift run is shortened while the next run keeps 86 gates and 60,000',()=>{
+ if(g.race.active)g.endRace();
+ const first=g.CC.events.find(e=>e.id==='finding-the-balance');g.configureCareerRoute(first);
+ assert.equal(g.race.course.length,46);assert.equal(g.race.loop,false);assert.equal(first.scoreGoal,30000);
+ assert.equal(first.nodes[0],6);assert.equal(first.nodes.at(-1),2);assert.ok(g.race.length>4200&&g.race.length<4400);
+ const next=g.CC.events.find(e=>e.id==='sakura-links');g.configureCareerRoute(next);
+ assert.equal(g.race.course.length,86);assert.equal(next.scoreGoal,60000);
+});
