@@ -26,3 +26,9 @@ test('names are escaped and racing stays a separate destination from setup and t
 test('the drive-in garage exits to the road and hides car swapping; crew livery is earned',()=>{
  const html=garageMarkup({...snapshot,world:true,crewLivery:true},'customize');assert.match(html,/EXIT/);assert.doesNotMatch(html,/data-garage-page="cars"/);assert.match(html,/data-crew-livery/);assert.doesNotMatch(garageMarkup(snapshot,'customize'),/data-crew-livery/);
 });
+
+test('acknowledgements survive panel redraws and failed actions remain visibly distinct',()=>{
+ assert.match(garageMarkup({...snapshot,feedback:'Starter kit fitted'}),/data-result="success"/);
+ assert.match(garageMarkup({...snapshot,feedback:'Could not save; retry'}),/data-result="error"/);
+ assert.match(garageMarkup({...snapshot,feedback:'Engine locked'}),/role="status" aria-live="polite" aria-atomic="true"/);
+});

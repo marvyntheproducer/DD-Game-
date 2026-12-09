@@ -103,7 +103,7 @@ let win;
   assert.equal(await evaluate(`document.getElementById('tune-hp').getClientRects().length`),0,'simple setups must not show live tuning sliders');
   assert.equal(await evaluate(`document.getElementById('workshop-parts').getClientRects().length`),0,'simple setups stay separate from earned hardware');
   await capture('driving-setups');
-  await evaluate(`document.getElementById('garage-nav-advanced').click();[...document.querySelectorAll('#tlist summary')].find(el=>el.textContent==='Power & boost').click();void 0;`);
+  await evaluate(`document.getElementById('garage-nav-advanced').click();document.querySelector('[data-tune-group=power]').click();void 0;`);
   assert.ok(await evaluate(`document.getElementById('tune-hp').getClientRects().length>0`));
   assert.equal(await evaluate(`document.getElementById('workshop-parts').getClientRects().length`),0,'advanced adjustments stay separate from hardware milestones');
   await evaluate(`{const hp=document.getElementById('tune-hp');hp.value=100000;hp.dispatchEvent(new Event('input',{bubbles:true}));hp.dispatchEvent(new Event('change',{bubbles:true}));}void 0;`);
@@ -117,6 +117,27 @@ let win;
   assert.equal((await workshop()).xp,300);assert.equal((await workshop()).mode,'street');
   console.log('PASS: real workshop DOM, permanent XP, earned free hardware, bounded slider and isolated unlocked split-screen.');
 
+  // Walk every short panel at the Mac/desktop minimum and compact viewport.
+  // Hidden controls must be paged, never clipped behind overflow:hidden.
+  const assertGarageFits=async label=>{const bad=await evaluate(`(()=>{const p=document.querySelector('.drawer-content'),r=p.getBoundingClientRect();return [...p.querySelectorAll('button,input,select')].filter(el=>el.getClientRects().length).flatMap(el=>{const b=el.getBoundingClientRect();return b.top<r.top-1||b.bottom>r.bottom+1||b.left<r.left-1||b.right>r.right+1?[{id:el.id,action:el.dataset.workshop,b:b.toJSON(),panel:r.toJSON()}]:[];});})()`);assert.deepEqual(bad,[],label+' must expose every visible control without vertical scrolling');};
+  for(const [width,height]of [[1366,768],[960,600],[640,400]]){
+    await win.webContents.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+    for(const page of ['cars','setups','upgrades','customize','advanced']){
+      await evaluate(`document.getElementById('garage-nav-${page}').click();void 0;`);
+      if(page==='upgrades')for(const view of ['kits','parts','engine']){await evaluate(`document.querySelector('[data-workshop=view][data-view=${view}]').click();void 0;`);await assertGarageFits(width+' upgrades '+view);if(view==='parts')for(let n=0;n<3;n++){const more=await evaluate(`(()=>{const b=document.querySelector('[data-parts-step="1"]');if(!b||b.disabled)return false;b.click();return true;})()`);if(!more)break;await assertGarageFits(width+' component '+n);}}
+      else if(page==='customize')for(const category of ['paint','wheels','body','smoke']){await evaluate(`document.querySelector('[data-appearance=${category}]').click();void 0;`);await assertGarageFits(width+' appearance '+category);}
+      else if(page==='advanced')for(const category of ['grip','chassis','power','gears','response','camera','preferences','baseline']){
+        await evaluate(`document.querySelector('[data-tune-group=${category}]').click();void 0;`);await assertGarageFits(width+' tuning '+category);
+        for(let i=0;i<12;i++){const next=await evaluate(`(()=>{const b=document.querySelector('[data-tune-step="1"]');if(!b||b.disabled)return false;b.click();return true;})()`);if(!next)break;await assertGarageFits(width+' tuning '+category+' page '+(i+2));}
+      }else await assertGarageFits(width+' '+page);
+    }
+  }
+  await win.webContents.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
+  await evaluate(`document.getElementById('garage-nav-customize').click();document.querySelector('[data-appearance=paint]').click();document.querySelector('[data-paint="#426b9f"]').click();void 0;`);
+  assert.match(await evaluate(`document.getElementById('garage-feedback').textContent`),/Paint applied/);
+  await evaluate(`document.getElementById('garage-nav-advanced').click();document.getElementById('advanced-save').click();void 0;`);
+  assert.match(await evaluate(`document.getElementById('garage-feedback').textContent`),/Tune saved/);
+  console.log('PASS: every garage input fits without scrolling at 1366×768, 960×600 and 640×400; appearance and save actions acknowledge changes.');
   if(process.env.DD_MENU_CAPTURE_DIR){
     for(const [width,height]of [[960,640],[640,400]]){
       await win.webContents.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});

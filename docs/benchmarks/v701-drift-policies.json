@@ -1,0 +1,55 @@
+{
+  "method": "Keep existing qualified routes unchanged. For failed new campaign routes, select the fastest checkpoint-complete physical run among the tested existing policies. No resets, extra power, assists, excessive speed, spins or airborne exploits.",
+  "sources": [
+    {
+      "ref": "working-tree",
+      "hardwareCaps": null,
+      "storySha256": "9ea4c4f5a89514f7005cef7c557896cf85170c4c5facb442722b699cf55a90cd",
+      "campaignSha256": "a8f4058254061da052acadff5f4bfa3a71d94c8f0b11aedbec5de2f3a9987e87",
+      "htmlSha256": "9eca332526b4e1a0dff68d8c6e5d84458632523c31862ebe7ca97bfd7acf985c",
+      "rivalSha256": "02aa84af89b9cce520ab41191c647c08c048dc2e163ea47ea28d269f61d6f118"
+    },
+    {
+      "ref": "working-tree",
+      "hardwareCaps": null,
+      "storySha256": "9ea4c4f5a89514f7005cef7c557896cf85170c4c5facb442722b699cf55a90cd",
+      "campaignSha256": "a8f4058254061da052acadff5f4bfa3a71d94c8f0b11aedbec5de2f3a9987e87",
+      "htmlSha256": "e6d49f7fb7ff101b2decddc5fe0fb7ede21514d9fb287ada83b8258d34cce92d",
+      "rivalSha256": "02aa84af89b9cce520ab41191c647c08c048dc2e163ea47ea28d269f61d6f118"
+    },
+    {
+      "ref": "working-tree",
+      "hardwareCaps": null,
+      "storySha256": "9ea4c4f5a89514f7005cef7c557896cf85170c4c5facb442722b699cf55a90cd",
+      "campaignSha256": "a8f4058254061da052acadff5f4bfa3a71d94c8f0b11aedbec5de2f3a9987e87",
+      "htmlSha256": "e6d49f7fb7ff101b2decddc5fe0fb7ede21514d9fb287ada83b8258d34cce92d",
+      "rivalSha256": "02aa84af89b9cce520ab41191c647c08c048dc2e163ea47ea28d269f61d6f118"
+    }
+  ],
+  "selected": [
+    {
+      "mode": "drift",
+      "id": "story-signal-run",
+      "courseKey": "route:10883:-3200:1600:3300:4500:41:19:18:38:49:55",
+      "profile": "whole-race-force",
+      "seconds": 248.588,
+      "qualifiedCandidates": 4
+    },
+    {
+      "mode": "drift",
+      "id": "story-tunnel-echo",
+      "courseKey": "route:9983:-6000:-2400:-450:750:48:47:46:45:32:33:20",
+      "profile": "whole-race-early",
+      "seconds": 251.654,
+      "qualifiedCandidates": 1
+    },
+    {
+      "mode": "drift",
+      "id": "story-aya-late-delivery",
+      "courseKey": "route:9801:-6000:-2400:-380:60:48:47:46:45:32:33:10",
+      "profile": "whole-race-early",
+      "seconds": 227.904,
+      "qualifiedCandidates": 1
+    }
+  ]
+}

@@ -55,7 +55,10 @@
         9,
         10,
         4,
-        0
+        0,
+        1,
+        6,
+        13
       ],
       "contact": "ren",
       "chapter": 1,
@@ -66,7 +69,7 @@
       "rival": false,
       "rivalName": "Ren",
       "message": "Finish before the visible clock reaches zero.",
-      "timeFactor": 1.22,
+      "timeFactor": 0.915,
       "reward": "Driver XP · next contact"
     },
     {
@@ -136,8 +139,9 @@
       "rival": false,
       "rivalName": "Hana",
       "message": "Finish before the visible clock reaches zero.",
-      "timeFactor": 1.22,
-      "reward": "Driver XP · next contact"
+      "timeFactor": 0.915,
+      "reward": "Driver XP · next contact",
+      "laps": 2
     },
     {
       "id": "ren-sideways",
@@ -153,7 +157,10 @@
         12,
         5,
         13,
-        6
+        6,
+        1,
+        0,
+        4
       ],
       "contact": "hana",
       "chapter": 1,
@@ -161,13 +168,14 @@
       "requires": [
         "city-after-rain"
       ],
-      "scoreGoal": 16000,
+      "scoreGoal": 40000,
       "rival": false,
       "rivalName": "Hana",
-      "scoreSilver": 24000,
-      "scoreGold": 32000,
-      "message": "Bank 16,000 points and finish.",
-      "reward": "Driver XP · next contact"
+      "scoreSilver": 60000,
+      "scoreGold": 80000,
+      "message": "Bank 40,000 points and finish.",
+      "reward": "Driver XP · next contact",
+      "previousScoreGoal": 16000
     },
     {
       "id": "east-exit",
@@ -201,7 +209,9 @@
         12,
         16,
         17,
-        5
+        5,
+        13,
+        6
       ],
       "contact": "aki",
       "chapter": 1,
@@ -212,7 +222,7 @@
       "rival": false,
       "rivalName": "Hana",
       "message": "Finish before the visible clock reaches zero.",
-      "timeFactor": 1.22,
+      "timeFactor": 0.915,
       "reward": "Driver XP · next contact"
     },
     {
@@ -253,7 +263,9 @@
         19,
         20,
         28,
-        29
+        29,
+        30,
+        14
       ],
       "contact": "aya",
       "chapter": 2,
@@ -264,7 +276,7 @@
       "rival": false,
       "rivalName": "Aya",
       "message": "Finish before the visible clock reaches zero.",
-      "timeFactor": 1.19,
+      "timeFactor": 0.8925,
       "reward": "Driver XP · next contact"
     },
     {
@@ -299,7 +311,9 @@
         29,
         30,
         14,
-        15
+        15,
+        11,
+        12
       ],
       "contact": "hana",
       "chapter": 2,
@@ -307,13 +321,14 @@
       "requires": [
         "salt-in-air"
       ],
-      "scoreGoal": 24000,
+      "scoreGoal": 60000,
       "rival": false,
       "rivalName": "Hana",
-      "scoreSilver": 36000,
-      "scoreGold": 48000,
-      "message": "Bank 24,000 points and finish.",
-      "reward": "Driver XP · next contact"
+      "scoreSilver": 90000,
+      "scoreGold": 120000,
+      "message": "Bank 60,000 points and finish.",
+      "reward": "Driver XP · next contact",
+      "previousScoreGoal": 24000
     },
     {
       "id": "signal-run",
@@ -324,7 +339,9 @@
         8,
         7,
         6,
-        24
+        24,
+        31,
+        35
       ],
       "contact": "aya",
       "chapter": 2,
@@ -335,7 +352,7 @@
       "rival": false,
       "rivalName": "Aya",
       "message": "Finish before the visible clock reaches zero.",
-      "timeFactor": 1.19,
+      "timeFactor": 0.8925,
       "reward": "Driver XP · next contact"
     },
     {
@@ -374,7 +391,9 @@
         29,
         28,
         20,
-        19
+        19,
+        9,
+        8
       ],
       "contact": "hana",
       "chapter": 2,
@@ -382,13 +401,14 @@
       "requires": [
         "harbour-return"
       ],
-      "scoreGoal": 22000,
+      "scoreGoal": 55000,
       "rival": false,
       "rivalName": "Hana",
-      "scoreSilver": 33000,
-      "scoreGold": 44000,
-      "message": "Bank 22,000 points and finish.",
-      "reward": "Driver XP · next contact"
+      "scoreSilver": 82500,
+      "scoreGold": 110000,
+      "message": "Bank 55,000 points and finish.",
+      "reward": "Driver XP · next contact",
+      "previousScoreGoal": 22000
     },
     {
       "id": "coast-circuit",
@@ -448,7 +468,9 @@
       "nodes": [
         24,
         31,
-        35
+        35,
+        34,
+        33
       ],
       "contact": "sora",
       "chapter": 3,
@@ -459,7 +481,7 @@
       "rival": false,
       "rivalName": "Sora",
       "message": "Finish before the visible clock reaches zero.",
-      "timeFactor": 1.17,
+      "timeFactor": 0.8775,
       "reward": "Driver XP · next contact"
     },
     {
@@ -495,7 +517,9 @@
         32,
         33,
         34,
-        35
+        35,
+        36,
+        31
       ],
       "contact": "hana",
       "chapter": 3,
@@ -503,13 +527,14 @@
       "requires": [
         "rim-sprint"
       ],
-      "scoreGoal": 26000,
+      "scoreGoal": 65000,
       "rival": false,
       "rivalName": "Hana",
-      "scoreSilver": 39000,
-      "scoreGold": 52000,
-      "message": "Bank 26,000 points and finish.",
-      "reward": "Driver XP · next contact"
+      "scoreSilver": 97500,
+      "scoreGold": 130000,
+      "message": "Bank 65,000 points and finish.",
+      "reward": "Driver XP · next contact",
+      "previousScoreGoal": 26000
     },
     {
       "id": "uphill-courier",
@@ -520,7 +545,9 @@
         31,
         24,
         6,
-        13
+        13,
+        5,
+        12
       ],
       "contact": "aki",
       "chapter": 3,
@@ -531,7 +558,7 @@
       "rival": false,
       "rivalName": "Hana",
       "message": "Finish before the visible clock reaches zero.",
-      "timeFactor": 1.17,
+      "timeFactor": 0.8775,
       "reward": "Driver XP · next contact"
     },
     {
@@ -553,13 +580,15 @@
         "uphill-courier"
       ],
       "loop": true,
-      "scoreGoal": 28000,
+      "scoreGoal": 70000,
       "rival": false,
       "rivalName": "Hana",
-      "scoreSilver": 42000,
-      "scoreGold": 56000,
-      "message": "Bank 28,000 points and finish.",
-      "reward": "Driver XP · next contact"
+      "scoreSilver": 105000,
+      "scoreGold": 140000,
+      "message": "Bank 70,000 points and finish.",
+      "reward": "Driver XP · next contact",
+      "laps": 2,
+      "previousScoreGoal": 28000
     },
     {
       "id": "ridge-clock",
@@ -571,7 +600,8 @@
         34,
         33,
         32,
-        31
+        31,
+        24
       ],
       "contact": "sora",
       "chapter": 3,
@@ -582,7 +612,7 @@
       "rival": false,
       "rivalName": "Sora",
       "message": "Finish before the visible clock reaches zero.",
-      "timeFactor": 1.17,
+      "timeFactor": 0.8775,
       "reward": "Driver XP · next contact"
     },
     {
@@ -669,7 +699,10 @@
         12,
         5,
         13,
-        6
+        6,
+        1,
+        0,
+        4
       ],
       "contact": "hana",
       "chapter": 4,
@@ -677,13 +710,14 @@
       "requires": [
         "radio-call"
       ],
-      "scoreGoal": 22000,
+      "scoreGoal": 55000,
       "rival": false,
       "rivalName": "Hana",
-      "scoreSilver": 33000,
-      "scoreGold": 44000,
-      "message": "Bank 22,000 points and finish.",
-      "reward": "Driver XP · next contact"
+      "scoreSilver": 82500,
+      "scoreGold": 110000,
+      "message": "Bank 55,000 points and finish.",
+      "reward": "Driver XP · next contact",
+      "previousScoreGoal": 22000
     },
     {
       "id": "ren-express",
@@ -719,7 +753,9 @@
         29,
         28,
         20,
-        19
+        19,
+        9,
+        2
       ],
       "contact": "aya",
       "chapter": 4,
@@ -730,7 +766,7 @@
       "rival": false,
       "rivalName": "Aya",
       "message": "Finish before the visible clock reaches zero.",
-      "timeFactor": 1.15,
+      "timeFactor": 0.8625,
       "reward": "Driver XP · next contact"
     },
     {
@@ -745,7 +781,9 @@
         35,
         34,
         33,
-        32
+        32,
+        31,
+        36
       ],
       "contact": "sora",
       "chapter": 4,
@@ -753,13 +791,14 @@
       "requires": [
         "aya-late-delivery"
       ],
-      "scoreGoal": 36000,
+      "scoreGoal": 90000,
       "rival": false,
       "rivalName": "Sora",
-      "scoreSilver": 54000,
-      "scoreGold": 72000,
-      "message": "Bank 36,000 points and finish.",
-      "reward": "Driver XP · next contact"
+      "scoreSilver": 135000,
+      "scoreGold": 180000,
+      "message": "Bank 90,000 points and finish.",
+      "reward": "Driver XP · next contact",
+      "previousScoreGoal": 36000
     },
     {
       "id": "four-road",
@@ -800,7 +839,10 @@
         11,
         12,
         4,
-        0
+        0,
+        1,
+        6,
+        13
       ],
       "contact": "aki",
       "chapter": 4,
@@ -811,7 +853,7 @@
       "rival": false,
       "rivalName": "Hana",
       "message": "Finish before the visible clock reaches zero.",
-      "timeFactor": 1.15,
+      "timeFactor": 0.8625,
       "reward": "Driver XP · next contact"
     },
     {
@@ -925,7 +967,10 @@
         12,
         5,
         13,
-        6
+        6,
+        1,
+        0,
+        4
       ],
       "contact": "hana",
       "chapter": 5,
@@ -933,13 +978,14 @@
       "requires": [
         "sora-final"
       ],
-      "scoreGoal": 48000,
+      "scoreGoal": 120000,
       "rival": false,
       "rivalName": "Hana",
-      "scoreSilver": 72000,
-      "scoreGold": 96000,
-      "message": "Bank 48,000 points and finish.",
-      "reward": "Driver XP · next contact"
+      "scoreSilver": 180000,
+      "scoreGold": 240000,
+      "message": "Bank 120,000 points and finish.",
+      "reward": "Driver XP · next contact",
+      "previousScoreGoal": 48000
     },
     {
       "id": "final-preparation",
@@ -951,7 +997,10 @@
         5,
         12,
         4,
-        0
+        0,
+        1,
+        6,
+        13
       ],
       "contact": "aki",
       "chapter": 5,
@@ -962,7 +1011,7 @@
       "rival": false,
       "rivalName": "Hana",
       "message": "Finish before the visible clock reaches zero.",
-      "timeFactor": 1.14,
+      "timeFactor": 0.855,
       "reward": "Driver XP · next contact"
     },
     {
@@ -1198,7 +1247,7 @@
       ],
       [
         "hana",
-        "Bank 16,000 points and finish."
+        "Bank 40,000 points and finish."
       ]
     ],
     "ren-sideways:after": [
@@ -1370,7 +1419,7 @@
       ],
       [
         "hana",
-        "Bank 24,000 points and finish."
+        "Bank 60,000 points and finish."
       ]
     ],
     "port-angles:after": [
@@ -1454,7 +1503,7 @@
       ],
       [
         "hana",
-        "Bank 22,000 points and finish."
+        "Bank 55,000 points and finish."
       ]
     ],
     "tunnel-echo:after": [
@@ -1598,7 +1647,7 @@
       ],
       [
         "hana",
-        "Bank 26,000 points and finish."
+        "Bank 65,000 points and finish."
       ]
     ],
     "ash-gold:after": [
@@ -1654,7 +1703,7 @@
       ],
       [
         "hana",
-        "Bank 28,000 points and finish."
+        "Bank 70,000 points and finish."
       ]
     ],
     "caldera-lines:after": [
@@ -1798,7 +1847,7 @@
       ],
       [
         "hana",
-        "Bank 22,000 points and finish."
+        "Bank 55,000 points and finish."
       ]
     ],
     "hana-link:after": [
@@ -1882,7 +1931,7 @@
       ],
       [
         "sora",
-        "Bank 36,000 points and finish."
+        "Bank 90,000 points and finish."
       ]
     ],
     "sora-switchbacks:after": [
@@ -2082,7 +2131,7 @@
       ],
       [
         "hana",
-        "Bank 48,000 points and finish."
+        "Bank 120,000 points and finish."
       ]
     ],
     "hana-final:after": [

@@ -5,8 +5,8 @@ import vm from 'node:vm';
 import {loadGame} from './game-harness.mjs';
 const core={window:{}};vm.createContext(core);vm.runInContext(fs.readFileSync(new URL('../Drift Drive/career-core.js',import.meta.url),'utf8'),core);const C=core.window.CAREER_CORE;
 function run(s,{seconds=3,speed=20,angle=.65,start=0,progress=true}={}){const frames=Math.round(seconds*60);for(let n=0;n<=frames;n++){const d=start+n*speed/60;C.stepDrift(s,{x:d,z:0,progress:progress?d:start,speed,vx:speed*Math.cos(angle),angle,onRoad:true,grounded:true},1/60);}return s;}
-test('unchanged drift targets are reached with more points and twice-as-fast multiplier steps',()=>{
- assert.equal(C.events.find(e=>e.id==='sakura-links').scoreGoal,24000);assert.equal(C.events.find(e=>e.id==='finding-the-balance').scoreGoal,12000);
+test('longer challenges retain the same generous scoring and fast multiplier steps',()=>{
+ assert.equal(C.events.find(e=>e.id==='sakura-links').scoreGoal,60000);assert.equal(C.events.find(e=>e.id==='finding-the-balance').scoreGoal,30000);
  const benchmark=run(C.driftState(),{seconds:70,angle:.52});assert.ok(benchmark.total>=26000&&benchmark.total<=28000,'V6.9.0 fixture earned 13,753 for the same slide');
  const s=run(C.driftState(),{seconds:2});assert.equal(s.multiplier,1.25);assert.ok(s.total>350);run(s,{start:40,seconds:3.5});assert.ok(s.multiplier>=1.75);
 });

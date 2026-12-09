@@ -6,7 +6,7 @@ function clear(p,event){assert.equal(C.award(p,event.id,{success:true,time:100,s
 function through(id){const p=C.normalize();p.started=true;for(const event of C.events){clear(p,event);if(event.id===id)break;}return p;}
 test('the full campaign contains six authored chapters and fifty unique events with offline character art',()=>{
  assert.equal(C.events.length,50);assert.equal(C.chapters.length,6);assert.equal(new Set(C.events.map(e=>e.id)).size,50);assert.deepEqual(C.chapters.map((_,i)=>C.events.filter(e=>e.chapter===i).length),[9,8,8,8,8,9]);
- for(const event of C.events){assert.ok(C.characters[event.contact]);assert.ok(C.scenes[event.id+':before'].length>=2);assert.ok(C.scenes[event.id+':after'].length>=2);assert.ok(event.nodes.length>=3);if(event.type==='drift')assert.ok(event.scoreGoal>=12000);if(event.type==='time')assert.ok(C.deadline(event,100)>100);assert.ok(event.xp>0&&event.xp<=1000);}
+ for(const event of C.events){assert.ok(C.characters[event.contact]);assert.ok(C.scenes[event.id+':before'].length>=2);assert.ok(C.scenes[event.id+':after'].length>=2);assert.ok(event.nodes.length>=3);if(event.type==='drift')assert.ok(event.scoreGoal>=12000);if(event.type==='time')assert.ok(C.deadline(event,100)>=80&&C.deadline(event,100)<100);assert.ok(event.xp>0&&event.xp<=1000);}
  for(const character of Object.values(C.characters))assert.ok(fs.statSync(new URL('../Drift Drive/'+character.portrait.slice(2),import.meta.url)).size>10000);
  assert.equal(C.events.reduce((n,e)=>n+e.xp,0),12900);assert.equal(C.events.find(e=>e.id==='valley-final').laps,2);
 });
