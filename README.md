@@ -738,3 +738,8 @@ Live audio now uses an explicit 44.1 kHz output, adapts physical simulation cost
 The approved Silvia's tyre meshes are centred on their actual axle (removing a 15 mm eccentric offset), wheel spin retains circular geometry, and visual suspension samples the correct side without applying road tilt twice. Travel is damped, with bounded spin angles. These changes do not alter tyre/contact physics or the V4 camera.
 
 Desktop CI tests live audio directly from each packaged app archive on Windows, Intel Mac and Apple Silicon, including a failed-start recovery and low-power profile.
+
+
+## V7.0.1 — Clearer garage and longer challenges
+
+The solo rival now appears on both maps without requiring story GPS. The garage uses icon tabs and paged tuning controls, with visible acknowledgements and live build statistics. Time/drift courses are longer, drift targets are higher, and time limits are tighter and account for every lap. Existing career progress and earned drift points are preserved. See [implementation notes](docs/V701_GARAGE_AND_CHALLENGES.md).

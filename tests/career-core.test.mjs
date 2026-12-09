@@ -35,7 +35,7 @@ test('collisions bank the live combo without losing any earned points',()=>{
 });
 test('each visible clipping zone pays once and score survives a normal record round trip',()=>{
  const a=drift(C.driftState(),{clip:'zone-a'}),b=drift(C.driftState());assert.ok(a.total>=b.total+150);const before=a.zones.length;drift(a,{metres:80,progress:120,x:120,clip:'zone-a'});assert.equal(a.zones.length,before);
- const p=C.normalize();for(const e of C.events.slice(0,4))win(p,e,e.scoreGoal||0);const restored=C.normalize(JSON.parse(JSON.stringify(p)));assert.equal(restored.results['finding-the-balance'].score,12000);
+ const p=C.normalize();for(const e of C.events.slice(0,4))win(p,e,e.scoreGoal||0);const restored=C.normalize(JSON.parse(JSON.stringify(p)));assert.equal(restored.results['finding-the-balance'].score,30000);
 });
 test('dialogue varies with the actual result and cannot reference missing character art',()=>{
  const p=C.normalize();win(p,C.events[0]);p.results[C.events[0].id].medal=3;assert.match(C.conversation(C.events[0].id+':after',p).lines[0].text,/clean run/);
@@ -79,7 +79,7 @@ test('cosmetic loading-video failure keeps the poster and cannot block game star
 test('jobs unlock with XP, rotate without spending it and never contain story spoilers',()=>{
  const p=C.normalize();assert.equal(C.availableJobs(p,0).length,0);assert.deepEqual(Array.from(C.availableJobs(p,75),j=>j.id),['valley-clock']);const first=Array.from(C.availableJobs(p,1000),j=>j.id);assert.equal(first.length,3);p.jobCycle++;assert.notDeepEqual(Array.from(C.availableJobs(p,1000),j=>j.id),first);assert.equal(C.availableJobs(p,1000).some(j=>C.events.some(e=>e.id===j.id)),false);
 });
-test('time trials have a finite deadline and penalties consume time remaining',()=>{for(const e of C.events.filter(e=>e.type==='time')){const deadline=C.deadline(e,100);assert.ok(deadline>=100&&deadline<=125);assert.equal(C.timeLeft(deadline,deadline+1),0);assert.equal(C.timeLeft(deadline,deadline-10,2),8);}assert.equal(C.deadline(C.events[3],100),0);});
+test('time trials have a finite deadline and penalties consume time remaining',()=>{for(const e of C.events.filter(e=>e.type==='time')){const deadline=C.deadline(e,100);assert.ok(deadline>=80&&deadline<=95);assert.equal(C.timeLeft(deadline,deadline+1),0);assert.equal(C.timeLeft(deadline,deadline-10,2),8);}assert.equal(C.deadline(C.events[3],100),0);});
 test('V6.7 records, XP milestones and valid lower-score clears survive expanded chapter migration',()=>{
  const results=Object.fromEntries(['long-way-home','workshop-shakedown','finding-the-balance','follow-the-lights','the-invitation'].map(id=>[id,{complete:true,time:100,score:id==='finding-the-balance'?4800:0,medal:3,wins:1}]));const p=C.normalize({version:2,chapter:'first-keys',started:true,results,seen:{}});assert.equal(Object.keys(p.results).length,5);assert.equal(p.results['finding-the-balance'].score,4800);assert.equal(C.chapterComplete(p,0),false);assert.equal(Object.keys(C.normalize(JSON.parse(JSON.stringify(p))).results).length,5);const invalid=C.normalize({version:2,chapter:'first-keys',results:{'the-invitation':results['the-invitation']}});assert.equal(Object.keys(invalid.results).length,0);
 });
@@ -90,4 +90,14 @@ test('all drift interruptions preserve points, never pay twice and never score i
 });
 test('drift totals never decrease through a mixed run with stops, impacts, recoveries and high angles',()=>{
  const s=C.driftState();let previous=0;for(let i=0;i<1200;i++){const stopped=i%170>150,angle=Math.sin(i*.08)*2.5;C.stepDrift(s,{x:i*.3,z:0,progress:i*.3,speed:stopped?0:18,vx:18*Math.cos(angle),angle,onRoad:i%111!==0,grounded:i%77!==0,hit:i%131===0,reset:i%251===0},1/60);assert.ok(s.total>=previous,'total fell on frame '+i);previous=s.total;}assert.ok(s.total>500);const before=s.total;C.bankDrift(s);assert.equal(s.total,before);
+});
+
+test('pre-challenge V7 drift clears survive both migration and reload; new wins need the new goal',()=>{
+ const p=C.normalize();for(const e of C.events.slice(0,5))win(p,e);const old=JSON.parse(JSON.stringify(p));delete old.challengeVersion;
+ for(const e of C.events.filter(e=>e.scoreGoal)){const r=old.results[e.id];if(r){r.score=e.previousScoreGoal;delete r.scoreGoal;}}
+ const migrated=C.normalize(old);assert.equal(migrated.results['finding-the-balance'].score,12000);assert.equal(migrated.results['sakura-links'].score,24000);
+ assert.deepEqual(JSON.parse(JSON.stringify(C.normalize(JSON.parse(JSON.stringify(migrated))))),JSON.parse(JSON.stringify(migrated)));
+ assert.equal(C.award(migrated,'finding-the-balance',{success:true,time:100,score:29999,medal:1}),false);
+ assert.equal(C.award(migrated,'finding-the-balance',{success:true,time:100,score:30000,medal:1}),true);
+ assert.equal(migrated.results['finding-the-balance'].scoreGoal,30000);
 });

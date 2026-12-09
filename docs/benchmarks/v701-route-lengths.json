@@ -1,0 +1,179 @@
+{
+  "beforeRef": "d14f3dd0a87112489d35df83ffbffcc1c74fd89a",
+  "routes": [
+    {
+      "id": "story-first-delivery",
+      "metresBefore": 2267,
+      "metresAfter": 3720,
+      "increasePercent": 64.1
+    },
+    {
+      "id": "story-workshop-shakedown",
+      "metresBefore": 6135,
+      "metresAfter": 11555,
+      "increasePercent": 88.3
+    },
+    {
+      "id": "story-finding-the-balance",
+      "metresBefore": 5322,
+      "metresAfter": 7403,
+      "increasePercent": 39.1
+    },
+    {
+      "id": "story-sakura-links",
+      "metresBefore": 6526,
+      "metresAfter": 7950,
+      "increasePercent": 21.8
+    },
+    {
+      "id": "story-ridge-rhythm",
+      "metresBefore": 7771,
+      "metresAfter": 10032,
+      "increasePercent": 29.1
+    },
+    {
+      "id": "story-coast-courier",
+      "metresBefore": 4473,
+      "metresAfter": 7699,
+      "increasePercent": 72.1
+    },
+    {
+      "id": "story-ren-terms",
+      "metresBefore": 3350,
+      "metresAfter": 4870,
+      "increasePercent": 45.4
+    },
+    {
+      "id": "story-city-after-rain",
+      "metresBefore": 3691,
+      "metresAfter": 7382,
+      "increasePercent": 100.0
+    },
+    {
+      "id": "story-ren-sideways",
+      "metresBefore": 5903,
+      "metresAfter": 7327,
+      "increasePercent": 24.1
+    },
+    {
+      "id": "story-workshop-proof",
+      "metresBefore": 8000,
+      "metresAfter": 9067,
+      "increasePercent": 13.3
+    },
+    {
+      "id": "story-aya-frequency",
+      "metresBefore": 8179,
+      "metresAfter": 10186,
+      "increasePercent": 24.5
+    },
+    {
+      "id": "story-port-angles",
+      "metresBefore": 7699,
+      "metresAfter": 11335,
+      "increasePercent": 47.2
+    },
+    {
+      "id": "story-signal-run",
+      "metresBefore": 7764,
+      "metresAfter": 10883,
+      "increasePercent": 40.2
+    },
+    {
+      "id": "story-tunnel-echo",
+      "metresBefore": 6500,
+      "metresAfter": 9983,
+      "increasePercent": 53.6
+    },
+    {
+      "id": "story-sora-arrival",
+      "metresBefore": 3119,
+      "metresAfter": 6421,
+      "increasePercent": 105.9
+    },
+    {
+      "id": "story-ash-gold",
+      "metresBefore": 8429,
+      "metresAfter": 10294,
+      "increasePercent": 22.1
+    },
+    {
+      "id": "story-uphill-courier",
+      "metresBefore": 6949,
+      "metresAfter": 8132,
+      "increasePercent": 17.0
+    },
+    {
+      "id": "story-caldera-lines",
+      "metresBefore": 8429,
+      "metresAfter": 16858,
+      "increasePercent": 100.0
+    },
+    {
+      "id": "story-ridge-clock",
+      "metresBefore": 7584,
+      "metresAfter": 9199,
+      "increasePercent": 21.3
+    },
+    {
+      "id": "story-hana-link",
+      "metresBefore": 6308,
+      "metresAfter": 7732,
+      "increasePercent": 22.6
+    },
+    {
+      "id": "story-aya-late-delivery",
+      "metresBefore": 6500,
+      "metresAfter": 9801,
+      "increasePercent": 50.8
+    },
+    {
+      "id": "story-sora-switchbacks",
+      "metresBefore": 9929,
+      "metresAfter": 12330,
+      "increasePercent": 24.2
+    },
+    {
+      "id": "story-borrowed-light",
+      "metresBefore": 4685,
+      "metresAfter": 6205,
+      "increasePercent": 32.5
+    },
+    {
+      "id": "story-hana-final",
+      "metresBefore": 14929,
+      "metresAfter": 16353,
+      "increasePercent": 9.5
+    },
+    {
+      "id": "story-final-preparation",
+      "metresBefore": 2824,
+      "metresAfter": 4344,
+      "increasePercent": 53.8
+    },
+    {
+      "id": "job-valley-clock",
+      "metresBefore": 3567,
+      "metresAfter": 5648,
+      "increasePercent": 58.3
+    },
+    {
+      "id": "job-afterhours-slide",
+      "metresBefore": 5322,
+      "metresAfter": 7403,
+      "increasePercent": 39.1
+    },
+    {
+      "id": "job-coast-clock",
+      "metresBefore": 4473,
+      "metresAfter": 7699,
+      "increasePercent": 72.1
+    },
+    {
+      "id": "job-valley-links",
+      "metresBefore": 6526,
+      "metresAfter": 7950,
+      "increasePercent": 21.8
+    }
+  ]
+}
